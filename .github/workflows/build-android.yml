@@ -35,7 +35,7 @@ jobs:
 
       - name: Checkout pinned exteraless source
         run: |
-          git clone --no-checkout --filter=blob:none https://github.com/exteraless/exteraless.git upstream
+          git clone --depth 1 --no-checkout --filter=blob:none https://github.com/exteraless/exteraless.git upstream
           cd upstream
           git fetch --depth 1 origin c83765c4151d50ba514325ddf0a3262769729dc6
           git checkout --detach c83765c4151d50ba514325ddf0a3262769729dc6
