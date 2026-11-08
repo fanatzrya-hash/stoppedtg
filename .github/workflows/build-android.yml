@@ -88,11 +88,11 @@ jobs:
       - name: Configure Android SDK and Telegram credentials
         working-directory: upstream
         env:
-          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
-          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID || vars.TELEGRAM_APP_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH || vars.TELEGRAM_APP_HASH }}
         run: |
           if [ -z "$TELEGRAM_APP_ID" ] || [ -z "$TELEGRAM_APP_HASH" ]; then
-            echo "::error::Aurelia requires its own Telegram API credentials. Add TELEGRAM_APP_ID and TELEGRAM_APP_HASH as repository Actions secrets; refusing to fall back to the official Telegram app credentials."
+            echo "::error::Telegram API credentials were not exposed to this workflow. Checked both Actions secrets and Actions variables."
             exit 1
           fi
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
@@ -112,5 +112,3 @@ jobs:
           path: upstream/TMessagesProj/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
-
-# Rebuild after adding Aurelia-specific Telegram API Actions secrets.
