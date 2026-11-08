@@ -1,0 +1,72 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: "Android ABI to build"
+        required: true
+        type: choice
+        options:
+          - arm64-v8a
+          - universal
+        default: arm64-v8a
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout project configuration
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned exteraless source
+        run: |
+          git clone --recursive --depth 1 https://github.com/exteraless/exteraless.git upstream
+          cd upstream
+          git fetch --depth 1 origin c83765c4151d50ba514325ddf0a3262769729dc6
+          git checkout c83765c4151d50ba514325ddf0a3262769729dc6
+          git submodule update --init --recursive --depth 1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Build debug APK
+        working-directory: upstream
+        env:
+          NATIVE_TARGET: ${{ inputs.abi }}
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :TMessagesProj:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: stoppedtg-debug-${{ inputs.abi }}
+          path: upstream/TMessagesProj/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
