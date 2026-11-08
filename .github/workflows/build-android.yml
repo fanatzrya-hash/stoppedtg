@@ -112,3 +112,5 @@ jobs:
           path: upstream/TMessagesProj/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+# Rebuild after adding Aurelia-specific Telegram API Actions secrets.
