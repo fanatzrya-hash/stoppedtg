@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/build-android.yml"
+      - "custom/overlay/**"
   workflow_dispatch:
     inputs:
       abi:
@@ -106,7 +107,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: stoppedtg-debug-${{ env.NATIVE_TARGET }}
+          name: aurelia-debug-${{ env.NATIVE_TARGET }}
           path: upstream/TMessagesProj/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
