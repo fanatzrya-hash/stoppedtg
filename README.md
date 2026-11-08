@@ -46,7 +46,9 @@ The pinned upstream already contains a substantial AyuGram code area (`com.radol
 
 ### Account-capacity audit
 
-The upstream has storage/controller arrays for 10 account slots (`MAX_ACCOUNT_COUNT = 10` and `MAX_INSTANCE_COUNT = 16`). However, `getMaxAccountCount()` reports 3 accounts without Premium and 5 when Premium is present. Several account-creation screens use the separate `MAX_ACCOUNT_DEFAULT_COUNT` constant, which is also currently 10. This is inconsistent and must be traced through login/account-selection flows before changing limits. No account-limit changes are included in the first build.
+The pinned upstream has capacity for 10 account slots (`MAX_ACCOUNT_COUNT = 10`; controller instances are allocated separately with `MAX_INSTANCE_COUNT = 16`). The account UI is inconsistent: `getMaxAccountCount()` reports 3/5 depending on Premium, while `MAX_ACCOUNT_DEFAULT_COUNT` and the account limit sheet both currently use 10. The 3/5 helper is used for explanatory Premium text; account creation paths calculate available slots from the two 10-slot constants. This means the current code does not express one consistent account policy.
+
+Aurelia's intended hard cap is **8 active accounts**, regardless of Premium status. Before enabling it, all add-account entry points, account switching, login slot selection, and limit-sheet text must use the same 8-account policy. The backing arrays can remain larger than the user-facing cap if required for compatibility. The first build is intentionally left unchanged while it completes.
 
 ## Автоматическая сборка
 
