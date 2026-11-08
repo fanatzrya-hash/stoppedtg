@@ -45,6 +45,12 @@ jobs:
           git checkout --detach c83765c4151d50ba514325ddf0a3262769729dc6
           git submodule update --init --recursive --depth 1
 
+      - name: Apply project overrides
+        run: |
+          if [ -d custom/overlay ]; then
+            cp -a custom/overlay/. upstream/
+          fi
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
