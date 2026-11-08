@@ -46,10 +46,7 @@ The pinned upstream already contains a substantial AyuGram code area (`com.radol
 
 ### Account-capacity audit
 
-The pinned upstream has capacity for 10 account slots (`MAX_ACCOUNT_COUNT = 10`; controller instances are allocated separately with `MAX_INSTANCE_COUNT = 16`). The account UI is inconsistent: `getMaxAccountCount()` reports 3/5 depending on Premium, while `MAX_ACCOUNT_DEFAULT_COUNT` and the account limit sheet both currently use 10. The 3/5 helper is used for explanatory Premium text; account creation paths calculate available slots from the two 10-slot constants. This means the current code does not express one consistent account policy.
-
-Aurelia's intended hard cap is **8 active accounts**, regardless of Premium status. Before enabling it, all add-account entry points, account switching, login slot selection, and limit-sheet text must use the same 8-account policy. The backing arrays can remain larger than the user-facing cap if required for compatibility. The first build is intentionally left unchanged while it completes.
-
+The pinned upstream has 10 account slots (`MAX_ACCOUNT_COUNT = 10`; controller instances are allocated separately with `MAX_INSTANCE_COUNT = 16`). Aurelia's target is to retain the full **10-account capacity** rather than reduce it. The Java/native backing capacity stays unchanged for compatibility. Before calling the account experience complete, all add-account entry points, account switching, login slot selection, and limit-sheet text must be checked so the UI consistently exposes the intended 10 slots. Existing Premium-related account messaging and gating must not silently reduce the usable count.
 ## Автоматическая сборка
 
 Вкладка **Actions** → **Build Android APK** → **Run workflow** запускает сборку. По умолчанию собирается APK для `arm64-v8a`; можно выбрать `universal` для двух ABI. Результат публикуется как артефакт `aurelia-debug-*` на 14 дней.
