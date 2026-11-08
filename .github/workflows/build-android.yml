@@ -89,8 +89,8 @@ jobs:
       - name: Configure Android SDK and Telegram credentials
         working-directory: upstream
         env:
-          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID || vars.TELEGRAM_APP_ID }}
-          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH || vars.TELEGRAM_APP_HASH }}
+          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID || vars.TELEGRAM_APP_ID || secrets.TELEGRAM_API_ID || vars.TELEGRAM_API_ID }}
+          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH || vars.TELEGRAM_APP_HASH || secrets.TELEGRAM_API_HASH || vars.TELEGRAM_API_HASH }}
         run: |
           set -euo pipefail
           if [ -z "$TELEGRAM_APP_ID" ] || [ -z "$TELEGRAM_APP_HASH" ]; then
