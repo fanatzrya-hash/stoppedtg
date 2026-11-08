@@ -1,30 +1,32 @@
 package org.telegram.ui.Components;
 
 import android.animation.ValueAnimator;
-import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.view.View.OnAttachStateChangeListener;
 import android.view.animation.AccelerateDecelerateInterpolator;
 
-/**
- * Aurelia's restrained black-glass chat composer shell.
- * The outline breathes slowly; it never flashes or changes hue.
- */
+/** Black-glass surfaces and restrained monochrome accents for Aurelia chat UI. */
 public final class AureliaChatSurface {
     private AureliaChatSurface() {}
 
+    private static float density(View view) {
+        return view.getResources().getDisplayMetrics().density;
+    }
+
     public static void apply(View surface) {
         if (surface == null) return;
-        final int density = surface.getResources().getDisplayMetrics().densityDpi;
-        final float scale = density / 160f;
+        final float scale = density(surface);
         final GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.RECTANGLE);
-        background.setColor(Color.rgb(19, 19, 21));
+        background.setColor(Color.rgb(18, 18, 20));
         background.setCornerRadius(29f * scale);
         background.setStroke(Math.max(1, Math.round(scale)), 0x35FFFFFF);
         surface.setBackground(background);
+        surface.setClipToOutline(true);
 
         surface.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
             private ValueAnimator animator;
@@ -32,8 +34,8 @@ public final class AureliaChatSurface {
             @Override
             public void onViewAttachedToWindow(View view) {
                 if (animator != null) animator.cancel();
-                animator = ValueAnimator.ofInt(0x28, 0x68);
-                animator.setDuration(3600L);
+                animator = ValueAnimator.ofInt(0x24, 0x70);
+                animator.setDuration(4200L);
                 animator.setRepeatMode(ValueAnimator.REVERSE);
                 animator.setRepeatCount(ValueAnimator.INFINITE);
                 animator.setInterpolator(new AccelerateDecelerateInterpolator());
@@ -52,5 +54,22 @@ public final class AureliaChatSurface {
                 }
             }
         });
+    }
+
+    /** Compact charcoal button with a fine white edge and native touch feedback. */
+    public static void styleControl(View control) {
+        if (control == null) return;
+        float scale = density(control);
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.OVAL);
+        shape.setColor(Color.rgb(29, 29, 32));
+        shape.setStroke(Math.max(1, Math.round(scale)), 0x42FFFFFF);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setShape(GradientDrawable.OVAL);
+        mask.setColor(Color.WHITE);
+        control.setBackground(new RippleDrawable(
+            ColorStateList.valueOf(0x35FFFFFF), shape, mask
+        ));
+        control.setElevation(1.5f * scale);
     }
 }
