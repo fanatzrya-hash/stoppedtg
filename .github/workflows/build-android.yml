@@ -1,6 +1,10 @@
 name: Build Android APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-android.yml"
   workflow_dispatch:
     inputs:
       abi:
@@ -16,23 +20,25 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-apk-${{ github.ref }}
+  group: stoppedtg-android-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    env:
+      NATIVE_TARGET: ${{ inputs.abi || 'arm64-v8a' }}
     steps:
       - name: Checkout project configuration
         uses: actions/checkout@v4
 
       - name: Checkout pinned exteraless source
         run: |
-          git clone --recursive --depth 1 https://github.com/exteraless/exteraless.git upstream
+          git clone --no-checkout --filter=blob:none https://github.com/exteraless/exteraless.git upstream
           cd upstream
           git fetch --depth 1 origin c83765c4151d50ba514325ddf0a3262769729dc6
-          git checkout c83765c4151d50ba514325ddf0a3262769729dc6
+          git checkout --detach c83765c4151d50ba514325ddf0a3262769729dc6
           git submodule update --init --recursive --depth 1
 
       - name: Set up JDK 21
@@ -41,22 +47,30 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Python 3.11
+      - name: Set up Python for Chaquopy
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Chaquopy Python
+        run: echo "CHAQUOPY_BUILD_PYTHON=$(which python3.11)" >> "$GITHUB_ENV"
 
-      - name: Install Android build components
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "build-tools;36.0.0 ndk;27.2.12479018 platforms;android-37.0"
+
+      - name: Install native build tools
         run: |
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes nasm
 
       - name: Build debug APK
         working-directory: upstream
         env:
-          NATIVE_TARGET: ${{ inputs.abi }}
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH }}
         run: |
@@ -66,7 +80,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: stoppedtg-debug-${{ inputs.abi }}
+          name: stoppedtg-debug-${{ env.NATIVE_TARGET }}
           path: upstream/TMessagesProj/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
