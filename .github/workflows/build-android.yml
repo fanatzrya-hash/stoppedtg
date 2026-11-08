@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/build-android.yml"
       - "custom/overlay/**"
+      - "custom/*.py"
   workflow_dispatch:
     inputs:
       abi:
@@ -53,6 +54,9 @@ jobs:
           fi
           sed -i 's#<string name="AppName">exteraless</string>#<string name="AppName">Aurelia</string>#' upstream/TMessagesProj/src/main/res/values/strings.xml
           sed -i 's#android:label="@string/NagramX"#android:label="@string/AppName"#' upstream/TMessagesProj/src/main/AndroidManifest.xml
+
+      - name: Apply Aurelia chat UI patches
+        run: python3 custom/apply_aurelia_patches.py
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
