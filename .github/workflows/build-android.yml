@@ -91,14 +91,23 @@ jobs:
           TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID || vars.TELEGRAM_APP_ID }}
           TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH || vars.TELEGRAM_APP_HASH }}
         run: |
-          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
-          if [ -n "$TELEGRAM_APP_ID" ] && [ -n "$TELEGRAM_APP_HASH" ]; then
-            printf 'TELEGRAM_APP_ID=%s\n' "$TELEGRAM_APP_ID" >> local.properties
-            printf 'TELEGRAM_APP_HASH=%s\n' "$TELEGRAM_APP_HASH" >> local.properties
-            echo "Using repository-provided Telegram API credentials."
-          else
-            echo "::warning::Custom Telegram API credentials are unavailable to this workflow; building with the upstream defaults."
+          set -euo pipefail
+          if [ -z "$TELEGRAM_APP_ID" ] || [ -z "$TELEGRAM_APP_HASH" ]; then
+            echo "::error::Telegram API credentials are missing. Refusing to build with upstream defaults."
+            exit 1
           fi
+          if ! [[ "$TELEGRAM_APP_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::TELEGRAM_APP_ID must be numeric."
+            exit 1
+          fi
+          if ! [[ "$TELEGRAM_APP_HASH" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "::error::TELEGRAM_APP_HASH must be a 32-character hexadecimal value."
+            exit 1
+          fi
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+          printf 'TELEGRAM_APP_ID=%s\n' "$TELEGRAM_APP_ID" >> local.properties
+          printf 'TELEGRAM_APP_HASH=%s\n' "$TELEGRAM_APP_HASH" >> local.properties
+          echo "Validated and configured repository-provided Telegram API credentials."
 
       - name: Build debug APK
         working-directory: upstream
