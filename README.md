@@ -24,6 +24,7 @@
 - Для сборки и распространения использовать собственные Telegram API credentials и собственную подпись APK.
 - До распространения сборок сохранить требуемые лицензии, copyright notices и исходный код согласно лицензиям всех используемых компонентов.
 - Текущий кандидат exteraless распространяется по GPL-3.0; это нужно учитывать при распространении производной сборки.
+- На первом этапе сохраняем исходный package ID `com.exteraless.app`: Firebase-конфигурация upstream привязана к нему. Переход на собственный ID требует отдельной настройки Firebase и проверки push-уведомлений.
 
 ## Текущий статус
 
@@ -33,15 +34,19 @@
 - [x] Исправлена передача Android SDK path и Telegram API credentials через `local.properties`.
 - [x] Добавлено кэширование C/C++-компиляции через ccache.
 - [x] Подготовлен `custom/overlay` для собственных изменений поверх upstream.
-- [ ] Первая APK-сборка завершена и проверена (первая сборка сейчас выполняется).
+- [ ] Первая APK-сборка завершена и проверена (компиляция выполняется).
 - [x] Базовое название Aurelia подключено через overlay и шаг сборки.
 - [ ] Собственная иконка Aurelia подготовлена и подключена.
 - [ ] Собственные функции и изменения интерфейса реализованы.
+- [ ] APK установлена и проверена на Android-устройстве.
 
 ### Initial source audit
 
-The pinned upstream already contains a substantial AyuGram code area (`com.radolyn.ayugram`), including message history/deleted-message storage, ghost-mode state and message-read tracking. These features will be audited and tested before deciding what needs to be ported separately; their presence in source is not yet proof that every feature works in Aurelia.
-- [ ] APK установлена и проверена на Android-устройстве.
+The pinned upstream already contains a substantial AyuGram code area (`com.radolyn.ayugram`), including message history/deleted-message storage, ghost-mode state and message-read tracking. These features will be audited and tested before deciding what needs to be ported separately; their presence in source is not yet proof that every feature works.
+
+### Account-capacity audit
+
+The upstream has storage/controller arrays for 10 account slots (`MAX_ACCOUNT_COUNT = 10` and `MAX_INSTANCE_COUNT = 16`). However, `getMaxAccountCount()` reports 3 accounts without Premium and 5 when Premium is present. Several account-creation screens use the separate `MAX_ACCOUNT_DEFAULT_COUNT` constant, which is also currently 10. This is inconsistent and must be traced through login/account-selection flows before changing limits. No account-limit changes are included in the first build.
 
 ## Автоматическая сборка
 
