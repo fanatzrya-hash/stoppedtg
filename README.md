@@ -36,6 +36,10 @@
 - [ ] Первая APK-сборка завершена и проверена (первая сборка сейчас выполняется).
 - [ ] Aurelia branding добавлен в исходники.
 - [ ] Собственные функции и изменения интерфейса реализованы.
+
+### Initial source audit
+
+The pinned upstream already contains a substantial AyuGram code area (`com.radolyn.ayugram`), including message history/deleted-message storage, ghost-mode state and message-read tracking. These features will be audited and tested before deciding what needs to be ported separately; their presence in source is not yet proof that every feature works in Aurelia.
 - [ ] APK установлена и проверена на Android-устройстве.
 
 ## Автоматическая сборка
