@@ -68,7 +68,7 @@ replace_once(
 )
 replace_once(
     "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 52 - 8, 0, (isChat ? 50 : 2) - 8, 1.5f));",
-    "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 92, 0, 42, 1.5f));",
+    "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 92, 0, 90, 1.5f));",
     "composer rich draft alignment"
 )
 replace_once(
@@ -88,6 +88,19 @@ replace_once(
             layoutParams.rightMargin = dp(50);
         }""",
     "composer quick-action reserved space when attachment is hidden"
+)
+
+replace_once(
+    "        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));",
+    "        if (shownAiButton) {\n            layoutParams.rightMargin += dp(DEFAULT_HEIGHT);\n        }\n"
+    "        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));",
+    "reserve input width for the right-side AI action"
+)
+
+replace_once(
+    "            .start();\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
+    "            .start();\n        updateFieldRight(lastAttachVisible);\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
+    "update composer margins when AI action visibility changes"
 )
 
 source.write_text(text, encoding="utf-8")
