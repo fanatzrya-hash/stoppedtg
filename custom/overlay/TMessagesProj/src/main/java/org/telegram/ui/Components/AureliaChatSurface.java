@@ -6,13 +6,11 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.view.Gravity;
 import android.view.View;
 import android.view.View.OnAttachStateChangeListener;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.animation.AccelerateDecelerateInterpolator;
-import android.widget.FrameLayout;
 
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.Theme;
@@ -131,18 +129,7 @@ public final class AureliaChatSurface {
         surface.setBackground(glass);
         surface.setClipToOutline(true);
 
-        if (surface instanceof FrameLayout) {
-            GradientDrawable border = new GradientDrawable();
-            border.setShape(GradientDrawable.RECTANGLE);
-            border.setColor(Color.TRANSPARENT);
-            border.setCornerRadius(AureliaStyle.CHAT_CAPSULE_RADIUS_DP * scale);
-            border.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
-            FrameLayout frame = (FrameLayout) surface;
-            frame.setForeground(border);
-            frame.setForegroundGravity(Gravity.FILL);
-            animateStroke(surface, border, scale);
-        }
-    }
+        // The blur provider already draws the capsule's single 0.5dp edge; do not stack a second border.\n    }
 
     private static void applyCompactChatAvatar(View view) {
         if (view instanceof ChatAvatarContainer) {
