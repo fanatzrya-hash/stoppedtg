@@ -45,6 +45,11 @@ public final class AureliaPerformance {
         return shouldUseBlur(context);
     }
 
+    public static boolean experimentalEffectsEnabled() {
+        SharedPreferences prefs = preferences();
+        return prefs != null && prefs.getBoolean("experimental_effects", false);
+    }
+
     /** Opaque graphite fallback remains readable without RenderEffect or backdrop blur. */
     public static int surfaceColor(Context context) {
         return 0xFF1C1C1E;
