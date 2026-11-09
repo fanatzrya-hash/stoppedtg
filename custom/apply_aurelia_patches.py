@@ -535,6 +535,28 @@ main_tabs_text = replace_once_in(
 main_tabs_source.write_text(main_tabs_text, encoding="utf-8")
 
 
+chat_activity_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+chat_activity_text = chat_activity_source.read_text(encoding="utf-8")
+chat_activity_text = replace_once_in(
+    chat_activity_text,
+    "            searchIconItem = menu.addItem(search, isSupportedTags() ? R.drawable.navbar_search_tag : R.drawable.outline_header_search);\n",
+    "            searchIconItem = menu.addItem(search, isSupportedTags() ? R.drawable.navbar_search_tag : R.drawable.aurelia_ic_search);\n",
+    "Aurelia chat search shortcut icon"
+)
+chat_activity_text = replace_once_in(
+    chat_activity_text,
+    "            searchItem = menu.addItem(chat_menu_search, R.drawable.outline_header_search, themeDelegate);\n",
+    "            searchItem = menu.addItem(chat_menu_search, R.drawable.aurelia_ic_search, themeDelegate);\n",
+    "Aurelia chat search field icon"
+)
+chat_activity_text = replace_once_in(
+    chat_activity_text,
+    "                audioCallIconItem = menu.lazilyAddItem(call, R.drawable.call, themeDelegate);\n",
+    "                audioCallIconItem = menu.lazilyAddItem(call, R.drawable.aurelia_ic_call, themeDelegate);\n",
+    "Aurelia chat header call icon"
+)
+chat_activity_source.write_text(chat_activity_text, encoding="utf-8")
+
 glass_tab_source = root / "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java"
 glass_tab_text = glass_tab_source.read_text(encoding="utf-8")
 glass_tab_text = replace_once_in(
