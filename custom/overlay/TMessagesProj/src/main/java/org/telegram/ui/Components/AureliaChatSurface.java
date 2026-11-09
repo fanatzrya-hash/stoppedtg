@@ -4,10 +4,23 @@ import android.animation.ValueAnimator;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.view.Gravity;
 import android.view.View;
 import android.view.View.OnAttachStateChangeListener;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.animation.AccelerateDecelerateInterpolator;
+import android.widget.FrameLayout;
+
+import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
+import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
+import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
+import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceColor;
+import org.telegram.ui.Components.chat.ViewPositionWatcher;
 
 /** Black graphite surfaces and restrained monochrome controls for Aurelia. */
 public final class AureliaChatSurface {
@@ -21,6 +34,70 @@ public final class AureliaChatSurface {
         return view != null && AureliaPerformance.shouldUseBlur(view.getContext());
     }
 
+    private static ViewGroup findBlurRoot(View surface, ViewGroup preferred) {
+        if (preferred != null) {
+            View current = surface;
+            while (current != null) {
+                if (current == preferred) return preferred;
+                ViewParent parent = current.getParent();
+                current = parent instanceof View ? (View) parent : null;
+            }
+        }
+        ViewParent parent = surface.getParent();
+        return parent instanceof ViewGroup ? (ViewGroup) parent : preferred;
+    }
+
+    private static BlurredBackgroundDrawable createGlass(
+            View surface,
+            ViewGroup root,
+            Theme.ResourcesProvider resourcesProvider,
+            int sourceColor,
+            boolean topPanel
+    ) {
+        if (surface == null || root == null) return null;
+        BlurredBackgroundSourceColor source = new BlurredBackgroundSourceColor();
+        source.setColor(sourceColor);
+        ViewPositionWatcher watcher = new ViewPositionWatcher(root);
+        BlurredBackgroundDrawableViewFactory factory = new BlurredBackgroundDrawableViewFactory(source);
+        factory.setSourceRootView(watcher, root);
+        return factory.create(surface, topPanel
+                ? BlurredBackgroundProviderImpl.topPanelChatActivity(resourcesProvider)
+                : BlurredBackgroundProviderImpl.bottomPanelChatActivity(resourcesProvider));
+    }
+
+    private static void animateStroke(View surface, GradientDrawable stroke, float scale) {
+        surface.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+            private ValueAnimator animator;
+
+            @Override
+            public void onViewAttachedToWindow(View view) {
+                if (animator != null) animator.cancel();
+                if (!AureliaPerformance.shouldAnimateShimmer(view.getContext())) {
+                    stroke.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
+                    return;
+                }
+                animator = ValueAnimator.ofInt(0x24, AureliaPerformance.shimmerAlphaMax());
+                animator.setDuration(5200L);
+                animator.setRepeatMode(ValueAnimator.REVERSE);
+                animator.setRepeatCount(ValueAnimator.INFINITE);
+                animator.setInterpolator(new AccelerateDecelerateInterpolator());
+                animator.addUpdateListener(value -> stroke.setStroke(
+                        Math.max(1, Math.round(scale)),
+                        AureliaPerformance.shimmerStrokeColor((Integer) value.getAnimatedValue())));
+                animator.start();
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View view) {
+                if (animator != null) {
+                    animator.cancel();
+                    animator = null;
+                }
+                stroke.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
+            }
+        });
+    }
+
     public static void apply(View surface) {
         if (surface == null) return;
         final float scale = density(surface);
@@ -31,40 +108,77 @@ public final class AureliaChatSurface {
         background.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
         surface.setBackground(background);
         surface.setClipToOutline(true);
+        animateStroke(surface, background, scale);
+    }
 
-        surface.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
-            private ValueAnimator animator;
+    /** One glass capsule around the entire composer; older Android gets a graphite fallback. */
+    public static void applyGlass(View surface, ViewGroup root, Theme.ResourcesProvider resourcesProvider) {
+        if (surface == null) return;
+        float scale = density(surface);
+        ViewGroup blurRoot = findBlurRoot(surface, root);
+        if (!shouldUseBlur(surface) || blurRoot == null) {
+            apply(surface);
+            return;
+        }
+        BlurredBackgroundDrawable glass = createGlass(surface, blurRoot, resourcesProvider,
+                Theme.getColor(Theme.key_chat_messagePanelBackground, resourcesProvider), false);
+        if (glass == null) {
+            apply(surface);
+            return;
+        }
+        glass.setRadius(29f * scale);
+        glass.setPadding(Math.max(1, Math.round(scale)));
+        surface.setBackground(glass);
+        surface.setClipToOutline(true);
 
-            @Override
-            public void onViewAttachedToWindow(View view) {
-                if (animator != null) animator.cancel();
-                // Decorative shimmer is deliberately disabled on low-RAM devices
-                // and while system battery saver is active.
-                if (!AureliaPerformance.shouldAnimateShimmer(view.getContext())) {
-                    background.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
-                    return;
-                }
-                animator = ValueAnimator.ofInt(0x24, AureliaPerformance.shimmerAlphaMax());
-                animator.setDuration(5200L);
-                animator.setRepeatMode(ValueAnimator.REVERSE);
-                animator.setRepeatCount(ValueAnimator.INFINITE);
-                animator.setInterpolator(new AccelerateDecelerateInterpolator());
-                animator.addUpdateListener(value -> {
-                    int alpha = (Integer) value.getAnimatedValue();
-                    background.setStroke(Math.max(1, Math.round(scale)),
-                        AureliaPerformance.shimmerStrokeColor(alpha));
-                });
-                animator.start();
+        if (surface instanceof FrameLayout) {
+            GradientDrawable border = new GradientDrawable();
+            border.setShape(GradientDrawable.RECTANGLE);
+            border.setColor(Color.TRANSPARENT);
+            border.setCornerRadius(29f * scale);
+            border.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
+            FrameLayout frame = (FrameLayout) surface;
+            frame.setForeground(border);
+            frame.setForegroundGravity(Gravity.FILL);
+            animateStroke(surface, border, scale);
+        }
+    }
+
+    /** A single inset capsule for the chat header, not separate back/title/menu pills. */
+    public static void applyChatHeader(ActionBar actionBar, ViewGroup root, Theme.ResourcesProvider resourcesProvider) {
+        if (actionBar == null) return;
+        float scale = density(actionBar);
+        ViewGroup blurRoot = findBlurRoot(actionBar, root);
+        android.graphics.drawable.Drawable background = null;
+        if (shouldUseBlur(actionBar) && blurRoot != null) {
+            BlurredBackgroundDrawable glass = createGlass(actionBar, blurRoot, resourcesProvider,
+                    Theme.getColor(Theme.key_chat_topPanelBackground, resourcesProvider), true);
+            if (glass != null) {
+                glass.setRadius(28f * scale);
+                glass.setPadding(Math.max(1, Math.round(scale)));
+                background = new InsetDrawable(glass,
+                        Math.round(12f * scale), Math.round(4f * scale),
+                        Math.round(12f * scale), Math.round(4f * scale));
             }
-
-            @Override
-            public void onViewDetachedFromWindow(View view) {
-                if (animator != null) {
-                    animator.cancel();
-                    animator = null;
-                }
-            }
-        });
+        }
+        if (background == null) {
+            GradientDrawable capsule = new GradientDrawable();
+            capsule.setShape(GradientDrawable.RECTANGLE);
+            capsule.setColor(0xD91C1C1E);
+            capsule.setCornerRadius(28f * scale);
+            capsule.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
+            background = new InsetDrawable(capsule,
+                    Math.round(12f * scale), Math.round(4f * scale),
+                    Math.round(12f * scale), Math.round(4f * scale));
+        }
+        actionBar.setBackgroundColor(Color.TRANSPARENT);
+        actionBar.setBackground(background);
+        actionBar.setTitleColor(AureliaStyle.ACCENT);
+        actionBar.setSubtitleColor(AureliaStyle.TEXT_SECONDARY);
+        actionBar.setItemsColor(AureliaStyle.ACCENT, false);
+        actionBar.setCastShadows(false);
+        actionBar.setClipChildren(false);
+        actionBar.setElevation(3f * scale);
     }
 
     /** Compact graphite button with a fine edge and native Android ripple. */
@@ -79,7 +193,7 @@ public final class AureliaChatSurface {
         mask.setShape(GradientDrawable.OVAL);
         mask.setColor(Color.WHITE);
         control.setBackground(new RippleDrawable(
-            ColorStateList.valueOf(0x35FFFFFF), shape, mask
+                ColorStateList.valueOf(0x35FFFFFF), shape, mask
         ));
         control.setElevation(1.5f * scale);
         control.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
@@ -95,8 +209,8 @@ public final class AureliaChatSurface {
                 animator.setRepeatCount(ValueAnimator.INFINITE);
                 animator.setInterpolator(new AccelerateDecelerateInterpolator());
                 animator.addUpdateListener(value -> shape.setStroke(
-                    Math.max(1, Math.round(scale)),
-                    AureliaPerformance.shimmerStrokeColor((Integer) value.getAnimatedValue())
+                        Math.max(1, Math.round(scale)),
+                        AureliaPerformance.shimmerStrokeColor((Integer) value.getAnimatedValue())
                 ));
                 animator.start();
             }
