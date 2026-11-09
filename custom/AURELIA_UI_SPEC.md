@@ -19,6 +19,8 @@ Implemented in the development branch:
 Still pending and must not be treated as complete:
 - Pixel-perfect comparison of the composer and full chat screen against the reference, including runtime checks for every dynamic composer state.
 - Floating navigation geometry, icon states and insets verified on compact and wide screens (source layout is in place; device verification remains pending).
+- Chat composer now uses one 64dp-minimum glass capsule with 12dp side and 8dp bottom insets; Android 12+ uses the native blur provider, older devices fall back to graphite, and the blur provider supplies the single border.
+- Chat header now uses one inset glass capsule below the status bar, with cream title/icons, muted subtitle and a compact 32dp avatar; physical-device alignment still needs verification.
 - The 41 monochrome eye designs from the two contact sheets are now packaged in `aurelia_avatar_atlas.webp`. `AureliaAvatarGalleryActivity` shows an adaptive grid and requires explicit confirmation before passing a selected tile to Telegram's native profile-photo updater. Source integration is complete; image quality and upload behavior still require device verification. The current atlas uses 64px tiles, so a higher-resolution export is required before calling the avatar pack release-ready.
 - Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications.
 - A complete conflict-resolution UI for any real conflicting values (the current scanner only reports duplicate keys).
