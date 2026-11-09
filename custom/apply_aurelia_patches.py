@@ -41,6 +41,12 @@ replace_once(
     "        AureliaChatSurface.styleControl(aiButton);\n",
     "AI control styling anchor"
 )
+replace_once(
+    "        messageEditText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));\\n",
+    "        messageEditText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));\\n"
+    "        messageEditText.setTypeface(AureliaStyle.regular(getContext()));\\n",
+    "unified chat composer typography"
+)
 source.write_text(text, encoding="utf-8")
 
 settings_header = root / "TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java"
