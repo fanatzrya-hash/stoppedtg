@@ -14,13 +14,17 @@ def replace_once(old, new, label):
 
 replace_once(
     "        textFieldContainer.setPadding(0, dp(1), 0, 0);\n",
-    "        textFieldContainer.setPadding(0, dp(1), 0, 0);\n"
-    "        AureliaChatSurface.apply(textFieldContainer);\n",
-    "chat composer shell anchor"
+    "        textFieldContainer.setPadding(0, dp(8), 0, dp(8));\n"
+    "        textFieldContainer.setMinimumHeight(dp(64));\n"
+    "        AureliaChatSurface.applyGlass(textFieldContainer, sizeNotifierLayout, resourcesProvider);\n"
+    "        if (parentFragment != null && parentFragment.getActionBar() != null) {\n"
+    "            AureliaChatSurface.applyChatHeader(parentFragment.getActionBar(), sizeNotifierLayout, resourcesProvider);\n"
+    "        }\n",
+    "chat composer and floating header glass anchors"
 )
 replace_once(
     "addView(textFieldContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 0, 1, 0, 0));",
-    "addView(textFieldContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 8, 1, 8, 0));",
+    "addView(textFieldContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 12, 1, 12, 8));",
     "chat composer inset layout"
 )
 replace_once(
