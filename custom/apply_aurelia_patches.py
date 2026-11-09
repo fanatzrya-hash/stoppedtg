@@ -215,6 +215,38 @@ replace_dialogs_once(
 )
 dialogs_source.write_text(dialogs_text, encoding="utf-8")
 
+main_tabs_layout_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
+main_tabs_layout_text = main_tabs_layout_source.read_text(encoding="utf-8")
+if main_tabs_layout_text.count("import app.exteraless.appearance.MainTabsUiHelper;") != 1:
+    raise SystemExit("Aurelia patch stopped: MainTabsLayout import changed")
+main_tabs_layout_text = main_tabs_layout_text.replace(
+    "import app.exteraless.appearance.MainTabsUiHelper;",
+    "import app.exteraless.appearance.MainTabsUiHelper;\\n"
+    "import org.telegram.ui.Components.AureliaPerformance;",
+    1
+)
+old_tab_select = """    public void setTabSelected(View tab, boolean animated) {
+        for (int a = 0, N = getChildCount(); a < N; a++) {
+            final View child = getChildAt(a);
+            if (child instanceof GlassTabView) {
+                ((GlassTabView) child).setSelected(child == tab, animated);
+            }
+        }
+    }"""
+new_tab_select = """    public void setTabSelected(View tab, boolean animated) {
+        animated = animated && !AureliaPerformance.isReducedMotion(getContext());
+        for (int a = 0, N = getChildCount(); a < N; a++) {
+            final View child = getChildAt(a);
+            if (child instanceof GlassTabView) {
+                ((GlassTabView) child).setSelected(child == tab, animated);
+            }
+        }
+    }"""
+if main_tabs_layout_text.count(old_tab_select) != 1:
+    raise SystemExit("Aurelia patch stopped: MainTabsLayout selection method changed")
+main_tabs_layout_text = main_tabs_layout_text.replace(old_tab_select, new_tab_select, 1)
+main_tabs_layout_source.write_text(main_tabs_layout_text, encoding="utf-8")
+
 main_tabs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java"
 main_tabs_text = main_tabs_source.read_text(encoding="utf-8")
 if main_tabs_text.count("import org.telegram.ui.Components.LayoutHelper;") != 1:
