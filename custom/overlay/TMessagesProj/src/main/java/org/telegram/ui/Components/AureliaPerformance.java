@@ -2,44 +2,50 @@ package org.telegram.ui.Components;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.PowerManager;
 
-/**
- * Central performance policy for Aurelia visual effects.
- *
- * Blur is an enhancement, never a requirement: older Android versions,
- * low-RAM devices and battery-saver mode use opaque graphite surfaces.
- */
+import org.telegram.messenger.ApplicationLoader;
+
+/** Central performance policy for Aurelia visual effects. */
 public final class AureliaPerformance {
     private AureliaPerformance() {}
 
+    private static SharedPreferences preferences() {
+        Context app = ApplicationLoader.applicationContext;
+        return app == null ? null : app.getSharedPreferences("aurelia_ui", Context.MODE_PRIVATE);
+    }
+
     public static boolean shouldUseBlur(Context context) {
-        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return false;
-        }
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false;
+        SharedPreferences prefs = preferences();
+        if (prefs != null && prefs.getBoolean("force_graphite", false)) return false;
         try {
-            ActivityManager activityManager =
+            ActivityManager manager =
                 (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-            if (activityManager != null && activityManager.isLowRamDevice()) {
-                return false;
-            }
+            if (manager != null && manager.isLowRamDevice()) return false;
         } catch (Throwable ignored) {
             return false;
         }
         try {
-            PowerManager powerManager =
+            PowerManager power =
                 (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-            if (powerManager != null && powerManager.isPowerSaveMode()) {
-                return false;
-            }
+            if (power != null && power.isPowerSaveMode()) return false;
         } catch (Throwable ignored) {
             return false;
         }
         return true;
     }
 
-    /** Graphite fallback is deliberately opaque and independent of RenderEffect. */
+    public static boolean shouldAnimateShimmer(Context context) {
+        SharedPreferences prefs = preferences();
+        if (prefs != null && (!prefs.getBoolean("shimmer_enabled", true)
+                || prefs.getBoolean("reduce_motion", false))) return false;
+        return shouldUseBlur(context);
+    }
+
+    /** Opaque graphite fallback remains readable without RenderEffect or backdrop blur. */
     public static int surfaceColor(Context context) {
         return 0xFF1C1C1E;
     }
