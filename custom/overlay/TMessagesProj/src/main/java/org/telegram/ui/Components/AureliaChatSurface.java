@@ -264,8 +264,7 @@ public final class AureliaChatSurface {
 
     /** Attach selectable monochrome outlines to every visible dialog row. */
     public static void attachDialogOutlines(RecyclerView list) {
-        if (list == null || "aurelia_dialog_outlines".equals(list.getTag())) return;
-        list.setTag("aurelia_dialog_outlines");
+        if (list == null) return;
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(Math.max(1f, density(list)));
