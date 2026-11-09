@@ -40,7 +40,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private int appearanceTitle, graphiteRow, shimmerRow, floatingNavRow;
     private int chatTitle, scrollHeaderRow;
-    private int privacyTitle, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostModeRow;
+    private int privacyTitle, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
     private int animationTitle, reduceMotionRow;
     private int experimentalTitle, experimentalRow, conflictsRow, infoRow;
@@ -71,10 +71,11 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         addRow();
 
         privacyTitle = addRow("privacy");
+        ghostMasterRow = addRow("ghostMaster");
         ghostReadRow = addRow("ghostRead");
         ghostOnlineRow = addRow("ghostOnline");
         ghostTypingRow = addRow("ghostTyping");
-        ghostModeRow = addRow("ghostMode");
+        ghostAdvancedRow = addRow("ghostAdvanced");
         addRow();
 
         ayuTitle = addRow("ayuFeatures");
@@ -167,22 +168,32 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             listAdapter.notifyItemChanged(position);
         } else if (position == conflictsRow) {
             showConfigConflicts();
+        } else if (position == ghostMasterRow) {
+            NekoConfig.toggleGhostMode();
+            NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
+            listAdapter.notifyDataSetChanged();
         } else if (position == ghostReadRow) {
+            if (!view.isEnabled()) return;
             boolean hide = NekoConfig.sendReadMessagePackets.Bool();
             NekoConfig.sendReadMessagePackets.setConfigBool(!hide);
             ((TextCheckCell) view).setChecked(hide);
             AyuState.setAllowReadPacket(false, -1);
             NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
+            listAdapter.notifyDataSetChanged();
         } else if (position == ghostOnlineRow) {
+            if (!view.isEnabled()) return;
             boolean hide = NekoConfig.sendOnlinePackets.Bool();
             NekoConfig.sendOnlinePackets.setConfigBool(!hide);
             ((TextCheckCell) view).setChecked(hide);
             NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
+            listAdapter.notifyDataSetChanged();
         } else if (position == ghostTypingRow) {
+            if (!view.isEnabled()) return;
             boolean hide = NekoConfig.sendUploadProgress.Bool();
             NekoConfig.sendUploadProgress.setConfigBool(!hide);
             ((TextCheckCell) view).setChecked(hide);
-        } else if (position == ghostModeRow) {
+            listAdapter.notifyDataSetChanged();
+        } else if (position == ghostAdvancedRow) {
             presentFragment(new GhostModeActivity());
         } else if (position == deletedRow) {
             toggle(view, NaConfig.INSTANCE.getEnableSaveDeletedMessages());
@@ -229,13 +240,13 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostModeRow || position == ayuTitle || position == animationTitle || position == experimentalTitle) {
+                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
             if (position == conflictsRow) return TYPE_TEXT;
             if (position == graphiteRow || position == shimmerRow || position == floatingNavRow || position == scrollHeaderRow
-                    || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
+                    || position == ghostMasterRow || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                     || position == deletedRow || position == editsRow || position == filtersRow
                     || position == reduceMotionRow || position == experimentalRow) return TYPE_CHECK;
             return TYPE_SHADOW;
@@ -258,8 +269,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndValueAndIcon("Чат", "Шапка и элементы переписки", R.drawable.msg_discussion, true);
                 } else if (position == privacyTitle) {
                     cell.setTextAndValueAndIcon("Приватность", "Режим призрака и сетевые статусы", R.drawable.msg_fave, true);
-                } else if (position == ghostModeRow) {
-                    cell.setTextAndValueAndIcon("Режим призрака", "Настроить параметры AyuGram", R.drawable.ayu_ghost, false);
+                } else if (position == ghostAdvancedRow) {
+                    cell.setTextAndValueAndIcon("Дополнительные настройки", "История статусов и другие параметры", R.drawable.ayu_ghost, false);
                 } else if (position == ayuTitle) {
                     cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.ayu_ghost, true);
                 } else if (position == animationTitle) {
@@ -279,12 +290,17 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndCheck("Плавающая нижняя навигация", AppearanceConfig.iosNavigationBarStyle.Bool(), false);
                 } else if (position == scrollHeaderRow) {
                     cell.setTextAndCheck("Скрывать шапку при прокрутке вниз", pref(KEY_SCROLL_HEADER, true), false);
+                } else if (position == ghostMasterRow) {
+                    cell.setTextAndCheck("Режим призрака", NekoConfig.isGhostModeActive(), true);
                 } else if (position == ghostReadRow) {
                     cell.setTextAndCheck("Не отправлять отметку о прочтении", !NekoConfig.sendReadMessagePackets.Bool(), true);
+                    cell.setEnabled(NekoConfig.isGhostModeActive() && !NekoConfig.sendReadMessagePacketsLocked.Bool());
                 } else if (position == ghostOnlineRow) {
                     cell.setTextAndCheck("Скрывать статус «в сети»", !NekoConfig.sendOnlinePackets.Bool(), true);
+                    cell.setEnabled(NekoConfig.isGhostModeActive() && !NekoConfig.sendOnlinePacketsLocked.Bool());
                 } else if (position == ghostTypingRow) {
                     cell.setTextAndCheck("Не отправлять статус набора текста и загрузки", !NekoConfig.sendUploadProgress.Bool(), true);
+                    cell.setEnabled(NekoConfig.isGhostModeActive() && !NekoConfig.sendUploadProgressLocked.Bool());
                 } else if (position == deletedRow) {
                     cell.setTextAndCheck("Сохранять удалённые сообщения", NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool(), true);
                 } else if (position == editsRow) {
