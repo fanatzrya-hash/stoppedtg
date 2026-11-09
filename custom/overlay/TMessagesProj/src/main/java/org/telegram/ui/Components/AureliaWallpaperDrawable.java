@@ -3,11 +3,14 @@ package org.telegram.ui.Components;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 
 /** Low-contrast embossed concentric rings: Aurelia's quiet, nocturnal chat texture. */
 public final class AureliaWallpaperDrawable {
     private static final Paint SHADOW_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Paint HIGHLIGHT_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Paint TOP_FADE_PAINT = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private AureliaWallpaperDrawable() {}
 
@@ -29,6 +32,14 @@ public final class AureliaWallpaperDrawable {
         final float secondY = height * 0.72f;
         final float secondBase = width * 0.22f;
         drawRingSet(canvas, secondX, secondY, secondBase, spacing, density);
+
+        final float fadeHeight = 120f * density;
+        TOP_FADE_PAINT.setShader(new LinearGradient(
+                0f, 0f, 0f, fadeHeight,
+                Color.BLACK, Color.TRANSPARENT, Shader.TileMode.CLAMP
+        ));
+        canvas.drawRect(0f, 0f, width, Math.min(height, fadeHeight), TOP_FADE_PAINT);
+        TOP_FADE_PAINT.setShader(null);
     }
 
     private static void drawRingSet(Canvas canvas, float cx, float cy, float base,
