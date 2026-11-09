@@ -3,6 +3,7 @@ package app.exteraless.appearance;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,6 +14,7 @@ import me.vkryl.android.animator.BoolAnimator;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.CubicBezierInterpolator;
+import org.telegram.ui.Components.AureliaStyle;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
 import org.telegram.ui.MainTabsLayout;
@@ -20,11 +22,9 @@ import org.telegram.ui.MainTabsLayout;
 import tw.nekomimi.nekogram.helpers.MainTabsHelper;
 
 /**
- * Material 3 для нижней панели вкладок.
- *
- * Размеры не-M3 варианта берутся из MainTabsHelper (в NagramX есть компактный режим
- * без подписей), поэтому «старая» ветка возвращает текущие значения форка, а не
- * зашитые 72/28/7.666 — при выключенном флаге поведение остаётся прежним.
+ * Aurelia Nocturne navigation: a single floating graphite-glass capsule.
+ * Tab captions are suppressed by the guarded MainTabsActivity patch; this class
+ * owns the capsule geometry, restrained selection surface and safe-area spacing.
  */
 public final class MainTabsUiHelper {
 
@@ -35,11 +35,7 @@ public final class MainTabsUiHelper {
         return AppearanceConfig.newNavigationBarStyle() && !MainTabsLayout.isBottomNavigationFloating();
     }
 
-    /**
-     * Панель как в Telegram iOS: капсула почти во всю ширину экрана, 60dp высотой,
-     * вкладки растянуты по ширине. Это та же не-M3 ветка, только шире и выше,
-     * поэтому все размеры считаются через MainTabsHelper. M3 приоритетнее.
-     */
+    /** Aurelia uses the floating capsule path; Material 3 remains an explicit opt-in. */
     public static boolean isIosNavigationBar() {
         return AppearanceConfig.iosNavigationBarStyle() && !isMaterial3NavigationBar();
     }
@@ -50,38 +46,32 @@ public final class MainTabsUiHelper {
         return isIosNavigationBar() ? AndroidUtilities.dp(16) : 0;
     }
 
-    /** M3 — 64dp, иначе высота из MainTabsHelper. */
+    /** A calm 60dp capsule leaves room for the gesture area without crowding chat content. */
     public static int getTabsViewHeightDp() {
-        return isMaterial3NavigationBar() ? 64 : MainTabsHelper.getMainTabsHeightWithMargins();
+        return isMaterial3NavigationBar() ? 64 : 60;
     }
 
-    /** M3 — dp(64) плюс системный отступ снизу, иначе высота из MainTabsHelper. */
     public static int getTabsViewHeight(int bottomInset) {
-        return isMaterial3NavigationBar()
-                ? AndroidUtilities.dp(64) + bottomInset
-                : AndroidUtilities.dp(MainTabsHelper.getMainTabsHeightWithMargins());
+        return AndroidUtilities.dp(isMaterial3NavigationBar() ? 64 : 60)
+                + (isMaterial3NavigationBar() ? bottomInset : 0);
     }
 
-    /** В iOS-стиле капсула на 4dp выше, но таб внутри остаётся 48dp — лишнее уходит в паддинг. */
+    /** Icon-only items are centered vertically inside the capsule. */
     public static int getTabsInnerPaddingVertical() {
-        if (isMaterial3NavigationBar()) {
-            return 0;
-        }
-        return AndroidUtilities.dp(MainTabsHelper.getMainTabsMargin() + (isIosNavigationBar() ? 6 : 4));
+        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(6);
     }
 
     public static int getTabsInnerPaddingHorizontal() {
-        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(MainTabsHelper.getMainTabsMargin() + 4);
+        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(8);
     }
 
-    /** В M3 подложка без отступа от краёв. */
+    /** Keep the glass capsule inset from both screen edges. */
     public static int getBackgroundInset() {
-        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(MainTabsHelper.getMainTabsMargin() - 0.334f);
+        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(2);
     }
 
-    /** В M3 подложка прямоугольная, иначе скругление в половину высоты. */
     public static float getBackgroundRadius() {
-        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(MainTabsHelper.getMainTabsHeight() / 2f);
+        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(30);
     }
 
     /** В M3 и iOS-стиле панель растянута на всю ширину. */
@@ -96,9 +86,9 @@ public final class MainTabsUiHelper {
         return MainTabsHelper.getTabsViewWidth();
     }
 
-    /** Сдвиг кнопки «написать» над панелью: в M3 всегда 64. */
+    /** Keep the compose FAB above the 60dp floating capsule. */
     public static int getTabsFabOffsetDp() {
-        return isMaterial3NavigationBar() ? 64 : MainTabsHelper.getMainTabsHeight() + MainTabsHelper.getMainTabsMargin();
+        return isMaterial3NavigationBar() ? 64 : 72;
     }
 
     /** В M3 и iOS-стиле панель во всю ширину (в M3 ещё и без внутренних отступов). */
@@ -141,9 +131,9 @@ public final class MainTabsUiHelper {
                     .setStrokeWidth(0, 0);
         }
         return builder
-                .setStrokeColorTop(0x11000000, 0x06FFFFFF)
-                .setStrokeColorBottom(0x20000000, 0x11FFFFFF)
-                .setStrokeWidth(AndroidUtilities.dpf2(0.4f), AndroidUtilities.dpf2(0.4f));
+                .setStrokeColorTop(0x0AFFFFFF, 0x18FFFFFF)
+                .setStrokeColorBottom(0x1AFFFFFF, 0x26FFFFFF)
+                .setStrokeWidth(AndroidUtilities.dpf2(0.5f), AndroidUtilities.dpf2(0.5f));
     }
 
     public static void setBlurBounds(RectF rectF, View view, int bottomInset) {
@@ -160,8 +150,8 @@ public final class MainTabsUiHelper {
     }
 
     public static void setMainTabSelectedIndicatorBounds(RectF rectF, float width, int height) {
-        final float w = Math.min(AndroidUtilities.dp(56), Math.max(0, width - AndroidUtilities.dp(4) * 2));
-        final float h = Math.min(AndroidUtilities.dp(32), height);
+        final float w = Math.min(AndroidUtilities.dp(46), Math.max(0, width - AndroidUtilities.dp(8) * 2));
+        final float h = Math.min(AndroidUtilities.dp(38), height);
         final float x = (width - w) / 2f;
         final float y = MainTabsHelper.isMainTabsHideTitleStyle()
                 ? (height - h) / 2f
@@ -170,7 +160,7 @@ public final class MainTabsUiHelper {
     }
 
     public static int getMainTabSelectedIndicatorColor(int color, float factor) {
-        return Theme.multAlpha(color, factor * 0.125f);
+        return Theme.multAlpha(AureliaStyle.ACCENT, Math.min(0.30f, Math.max(0f, factor * 0.24f)));
     }
 
     public static float getMaterial3MainTabIconTopDp() {
@@ -191,11 +181,11 @@ public final class MainTabsUiHelper {
     }
 
     public static float getSelectedBackgroundScaleX(boolean material3, float factor) {
-        return AndroidUtilities.lerp(material3 ? 0.4f : 0.6f, 1.0f, factor);
+        return AndroidUtilities.lerp(material3 ? 0.5f : 0.72f, 1.0f, factor);
     }
 
     public static float getSelectedBackgroundScaleY(boolean material3, float factor) {
-        return material3 ? 1.0f : getSelectedBackgroundScaleX(false, factor);
+        return AndroidUtilities.lerp(material3 ? 0.75f : 0.82f, 1.0f, factor);
     }
 
     public static void applyMaterial3MainTabStyle(TextView textView, BoolAnimator animator) {
@@ -214,11 +204,11 @@ public final class MainTabsUiHelper {
     }
 
     public static Drawable createMainTabsScrimBackground(Theme.ResourcesProvider resourcesProvider, boolean circle) {
-        final int color = Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider);
+        final int color = circle ? Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider) : 0x2EF2E6D8;
         final ShapeDrawable drawable = circle
                 ? Theme.createCircleDrawable(AndroidUtilities.dp(40), color)
-                : Theme.createRoundRectDrawable(AndroidUtilities.dp(28), color);
-        drawable.getPaint().setShadowLayer(AndroidUtilities.dp(6), 0, AndroidUtilities.dp(1), Theme.multAlpha(0xFF000000, 0.15f));
+                : Theme.createRoundRectDrawable(AndroidUtilities.dp(19), color);
+        drawable.getPaint().setShadowLayer(AndroidUtilities.dp(8), 0, AndroidUtilities.dp(2), Theme.multAlpha(0xFF000000, 0.28f));
         if (!isMaterial3NavigationBar()) {
             return drawable;
         }
