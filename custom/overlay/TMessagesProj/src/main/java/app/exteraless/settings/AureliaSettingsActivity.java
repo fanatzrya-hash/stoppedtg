@@ -33,7 +33,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private int privacyTitle, ghostModeRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
     private int animationTitle, reduceMotionRow;
-    private int experimentalTitle, experimentalRow, infoRow;
+    private int experimentalTitle, experimentalRow, conflictsRow, infoRow;
 
     private SharedPreferences preferences() {
         return ApplicationLoader.applicationContext.getSharedPreferences("aurelia_ui", Context.MODE_PRIVATE);
@@ -65,6 +65,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         reduceMotionRow = addRow(KEY_REDUCE_MOTION);
         experimentalTitle = addRow("experimental");
         experimentalRow = addRow(KEY_EXPERIMENTAL);
+        conflictsRow = addRow("configConflicts");
         infoRow = addRow("compatibilityInfo");
     }
 
@@ -115,6 +116,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         } else if (position == experimentalRow) {
             setPref(KEY_EXPERIMENTAL, !pref(KEY_EXPERIMENTAL, false));
             listAdapter.notifyItemChanged(position);
+        } else if (position == conflictsRow) {
+            showConfigConflicts();
         } else if (position == ghostModeRow) {
             presentFragment(new GhostModeActivity());
         } else if (position == deletedRow) {
@@ -129,6 +132,22 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 presentFragment(new RegexFiltersSettingActivity());
             }
         }
+    }
+
+    private void showConfigConflicts() {
+        java.util.List<String> conflicts = AureliaConfigConflicts.scan();
+        StringBuilder message = new StringBuilder();
+        if (conflicts.isEmpty()) {
+            message.append("Совпадающих ключей между конфигурациями AyuGram/NekoGram не обнаружено.");
+        } else {
+            message.append("Найдены пересечения. Значения не изменялись:\n\n");
+            for (String conflict : conflicts) message.append("• ").append(conflict).append("\n");
+        }
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
+                .setTitle("Проверка конфликтов настроек")
+                .setMessage(message.toString())
+                .setPositiveButton("Закрыть", null)
+                .show();
     }
 
     private void toggle(View view, ConfigItem item) {
@@ -150,6 +169,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
+            if (position == conflictsRow) return TYPE_TEXT;
             if (position == graphiteRow || position == shimmerRow || position == scrollHeaderRow
                     || position == deletedRow || position == editsRow || position == filtersRow
                     || position == reduceMotionRow || position == experimentalRow) return TYPE_CHECK;
@@ -180,7 +200,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == animationTitle) {
                     cell.setTextAndValueAndIcon("Анимации", "Движение и визуальные эффекты", R.drawable.msg_fave, true);
                 } else if (position == experimentalTitle) {
-                    cell.setTextAndValueAndIcon("Экспериментальное", "Дополнительная интенсивность эффектов", R.drawable.msg_theme, false);
+                    cell.setTextAndValueAndIcon("Экспериментальное", "Дополнительная интенсивность эффектов", R.drawable.msg_theme, true);
+                } else if (position == conflictsRow) {
+                    cell.setTextAndValueAndIcon("Проверить конфликты настроек", "Без автоматического изменения параметров", R.drawable.msg_settings_old, false);
                 }
             } else if (type == TYPE_CHECK) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;
