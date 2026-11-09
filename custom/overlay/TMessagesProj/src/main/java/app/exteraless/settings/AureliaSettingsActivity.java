@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.view.View;
 import android.view.ViewGroup;
 
+import app.exteraless.appearance.AppearanceConfig;
+
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,7 +31,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private static final String KEY_SCROLL_HEADER = "scroll_header";
     private static final String KEY_EXPERIMENTAL = "experimental_effects";
 
-    private int appearanceTitle, graphiteRow, shimmerRow;
+    private int appearanceTitle, graphiteRow, shimmerRow, floatingNavRow;
     private int chatTitle, scrollHeaderRow;
     private int privacyTitle, ghostModeRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
@@ -54,6 +56,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         appearanceTitle = addRow("appearance");
         graphiteRow = addRow(KEY_GRAPHITE);
         shimmerRow = addRow(KEY_SHIMMER);
+        floatingNavRow = addRow("floatingNavigation");
         chatTitle = addRow("chat");
         scrollHeaderRow = addRow(KEY_SCROLL_HEADER);
         privacyTitle = addRow("privacy");
@@ -108,6 +111,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         } else if (position == shimmerRow) {
             setPref(KEY_SHIMMER, !pref(KEY_SHIMMER, true));
             listAdapter.notifyItemChanged(position);
+        } else if (position == floatingNavRow) {
+            toggle(view, AppearanceConfig.iosNavigationBarStyle);
         } else if (position == scrollHeaderRow) {
             setPref(KEY_SCROLL_HEADER, !pref(KEY_SCROLL_HEADER, true));
             listAdapter.notifyItemChanged(position);
@@ -171,7 +176,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
             if (position == conflictsRow) return TYPE_TEXT;
-            if (position == graphiteRow || position == shimmerRow || position == scrollHeaderRow
+            if (position == graphiteRow || position == shimmerRow || position == floatingNavRow || position == scrollHeaderRow
                     || position == deletedRow || position == editsRow || position == filtersRow
                     || position == reduceMotionRow || position == experimentalRow) return TYPE_CHECK;
             return TYPE_SHADOW;
@@ -210,7 +215,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 if (position == graphiteRow) {
                     cell.setTextAndCheck("Плотный графит вместо блюра", pref(KEY_GRAPHITE, false), true);
                 } else if (position == shimmerRow) {
-                    cell.setTextAndCheck("Переливающиеся контуры", pref(KEY_SHIMMER, true), false);
+                    cell.setTextAndCheck("Переливающиеся контуры", pref(KEY_SHIMMER, true), true);
+                } else if (position == floatingNavRow) {
+                    cell.setTextAndCheck("Плавающая нижняя навигация", AppearanceConfig.iosNavigationBarStyle.Bool(), false);
                 } else if (position == scrollHeaderRow) {
                     cell.setTextAndCheck("Скрывать шапку при прокрутке вниз", pref(KEY_SCROLL_HEADER, true), false);
                 } else if (position == deletedRow) {
