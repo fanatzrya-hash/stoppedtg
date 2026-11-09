@@ -294,13 +294,13 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndCheck("Режим призрака", NekoConfig.isGhostModeActive(), true);
                 } else if (position == ghostReadRow) {
                     cell.setTextAndCheck("Не отправлять отметку о прочтении", !NekoConfig.sendReadMessagePackets.Bool(), true);
-                    cell.setEnabled(NekoConfig.isGhostModeActive() && !NekoConfig.sendReadMessagePacketsLocked.Bool());
+                    cell.setEnabled(!NekoConfig.sendReadMessagePacketsLocked.Bool());
                 } else if (position == ghostOnlineRow) {
                     cell.setTextAndCheck("Скрывать статус «в сети»", !NekoConfig.sendOnlinePackets.Bool(), true);
-                    cell.setEnabled(NekoConfig.isGhostModeActive() && !NekoConfig.sendOnlinePacketsLocked.Bool());
+                    cell.setEnabled(!NekoConfig.sendOnlinePacketsLocked.Bool());
                 } else if (position == ghostTypingRow) {
                     cell.setTextAndCheck("Не отправлять статус набора текста и загрузки", !NekoConfig.sendUploadProgress.Bool(), true);
-                    cell.setEnabled(NekoConfig.isGhostModeActive() && !NekoConfig.sendUploadProgressLocked.Bool());
+                    cell.setEnabled(!NekoConfig.sendUploadProgressLocked.Bool());
                 } else if (position == deletedRow) {
                     cell.setTextAndCheck("Сохранять удалённые сообщения", NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool(), true);
                 } else if (position == editsRow) {
