@@ -77,15 +77,16 @@ replace_once(
     "composer AI quick action position"
 )
 replace_once(
-    "            } else {\n                layoutParams.rightMargin = dp(50);\n            }",
-    "            } else {\n                layoutParams.rightMargin = dp(50);\n            }",
-    "composer right-side input margin after moving attachment"
-)
-
-
-replace_once(
-    "        } else {\\n            if (scheduledButton != null && scheduledButton.getTag() != null) {\\n                layoutParams.rightMargin = dp(50);\\n            } else {\\n                layoutParams.rightMargin = dp(2);\\n            }\\n        }",
-    "        } else {\\n            layoutParams.rightMargin = dp(50);\\n        }",
+    """        } else {
+            if (scheduledButton != null && scheduledButton.getTag() != null) {
+                layoutParams.rightMargin = dp(50);
+            } else {
+                layoutParams.rightMargin = dp(2);
+            }
+        }""",
+    """        } else {
+            layoutParams.rightMargin = dp(50);
+        }""",
     "composer quick-action reserved space when attachment is hidden"
 )
 
@@ -315,6 +316,15 @@ main_tabs_text = main_tabs_text.replace(
     "import org.telegram.ui.Components.LayoutHelper;\n"
     "import org.telegram.ui.Components.AureliaStyle;\n"
     "import org.telegram.ui.Components.AureliaPerformance;",
+    1
+)
+
+replace_tabs_once = "        final boolean compact = MainTabsHelper.isMainTabsHideTitleStyle();"
+if main_tabs_text.count(replace_tabs_once) != 1:
+    raise SystemExit("Aurelia patch stopped: bottom navigation compact-mode anchor changed")
+main_tabs_text = main_tabs_text.replace(
+    replace_tabs_once,
+    "        final boolean compact = true; // Aurelia: icon-only floating navigation, no labels",
     1
 )
 old_tabs_blur = """        BlurredBackgroundDrawableViewFactory iBlur3FactoryGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceTabGlass != null ? iBlur3SourceTabGlass : iBlur3SourceColor);
