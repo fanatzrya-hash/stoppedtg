@@ -220,16 +220,20 @@ public final class AureliaChatSurface {
     /** Keep every composer action on the same 44dp circular hit target. */
     public static void sizeControl(View control, int sizeDp) {
         if (control == null) return;
-        ViewGroup.LayoutParams params = control.getLayoutParams();
-        if (params == null) return;
         int size = AndroidUtilities.dp(sizeDp);
+        control.setMinimumWidth(size);
+        control.setMinimumHeight(size);
+        ViewGroup.LayoutParams params = control.getLayoutParams();
+        if (params == null) {
+            // Controls are styled before their parent adds them; apply exact bounds after attachment.
+            control.post(() -> sizeControl(control, sizeDp));
+            return;
+        }
         if (params.width != size || params.height != size) {
             params.width = size;
             params.height = size;
             control.setLayoutParams(params);
         }
-        control.setMinimumWidth(size);
-        control.setMinimumHeight(size);
     }
 
 }
