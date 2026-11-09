@@ -180,7 +180,7 @@ replace_settings_once(
 )
 replace_settings_once(
     "                    } else if (position == otherRow) {\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, false);\n",
-    "                    } else if (position == otherRow) {\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, true);\n                    } else if (position == aureliaRow) {\n                        cell.setTextAndValueAndIcon(\"Aurelia\", \"Центр управления интерфейсом\", R.drawable.aurelia_eye_foreground, false);\n",
+    "                    } else if (position == otherRow) {\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, true);\n                    } else if (position == aureliaRow) {\n                        cell.setTextAndValueAndIcon(\"abysside\", \"Центр управления интерфейсом\", R.drawable.aurelia_eye_foreground, false);\n",
     "Aurelia settings row binding"
 )
 settings_header.write_text(settings_text, encoding="utf-8")
