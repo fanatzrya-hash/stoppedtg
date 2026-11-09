@@ -111,7 +111,7 @@ jobs:
           grep -q 'AureliaStartup: plugin loader module imported in' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PythonPluginsEngine.java
           grep -q 'AureliaStartup: native hooks initialized in' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PluginsController.java
           grep -q 'Graphite mode disables backdrop blur, not the shimmer itself' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java
-          grep -q 'red = 196; green = 211; blue = 228' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java
+          grep -q 'red = 218; green = 218; blue = 218' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java
           grep -q 'private static void animateBlurStroke' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaChatSurface.java
           grep -q 'if (surface.isAttachedToWindow()) listener.onViewAttachedToWindow(surface)' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaChatSurface.java
           grep -q 'new RippleDrawable(ColorStateList.valueOf(0x28FFFFFF), card, mask)' custom/overlay/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
