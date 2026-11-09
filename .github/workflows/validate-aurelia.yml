@@ -107,6 +107,10 @@ jobs:
           grep -q 'case 102:' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
           grep -q 'case 103:' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
           grep -q 'import app.exteraless.settings.AureliaSettingsActivity;' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+          grep -q 'AureliaStartup: plugin rescan completed in' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PluginsController.java
+          grep -q 'AureliaStartup: plugin loading finished' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PluginsController.java
+          grep -q 'AureliaStartup: plugin loader module imported in' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PythonPluginsEngine.java
+          grep -q 'Graphite mode disables backdrop blur, not the shimmer itself' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java
 
       - name: Check generated source diff
         run: git -C upstream diff --check

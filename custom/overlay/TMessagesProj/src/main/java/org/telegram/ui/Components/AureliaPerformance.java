@@ -42,7 +42,25 @@ public final class AureliaPerformance {
         SharedPreferences prefs = preferences();
         if (prefs != null && (!prefs.getBoolean("shimmer_enabled", true)
                 || prefs.getBoolean("reduce_motion", false))) return false;
-        return shouldUseBlur(context);
+        // Graphite mode disables backdrop blur, not the shimmer itself.
+        // Keep motion available on older Android versions, but respect low-RAM
+        // devices and system battery saver to avoid unnecessary frame work.
+        if (context == null) return false;
+        try {
+            ActivityManager manager =
+                (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+            if (manager != null && manager.isLowRamDevice()) return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
+        try {
+            PowerManager power =
+                (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            if (power != null && power.isPowerSaveMode()) return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
+        return true;
     }
 
     public static boolean isReducedMotion(Context context) {

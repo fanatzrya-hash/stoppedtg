@@ -762,4 +762,62 @@ tabs_helper_source.write_text(tabs_helper_text, encoding="utf-8")
 
 
 
+
+# Instrument cold-start plugin stages before attempting risky concurrency changes.
+plugins_controller_source = root / "TMessagesProj/src/main/java/app/exteraless/plugins/PluginsController.java"
+plugins_controller_text = plugins_controller_source.read_text(encoding="utf-8")
+old_rescan_load = """    public void rescanAndLoadEnabled() {
+        rescanPlugins();
+        if (isSafeMode()) {
+            FileLog.d("PluginsController: safe mode, no plugins loaded");
+            return;
+        }
+        List<Plugin> snapshot = getPluginsSnapshot();
+        for (Plugin p : snapshot) {
+            if (p.enabled && !p.loaded && p.loadError == null) {
+                loadPluginInternal(p);
+            }
+        }
+    }"""
+new_rescan_load = """    public void rescanAndLoadEnabled() {
+        final long aureliaLoadStartedAt = System.currentTimeMillis();
+        final long aureliaRescanStartedAt = aureliaLoadStartedAt;
+        rescanPlugins();
+        FileLog.d("AureliaStartup: plugin rescan completed in "
+                + (System.currentTimeMillis() - aureliaRescanStartedAt) + " ms");
+        if (isSafeMode()) {
+            FileLog.d("PluginsController: safe mode, no plugins loaded");
+            return;
+        }
+        List<Plugin> snapshot = getPluginsSnapshot();
+        int aureliaAttempted = 0;
+        for (Plugin p : snapshot) {
+            if (p.enabled && !p.loaded && p.loadError == null) {
+                final long pluginStartedAt = System.currentTimeMillis();
+                boolean loaded = loadPluginInternal(p);
+                aureliaAttempted++;
+                FileLog.d("AureliaStartup: plugin " + p.id + " loaded=" + loaded
+                        + " in " + (System.currentTimeMillis() - pluginStartedAt) + " ms");
+            }
+        }
+        FileLog.d("AureliaStartup: plugin loading finished; attempted=" + aureliaAttempted
+                + ", total=" + (System.currentTimeMillis() - aureliaLoadStartedAt) + " ms");
+    }"""
+if plugins_controller_text.count(old_rescan_load) != 1:
+    raise SystemExit("Aurelia patch stopped: plugin startup load loop changed")
+plugins_controller_text = plugins_controller_text.replace(old_rescan_load, new_rescan_load, 1)
+plugins_controller_source.write_text(plugins_controller_text, encoding="utf-8")
+
+python_engine_source = root / "TMessagesProj/src/main/java/app/exteraless/plugins/PythonPluginsEngine.java"
+python_engine_text = python_engine_source.read_text(encoding="utf-8")
+old_loader_import = '                loader = Python.getInstance().getModule("extera_utils.plugin_loader");'
+new_loader_import = """                long aureliaLoaderStartedAt = System.currentTimeMillis();
+                loader = Python.getInstance().getModule("extera_utils.plugin_loader");
+                FileLog.d("AureliaStartup: plugin loader module imported in "
+                        + (System.currentTimeMillis() - aureliaLoaderStartedAt) + " ms");"""
+if python_engine_text.count(old_loader_import) != 1:
+    raise SystemExit("Aurelia patch stopped: Python plugin loader import anchor changed")
+python_engine_text = python_engine_text.replace(old_loader_import, new_loader_import, 1)
+python_engine_source.write_text(python_engine_text, encoding="utf-8")
+
 print("Applied Aurelia composer, app-name, and control-center patches.")
