@@ -55,6 +55,26 @@ public final class AureliaPerformance {
         return prefs != null && prefs.getBoolean("experimental_effects", false);
     }
 
+    /** 0 = pearl, 1 = ice silver-blue, 2 = champagne. */
+    public static int shimmerStrokeColor(int alpha) {
+        SharedPreferences prefs = preferences();
+        int profile = prefs == null ? 0 : prefs.getInt("shimmer_profile", 0);
+        int red = 255, green = 255, blue = 255;
+        if (profile == 1) {
+            red = 190; green = 215; blue = 235;
+        } else if (profile == 2) {
+            red = 242; green = 230; blue = 216;
+        }
+        return android.graphics.Color.argb(alpha, red, green, blue);
+    }
+
+    public static int shimmerAlphaMax() {
+        SharedPreferences prefs = preferences();
+        int profile = prefs == null ? 0 : prefs.getInt("shimmer_profile", 0);
+        int alpha = profile == 1 ? 0x62 : profile == 2 ? 0x58 : 0x50;
+        return Math.min(0x90, alpha + (experimentalEffectsEnabled() ? 0x18 : 0));
+    }
+
     /** Opaque graphite fallback remains readable without RenderEffect or backdrop blur. */
     public static int surfaceColor(Context context) {
         return 0xFF1C1C1E;
