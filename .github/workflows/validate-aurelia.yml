@@ -44,12 +44,18 @@ jobs:
       - name: Verify required Aurelia hooks
         run: |
           grep -q 'final boolean compact = true; // Aurelia: icon-only floating navigation, no labels' upstream/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-          grep -q 'AureliaChatSurface.apply(textFieldContainer)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'AureliaChatSurface.applyGlass(textFieldContainer, sizeNotifierLayout, resourcesProvider)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'AureliaChatSurface.applyChatHeader(parentFragment.getActionBar(), sizeNotifierLayout, resourcesProvider)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'textFieldContainer.setMinimumHeight(dp(64))' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'if (shownAiButton)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'updateFieldRight(lastAttachVisible)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'aiButton.bringToFront()' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'AureliaWallpaperDrawable.draw(canvas' upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
           grep -q 'new AureliaSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java
+          grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
+          grep -q 'AVATAR_COUNT = 41' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaAvatarGalleryActivity.java
+          test -s upstream/TMessagesProj/src/main/res/drawable-nodpi/aurelia_avatar_atlas.webp
+          grep -q 'AureliaAvatarGalleryActivity' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
 
       - name: Check generated source diff
         run: git -C upstream diff --check
