@@ -301,7 +301,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 if (position == shimmerStyleRow) {
                     cell.setTextAndValueAndIcon("Профиль перелива", shimmerProfileName(), R.drawable.msg_theme, false);
                 } else if (position == appearanceTitle) {
-                    cell.setTextAndValueAndIcon("Внешний вид", "Стекло и графит", R.drawable.msg_theme, true);
+                    cell.setTextAndValueAndIcon("Визуальный движок", "Графит, стекло и профили перелива", R.drawable.msg_theme, true);
                 } else if (position == chatTitle) {
                     cell.setTextAndValueAndIcon("Чат", "Шапка и элементы переписки", R.drawable.msg_discussion, true);
                 } else if (position == privacyTitle) {
