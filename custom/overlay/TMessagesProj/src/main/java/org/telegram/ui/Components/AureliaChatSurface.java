@@ -104,7 +104,7 @@ public final class AureliaChatSurface {
         final GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.RECTANGLE);
         background.setColor(AureliaStyle.SURFACE);
-        background.setCornerRadius(29f * scale);
+        background.setCornerRadius(AureliaStyle.CHAT_CAPSULE_RADIUS_DP * scale);
         background.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
         surface.setBackground(background);
         surface.setClipToOutline(true);
@@ -126,7 +126,7 @@ public final class AureliaChatSurface {
             apply(surface);
             return;
         }
-        glass.setRadius(29f * scale);
+        glass.setRadius(AureliaStyle.CHAT_CAPSULE_RADIUS_DP * scale);
         glass.setPadding(Math.max(1, Math.round(scale)));
         surface.setBackground(glass);
         surface.setClipToOutline(true);
@@ -135,7 +135,7 @@ public final class AureliaChatSurface {
             GradientDrawable border = new GradientDrawable();
             border.setShape(GradientDrawable.RECTANGLE);
             border.setColor(Color.TRANSPARENT);
-            border.setCornerRadius(29f * scale);
+            border.setCornerRadius(AureliaStyle.CHAT_CAPSULE_RADIUS_DP * scale);
             border.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
             FrameLayout frame = (FrameLayout) surface;
             frame.setForeground(border);
@@ -154,7 +154,7 @@ public final class AureliaChatSurface {
             BlurredBackgroundDrawable glass = createGlass(actionBar, blurRoot, resourcesProvider,
                     Theme.getColor(Theme.key_chat_topPanelBackground, resourcesProvider), true);
             if (glass != null) {
-                glass.setRadius(28f * scale);
+                glass.setRadius(AureliaStyle.HEADER_CAPSULE_RADIUS_DP * scale);
                 glass.setPadding(Math.max(1, Math.round(scale)));
                 background = new InsetDrawable(glass,
                         Math.round(12f * scale), Math.round(4f * scale),
@@ -164,8 +164,8 @@ public final class AureliaChatSurface {
         if (background == null) {
             GradientDrawable capsule = new GradientDrawable();
             capsule.setShape(GradientDrawable.RECTANGLE);
-            capsule.setColor(0xD91C1C1E);
-            capsule.setCornerRadius(28f * scale);
+            capsule.setColor(AureliaStyle.GLASS_FILL);
+            capsule.setCornerRadius(AureliaStyle.HEADER_CAPSULE_RADIUS_DP * scale);
             capsule.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
             background = new InsetDrawable(capsule,
                     Math.round(12f * scale), Math.round(4f * scale),
@@ -188,7 +188,7 @@ public final class AureliaChatSurface {
         GradientDrawable shape = new GradientDrawable();
         shape.setShape(GradientDrawable.OVAL);
         shape.setColor(AureliaStyle.SURFACE_RAISED);
-        shape.setStroke(Math.max(1, Math.round(scale)), 0x42FFFFFF);
+        shape.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.CONTROL_STROKE);
         GradientDrawable mask = new GradientDrawable();
         mask.setShape(GradientDrawable.OVAL);
         mask.setColor(Color.WHITE);
@@ -220,7 +220,7 @@ public final class AureliaChatSurface {
                 if (animator != null) {
                     animator.cancel();
                     animator = null;
-                    shape.setStroke(Math.max(1, Math.round(scale)), 0x42FFFFFF);
+                    shape.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.CONTROL_STROKE);
                 }
             }
         });
