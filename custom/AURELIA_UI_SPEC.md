@@ -19,10 +19,11 @@ Implemented in the development branch:
 Still pending and must not be treated as complete:
 - Pixel-perfect comparison of the composer and full chat screen against the reference, including runtime checks for every dynamic composer state.
 - Floating navigation geometry, icon states and insets verified on compact and wide screens (source layout is in place; device verification remains pending).
-- The two monochrome eye-gallery contact sheets exist in the Library, but their individual tiles are not yet packaged as selectable in-app avatar assets. The launcher eye is a separate brand asset; do not report the gallery as integrated until the tiles and avatar-selection flow are in the APK.
+- The 41 monochrome eye designs from the two contact sheets are now packaged in `aurelia_avatar_atlas.webp`. `AureliaAvatarGalleryActivity` shows an adaptive grid and requires explicit confirmation before passing a selected tile to Telegram's native profile-photo updater. Source integration is complete; image quality and upload behavior still require device verification. The current atlas uses 64px tiles, so a higher-resolution export is required before calling the avatar pack release-ready.
 - Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications.
 - A complete conflict-resolution UI for any real conflicting values (the current scanner only reports duplicate keys).
 - Runtime verification on Android 13 and older / low-RAM devices. No APK has been built from this development branch.
+- Verify avatar gallery selection, crop/editor flow and Telegram upload on-device; replace the 64px preview atlas with a higher-resolution export before release.
 
 ## Visual system
 - Brand direction: black solitude and art — nocturnal, restrained, gothic and cinematic, with deliberate negative space; avoid generic neon cyberpunk decoration.
