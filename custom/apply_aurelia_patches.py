@@ -42,4 +42,16 @@ replace_once(
     "AI control styling anchor"
 )
 source.write_text(text, encoding="utf-8")
-print("Applied Aurelia black-glass composer and compact control styling.")
+
+settings_header = root / "TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java"
+settings_text = settings_header.read_text(encoding="utf-8")
+old_title = "return getString(R.string.OpenExtera);"
+if settings_text.count(old_title) != 1:
+    raise SystemExit(f"Aurelia patch stopped: expected one Extera settings title, found {settings_text.count(old_title)}")
+settings_text = settings_text.replace(
+    old_title,
+    "return org.telegram.messenger.LocaleController.getAppName();",
+    1
+)
+settings_header.write_text(settings_text, encoding="utf-8")
+print("Applied Aurelia black-glass composer and Aurelia app-name headers.")
