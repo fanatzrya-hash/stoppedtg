@@ -36,25 +36,29 @@ replace_once(
 replace_once(
     "        setEmojiButtonImage(false, false);\n",
     "        setEmojiButtonImage(false, false);\n"
-    "        AureliaChatSurface.styleControl(emojiButton);\n",
+    "        AureliaChatSurface.styleControl(emojiButton);
+            AureliaChatSurface.sizeControl(emojiButton, 44);\n",
     "emoji control styling anchor"
 )
 replace_once(
     "            attachButton.setContentDescription(getString(R.string.AccDescrAttachButton));\n",
     "            attachButton.setContentDescription(getString(R.string.AccDescrAttachButton));\n"
-    "            AureliaChatSurface.styleControl(attachButton);\n",
+    "            AureliaChatSurface.styleControl(attachButton);
+            AureliaChatSurface.sizeControl(attachButton, 44);\n",
     "attachment control styling anchor"
 )
 replace_once(
     "        aiButton.setContentDescription(getString(R.string.AIEditor));\n",
     "        aiButton.setContentDescription(getString(R.string.AIEditor));\n"
-    "        AureliaChatSurface.styleControl(aiButton);\n",
+    "        AureliaChatSurface.styleControl(aiButton);
+            AureliaChatSurface.sizeControl(aiButton, 44);\n",
     "AI control styling anchor"
 )
 replace_once(
     "        audioVideoButtonContainer.setSoundEffectsEnabled(false);\n",
     "        audioVideoButtonContainer.setSoundEffectsEnabled(false);\n"
-    "        AureliaChatSurface.styleControl(audioVideoButtonContainer);\n",
+    "        AureliaChatSurface.styleControl(audioVideoButtonContainer);
+            AureliaChatSurface.sizeControl(audioVideoButtonContainer, 44);\n",
     "microphone and send control styling"
 )
 replace_once(
