@@ -15,6 +15,7 @@ Implemented in the development branch:
 - The Aurelia control center is wired into the Extera settings root. It contains appearance, chat, privacy, AyuGram, animation, experimental, and conflict-diagnostic rows.
 - The chat composer and header use single inset glass capsules, native blur on supported Android 12+ devices and graphite fallback otherwise. The composer has a 64dp minimum height, 12dp side insets and 8dp bottom inset; the header sits below the status bar with a compact 32dp portrait and cream/grey text.
 - The profile hero is a 35%-height monochrome gallery with a dark overlay, edge vignette and graphite fade; its title uses 20sp medium typography.
+- Main search and folder tabs now use inset glass capsules with 12dp side margins; folder selection is graphite with cream text, inactive labels are muted, and the 16.6 MB cache-size pill is removed from the default search-row layout without deleting the cache feature.
 - The 41 monochrome eye designs are packaged in an adaptive Aurelia avatar gallery. Selecting one asks for confirmation and hands it to Telegram's native profile-photo editor/uploader. The current atlas is 64px per tile and remains a preview-quality integration until the high-resolution export and device upload test are complete.
 - Privacy controls reuse the original AyuGram/NekoGram configuration keys for read receipts, online status and typing/upload status. Deleted-message saving, edit history and regex filters reuse their existing ConfigItems.
 - A read-only duplicate-key scanner reports config overlaps and never edits either client's settings.
@@ -23,7 +24,7 @@ Still pending and must not be treated as complete:
 - Pixel-perfect comparison of the composer and full chat screen against the reference, including runtime checks for every dynamic composer state.
 - Floating navigation geometry, icon states and insets verified on compact and wide screens (source layout is in place; device verification remains pending).
 - The profile's three-column stats strip and 110×130dp common-media/group cards are still pending; the native SharedMediaLayout remains in place until its data and layout hooks are mapped.
-- Main-list search capsule, folder-tab capsule, tag placement and floating action-button safe areas still need a dedicated pass.
+- Tag/preview overlap and floating action-button safe areas still need device verification; the search and folder-tab capsule source pass is in place.
 - Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications.
 - A complete conflict-resolution UI for any real conflicting values (the current scanner only reports duplicate keys).
 - Runtime verification on Android 13 and older / low-RAM devices. No APK has been built from this development branch.
