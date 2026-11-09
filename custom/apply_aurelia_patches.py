@@ -64,8 +64,8 @@ replace_once(
     "unified chat composer typography"
 )
 
-# Arrange the four composer controls as a deliberate two-left / two-right group:
-# emoji + attachment | text input | AI quick action + microphone/send.
+# Keep Telegram's native control semantics intact: emoji and attachment stay on the left;
+# recording/send stay in the native right-side container. AI Editor remains a separate action.
 replace_once(
     "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));",
     "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, 52, 0, 0, 0));",
@@ -83,8 +83,8 @@ replace_once(
 )
 replace_once(
     "textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.LEFT, 0, 1, 0, 0));",
-    "textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, DEFAULT_HEIGHT, 0));",
-    "composer AI quick action position"
+    "textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.LEFT, 0, 1, 0, 0));",
+    "preserve native AI editor position"
 )
 replace_once(
     """        } else {
@@ -101,27 +101,14 @@ replace_once(
 )
 
 replace_once(
-    "        textFieldContainer.addView(sendButtonContainer, LayoutHelper.createFrame(100, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));",
-    "        textFieldContainer.addView(sendButtonContainer, LayoutHelper.createFrame(100, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));\n        aiButton.bringToFront();",
-    "keep right-side AI action above the send container"
-)
-
-replace_once(
-    "        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));",
-    "        if (shownAiButton) {\n            layoutParams.rightMargin += dp(DEFAULT_HEIGHT);\n        }\n"
-    "        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));",
-    "reserve input width for the right-side AI action"
-)
-
-replace_once(
     "            .start();\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
-    "            .start();\n        if (show) updateFieldRight(lastAttachVisible);\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
+    "            .start();\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);"
     "update composer margins when AI action visibility changes"
 )
 
 replace_once(
     "                if (!show) {\n                    aiButton.setVisibility(View.GONE);\n                }",
-    "                if (!show) {\n                    aiButton.setVisibility(View.GONE);\n                    updateFieldRight(lastAttachVisible);\n                }",
+    "                if (!show) {\n                    aiButton.setVisibility(View.GONE);\n                }"
     "release composer space after AI action fades out"
 )
 
