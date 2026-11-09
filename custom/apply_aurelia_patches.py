@@ -187,7 +187,7 @@ settings_header.write_text(settings_text, encoding="utf-8")
 app_name_source = root / "TMessagesProj/src/main/res/values/strings_oe.xml"
 app_name_text = app_name_source.read_text(encoding="utf-8")
 old_app_name = '<string name="OpenExtera" translatable="false">exteraless</string>'
-new_app_name = '<string name="OpenExtera" translatable="false">Aurelia</string>'
+new_app_name = '<string name="OpenExtera" translatable="false">abysside</string>'
 if app_name_text.count(old_app_name) == 1:
     app_name_text = app_name_text.replace(old_app_name, new_app_name, 1)
 elif app_name_text.count(new_app_name) != 1:
@@ -197,7 +197,7 @@ app_name_source.write_text(app_name_text, encoding="utf-8")
 launcher_name_source = root / "TMessagesProj/src/main/res/values/strings_nax.xml"
 launcher_name_text = launcher_name_source.read_text(encoding="utf-8")
 old_launcher_name = '<string name="NagramX" translatable="false">exteraless</string>'
-new_launcher_name = '<string name="NagramX" translatable="false">Aurelia</string>'
+new_launcher_name = '<string name="NagramX" translatable="false">abysside</string>'
 if launcher_name_text.count(old_launcher_name) == 1:
     launcher_name_text = launcher_name_text.replace(old_launcher_name, new_launcher_name, 1)
 elif launcher_name_text.count(new_launcher_name) != 1:
