@@ -7,7 +7,7 @@ Implemented in the development branch:
 - A single graphite/cream palette is applied to the default theme through `AureliaTheme`.
 - A shared sans-serif typography family is selected by `AndroidUtilities.getTypeface`; monospace remains monospace.
 - Blur-backed surfaces created by `BlurredBackgroundDrawableViewFactory` use an opaque graphite source on pre-Android 12, low-RAM devices, or when system battery saver / forced-graphite mode is active.
-- The floating navigation style is enabled by default; the Aurelia control center can toggle it. The current patch uses a bounded 280–520dp floating capsule, 16dp side insets and icon-only tabs with labels hidden.
+- The floating navigation style is enabled by default; the Aurelia control center can toggle it. The Nocturne capsule is 60dp high, bounded to 280–520dp, inset 16dp from screen edges, with icon-only tabs and no captions. Active state uses a restrained cream-on-graphite selection surface.
 - Composer controls now receive profile-based, low-frequency shimmer that pauses when detached and is disabled on low-RAM / battery-saver devices.
 - The composer source layout groups emoji + attachment on the left and AI + mic/send on the right; input and rich-preview margins reserve space dynamically when the AI action appears or disappears.
 - A lightweight GitHub Actions validation workflow checks patch-script syntax, applies all guarded patches to the pinned upstream and smoke-checks the key Aurelia hooks; the APK build workflow also runs `py_compile` first.
@@ -19,11 +19,13 @@ Implemented in the development branch:
 Still pending and must not be treated as complete:
 - Pixel-perfect comparison of the composer and full chat screen against the reference, including runtime checks for every dynamic composer state.
 - Floating navigation geometry, icon states and insets verified on compact and wide screens (source layout is in place; device verification remains pending).
+- The two monochrome eye-gallery contact sheets exist in the Library, but their individual tiles are not yet packaged as selectable in-app avatar assets. The launcher eye is a separate brand asset; do not report the gallery as integrated until the tiles and avatar-selection flow are in the APK.
 - Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications.
 - A complete conflict-resolution UI for any real conflicting values (the current scanner only reports duplicate keys).
 - Runtime verification on Android 13 and older / low-RAM devices. No APK has been built from this development branch.
 
 ## Visual system
+- Brand direction: black solitude and art — nocturnal, restrained, gothic and cinematic, with deliberate negative space; avoid generic neon cyberpunk decoration.
 - Background #000000; surfaces #1C1C1E; secondary surface #232323.
 - Main text #FFFFFF; secondary #8E8E93; cream accent #F2E6D8.
 - One bundled sans-serif family and one vector icon family across the app.
