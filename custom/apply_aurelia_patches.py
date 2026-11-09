@@ -251,6 +251,29 @@ replace_dialogs_once(
 )
 dialogs_source.write_text(dialogs_text, encoding="utf-8")
 
+
+# Replace the stock chat wallpaper with Aurelia's subtle embossed ring texture.
+chat_activity_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+chat_activity_text = chat_activity_source.read_text(encoding="utf-8")
+chat_list_anchor = "chatListView = new ChatListRecyclerView(context, themeDelegate) {"
+dispatch_anchor = "            protected void dispatchDraw(Canvas canvas) {"
+chat_list_start = chat_activity_text.find(chat_list_anchor)
+if chat_list_start < 0:
+    raise SystemExit("Aurelia patch stopped: chat list creation anchor changed")
+dispatch_position = chat_activity_text.find(dispatch_anchor, chat_list_start)
+if dispatch_position < 0:
+    raise SystemExit("Aurelia patch stopped: chat list dispatchDraw anchor changed")
+chat_activity_text = (
+    chat_activity_text[:dispatch_position]
+    + chat_activity_text[dispatch_position:].replace(
+        dispatch_anchor,
+        dispatch_anchor
+        + "\\n                org.telegram.ui.Components.AureliaWallpaperDrawable.draw(canvas, getWidth(), getHeight(), getResources().getDisplayMetrics().density);",
+        1
+    )
+)
+chat_activity_source.write_text(chat_activity_text, encoding="utf-8")
+
 main_tabs_layout_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
 main_tabs_layout_text = main_tabs_layout_source.read_text(encoding="utf-8")
 if main_tabs_layout_text.count("import app.exteraless.appearance.MainTabsUiHelper;") != 1:
