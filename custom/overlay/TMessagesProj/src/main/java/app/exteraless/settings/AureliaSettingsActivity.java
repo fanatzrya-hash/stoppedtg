@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
+import org.telegram.ui.Components.AureliaStyle;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
@@ -227,6 +228,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
                 cell.setText("Блюр отключается автоматически на устройствах с малым объёмом памяти и при системном энергосбережении. Настройки AyuGram используют исходные параметры клиента.");
             }
+            AureliaStyle.applyTypefaceTree(holder.itemView);
         }
     }
 }
