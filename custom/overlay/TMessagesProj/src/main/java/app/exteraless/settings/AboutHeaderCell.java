@@ -22,6 +22,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.AureliaStyle;
 
 /**
  * About-шапка корневого экрана exteraless.
@@ -80,7 +81,7 @@ public class AboutHeaderCell extends LinearLayout {
 
         TextView title = new TextView(context);
         title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-        title.setTypeface(AndroidUtilities.bold());
+        title.setTypeface(AureliaStyle.medium(context));
         title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 20);
         title.setGravity(Gravity.CENTER);
         title.setSingleLine(true);
@@ -90,7 +91,7 @@ public class AboutHeaderCell extends LinearLayout {
 
         TextView version = new TextView(context);
         version.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-        version.setTypeface(AndroidUtilities.bold());
+        version.setTypeface(AureliaStyle.regular(context));
         version.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
         version.setGravity(Gravity.CENTER);
         version.setLineSpacing(AndroidUtilities.dp(2), 1f);
