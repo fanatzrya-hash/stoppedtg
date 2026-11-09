@@ -297,8 +297,9 @@ new_tabs_blur = """        fadeView = new View(context);
                     new int[]{0x00000000, AureliaStyle.BACKGROUND});
             fadeView.setBackground(fade);
         }"""
-if(main_tabs_text.count(old_tabs_blur)!==1) throw new Error("MainTabsActivity blur block changed");
-main_tabs_text=main_tabs_text.replace(old_tabs_blur,new_tabs_blur,1);
+if main_tabs_text.count(old_tabs_blur) != 1:
+    raise SystemExit("Aurelia patch stopped: MainTabsActivity blur block changed")
+main_tabs_text = main_tabs_text.replace(old_tabs_blur, new_tabs_blur, 1)
 main_tabs_source.write_text(main_tabs_text, encoding="utf-8")
 
 print("Applied Aurelia composer, app-name, and control-center patches.")
