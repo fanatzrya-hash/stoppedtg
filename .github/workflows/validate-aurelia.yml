@@ -60,6 +60,9 @@ jobs:
           grep -q 'AureliaProfileHeroOverlay' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           grep -q 'DEFAULT_ACTIVE = "6"' upstream/TMessagesProj/src/main/kotlin/app/exteraless/pillstack/PillStackConfig.kt
           grep -q 'activePillsRaw.String() == "5,6"' upstream/TMessagesProj/src/main/kotlin/app/exteraless/pillstack/PillStackConfig.kt
+          grep -q 'Gravity.TOP, 12, 0, 12, 0' upstream/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+          grep -q 'setRadius(dp(28))' upstream/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+          grep -q 'setRadius(dp(24))' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java
           grep -q 'setSaturation(0f)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           grep -q 'title.setTextSize(20)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           test -s upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaProfileHeroOverlay.java
