@@ -41,5 +41,12 @@ jobs:
       - name: Apply guarded Aurelia patches
         run: python3 custom/apply_aurelia_patches.py
 
+      - name: Verify required Aurelia hooks
+        run: |
+          grep -q 'final boolean compact = true; // Aurelia: icon-only floating navigation, no labels' upstream/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+          grep -q 'AureliaChatSurface.apply(textFieldContainer)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'AureliaWallpaperDrawable.draw(canvas' upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+          grep -q 'new AureliaSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java
+
       - name: Check generated source diff
         run: git -C upstream diff --check
