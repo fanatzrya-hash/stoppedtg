@@ -72,6 +72,12 @@ public final class AureliaTheme {
         put(colors, Theme.key_actionBarDefaultSubmenuItemIcon, AureliaStyle.ACCENT);
         put(colors, Theme.key_actionBarDefaultSubmenuBackground, AureliaStyle.SURFACE);
         put(colors, Theme.key_actionBarDefaultSubmenuSeparator, 0x24FFFFFF);
+        put(colors, Theme.key_glass_defaultIcon, AureliaStyle.ACCENT);
+        put(colors, Theme.key_glass_defaultText, AureliaStyle.TEXT_PRIMARY);
+        put(colors, Theme.key_glass_targetMainTabs, AureliaStyle.SURFACE);
+        put(colors, Theme.key_glass_tabSelected, AureliaStyle.ACCENT);
+        put(colors, Theme.key_glass_tabSelectedText, AureliaStyle.TEXT_PRIMARY);
+        put(colors, Theme.key_glass_tabUnselected, AureliaStyle.TEXT_SECONDARY);
 
         put(colors, Theme.key_chat_inBubble, AureliaStyle.SURFACE);
         put(colors, Theme.key_chat_inBubbleSelected, 0xFF2A2A2D);
