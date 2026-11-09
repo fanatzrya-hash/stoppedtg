@@ -130,7 +130,8 @@ public final class AureliaChatSurface {
         surface.setBackground(glass);
         surface.setClipToOutline(true);
 
-        // The blur provider already draws the capsule's single 0.5dp edge; do not stack a second border.\n    }
+        // The blur provider already draws the capsule's single 0.5dp edge; do not stack a second border.
+    }
 
     private static void applyCompactChatAvatar(View view) {
         if (view instanceof ChatAvatarContainer) {
