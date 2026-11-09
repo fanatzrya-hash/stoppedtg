@@ -333,6 +333,7 @@ profile_text = replace_once_in(
     profile_text,
     "        actionBar.setBackgroundColor(Color.TRANSPARENT);\n",
     "        actionBar.setBackgroundColor(Color.TRANSPARENT);\n"
+    "        actionBar.setBackButtonImage(R.drawable.aurelia_ic_back);\n"
     "        actionBar.setItemsColor(org.telegram.ui.Components.AureliaStyle.ACCENT, false);\n",
     "Aurelia profile action icons"
 )
