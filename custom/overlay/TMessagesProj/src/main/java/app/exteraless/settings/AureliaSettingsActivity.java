@@ -14,11 +14,16 @@ import androidx.recyclerview.widget.RecyclerView;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.UserConfig;
 import org.telegram.ui.Components.AureliaStyle;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 
+import com.radolyn.ayugram.utils.AyuState;
+
+import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.config.ConfigItem;
 import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
@@ -35,7 +40,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private int appearanceTitle, graphiteRow, shimmerRow, floatingNavRow;
     private int chatTitle, scrollHeaderRow;
-    private int privacyTitle, ghostModeRow;
+    private int privacyTitle, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostModeRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
     private int animationTitle, reduceMotionRow;
     private int experimentalTitle, experimentalRow, conflictsRow, infoRow;
@@ -62,6 +67,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         chatTitle = addRow("chat");
         scrollHeaderRow = addRow(KEY_SCROLL_HEADER);
         privacyTitle = addRow("privacy");
+        ghostReadRow = addRow("ghostRead");
+        ghostOnlineRow = addRow("ghostOnline");
+        ghostTypingRow = addRow("ghostTyping");
         ghostModeRow = addRow("ghostMode");
         ayuTitle = addRow("ayuFeatures");
         deletedRow = addRow(NaConfig.INSTANCE.getEnableSaveDeletedMessages().getKey());
@@ -149,6 +157,21 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             listAdapter.notifyItemChanged(position);
         } else if (position == conflictsRow) {
             showConfigConflicts();
+        } else if (position == ghostReadRow) {
+            boolean hide = !NekoConfig.sendReadMessagePackets.Bool();
+            NekoConfig.sendReadMessagePackets.setConfigBool(!hide);
+            ((TextCheckCell) view).setChecked(hide);
+            AyuState.setAllowReadPacket(false, -1);
+            NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
+        } else if (position == ghostOnlineRow) {
+            boolean hide = !NekoConfig.sendOnlinePackets.Bool();
+            NekoConfig.sendOnlinePackets.setConfigBool(!hide);
+            ((TextCheckCell) view).setChecked(hide);
+            NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
+        } else if (position == ghostTypingRow) {
+            boolean hide = !NekoConfig.sendUploadProgress.Bool();
+            NekoConfig.sendUploadProgress.setConfigBool(!hide);
+            ((TextCheckCell) view).setChecked(hide);
         } else if (position == ghostModeRow) {
             presentFragment(new GhostModeActivity());
         } else if (position == deletedRow) {
