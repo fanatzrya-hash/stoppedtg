@@ -330,13 +330,15 @@ profile_text = replace_once_in(
 )
 profile_text = replace_once_in(
     profile_text,
-    "        avatarsViewPager.setChatInfo(chatInfo);\n",
+    "        avatarsViewPager.setChatInfo(chatInfo);\n"
+    "        container.addView(avatarsViewPager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));\n",
     "        avatarsViewPager.setChatInfo(chatInfo);\n"
     "        ColorMatrix aureliaProfileMatrix = new ColorMatrix();\n"
     "        aureliaProfileMatrix.setSaturation(0f);\n"
     "        Paint aureliaProfilePaint = new Paint(Paint.ANTI_ALIAS_FLAG);\n"
     "        aureliaProfilePaint.setColorFilter(new ColorMatrixColorFilter(aureliaProfileMatrix));\n"
     "        avatarsViewPager.setLayerType(View.LAYER_TYPE_HARDWARE, aureliaProfilePaint);\n"
+    "        container.addView(avatarsViewPager, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));\n"
     "        container.addView(new org.telegram.ui.Components.AureliaProfileHeroOverlay(context), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));\n",
     "Aurelia monochrome profile hero"
 )
