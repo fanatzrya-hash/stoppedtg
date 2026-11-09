@@ -40,6 +40,11 @@ replace_once(
     "emoji control styling anchor"
 )
 replace_once(
+    "messageEditTextContainer.addView(emojiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, 2, 0, 0, 0));",
+    "messageEditTextContainer.addView(emojiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 2, 0));",
+    "composer emoji moved inside the right edge of the input capsule"
+)
+replace_once(
     "            attachButton.setContentDescription(getString(R.string.AccDescrAttachButton));\n",
     "            attachButton.setContentDescription(getString(R.string.AccDescrAttachButton));\n"
     "            AureliaChatSurface.styleControl(attachButton);\n            AureliaChatSurface.sizeControl(attachButton, 44);\n",
@@ -68,17 +73,17 @@ replace_once(
 # recording/send stay in the native right-side container. AI Editor remains a separate action.
 replace_once(
     "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));",
-    "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, 52, 0, 0, 0));",
+    "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, 2, 0, 0, 0));",
     "composer attachment moved beside emoji"
 )
 replace_once(
     "messageEditTextContainer.addView(messageEditText, 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 52, 0, isChat ? 50 : 2, 1.5f));",
-    "messageEditTextContainer.addView(messageEditText, 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 100, 0, 2, 1.5f));",
+    "messageEditTextContainer.addView(messageEditText, 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 52, 0, 50, 1.5f));",
     "composer input space between control groups"
 )
 replace_once(
     "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 52 - 8, 0, (isChat ? 50 : 2) - 8, 1.5f));",
-    "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 92, 0, 90, 1.5f));",
+    "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 44, 0, 42, 1.5f));",
     "composer rich draft alignment"
 )
 replace_once(
@@ -121,6 +126,11 @@ replace_once(
     "        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : R.drawable.send_plane_24, resourcesProvider, true) {",
     "        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : R.drawable.aurelia_ic_send, resourcesProvider, true) {",
     "Aurelia send vector"
+)
+replace_once(
+    "        sendButton.setVisibility(INVISIBLE);\n",
+    "        sendButton.setCircleSize(dp(44));\n        sendButton.setVisibility(INVISIBLE);\n",
+    "44dp native send circle"
 )
 if text.count("R.drawable.input_mic_pressed") != 1:
     raise SystemExit("Aurelia patch stopped: expected one pressed microphone resource")
@@ -806,6 +816,22 @@ new_rescan_load = """    public void rescanAndLoadEnabled() {
 if plugins_controller_text.count(old_rescan_load) != 1:
     raise SystemExit("Aurelia patch stopped: plugin startup load loop changed")
 plugins_controller_text = plugins_controller_text.replace(old_rescan_load, new_rescan_load, 1)
+plugins_controller_source.write_text(plugins_controller_text, encoding="utf-8")
+
+# Measure the synchronous native hook bootstrap separately from Python startup.
+plugins_controller_text = plugins_controller_source.read_text(encoding="utf-8")
+old_hook_init = """        if (!isSafeMode() && hasEnabledPlugin()) {
+            app.exteraless.plugins.xposed.XposedHooks.ensureReady();
+        }"""
+new_hook_init = """        if (!isSafeMode() && hasEnabledPlugin()) {
+            final long aureliaHooksStartedAt = System.currentTimeMillis();
+            app.exteraless.plugins.xposed.XposedHooks.ensureReady();
+            FileLog.d("AureliaStartup: native hooks initialized in "
+                    + (System.currentTimeMillis() - aureliaHooksStartedAt) + " ms");
+        }"""
+if plugins_controller_text.count(old_hook_init) != 1:
+    raise SystemExit("Aurelia patch stopped: native hook startup anchor changed")
+plugins_controller_text = plugins_controller_text.replace(old_hook_init, new_hook_init, 1)
 plugins_controller_source.write_text(plugins_controller_text, encoding="utf-8")
 
 python_engine_source = root / "TMessagesProj/src/main/java/app/exteraless/plugins/PythonPluginsEngine.java"
