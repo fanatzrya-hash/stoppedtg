@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.animation.AccelerateDecelerateInterpolator;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
@@ -157,7 +158,7 @@ public final class AureliaChatSurface {
                 glass.setRadius(AureliaStyle.HEADER_CAPSULE_RADIUS_DP * scale);
                 glass.setPadding(Math.max(1, Math.round(scale)));
                 background = new InsetDrawable(glass,
-                        Math.round(12f * scale), Math.round(4f * scale),
+                        Math.round(12f * scale), AndroidUtilities.statusBarHeight + Math.round(4f * scale),
                         Math.round(12f * scale), Math.round(4f * scale));
             }
         }
@@ -168,7 +169,7 @@ public final class AureliaChatSurface {
             capsule.setCornerRadius(AureliaStyle.HEADER_CAPSULE_RADIUS_DP * scale);
             capsule.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
             background = new InsetDrawable(capsule,
-                    Math.round(12f * scale), Math.round(4f * scale),
+                    Math.round(12f * scale), AndroidUtilities.statusBarHeight + Math.round(4f * scale),
                     Math.round(12f * scale), Math.round(4f * scale));
         }
         actionBar.setBackgroundColor(Color.TRANSPARENT);
