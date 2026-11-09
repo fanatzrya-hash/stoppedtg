@@ -3,6 +3,9 @@ package org.telegram.ui.Components;
 import android.animation.ValueAnimator;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -13,6 +16,9 @@ import android.view.ViewParent;
 import android.view.animation.AccelerateDecelerateInterpolator;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.ui.Cells.DialogCell;
+import androidx.recyclerview.widget.RecyclerView;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
@@ -254,6 +260,73 @@ public final class AureliaChatSurface {
         actionBar.setCastShadows(false);
         actionBar.setClipChildren(false);
         actionBar.setElevation(3f * scale);
+    }
+
+    /** Attach selectable monochrome outlines to every visible dialog row. */
+    public static void attachDialogOutlines(RecyclerView list) {
+        if (list == null || "aurelia_dialog_outlines".equals(list.getTag())) return;
+        list.setTag("aurelia_dialog_outlines");
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(Math.max(1f, density(list)));
+        final RecyclerView.ItemDecoration decoration = new RecyclerView.ItemDecoration() {
+            @Override
+            public void onDrawOver(Canvas canvas, RecyclerView parent, RecyclerView.State state) {
+                android.content.Context context = ApplicationLoader.applicationContext;
+                if (context == null) return;
+                android.content.SharedPreferences prefs = context.getSharedPreferences("aurelia_ui", android.content.Context.MODE_PRIVATE);
+                int mode = prefs.getInt("outline_mode", 0);
+                if (!prefs.getBoolean("shimmer_enabled", true)) return;
+                paint.setColor(AureliaPerformance.shimmerStrokeColor(AureliaPerformance.shimmerAlphaMax()));
+                for (int i = 0; i < parent.getChildCount(); i++) {
+                    View child = parent.getChildAt(i);
+                    if (!(child instanceof DialogCell) || child.getVisibility() != View.VISIBLE) continue;
+                    float left = child.getLeft() + AndroidUtilities.dp(8);
+                    float right = child.getRight() - AndroidUtilities.dp(8);
+                    float top = child.getTop() + AndroidUtilities.dp(3);
+                    float bottom = child.getBottom() - AndroidUtilities.dp(3);
+                    float radius = AndroidUtilities.dp(13);
+                    if (mode == 0) {
+                        canvas.drawRoundRect(new RectF(left, top, right, bottom), radius, radius, paint);
+                    } else if (mode == 1) {
+                        float edge = AndroidUtilities.dp(18);
+                        canvas.drawLine(left + radius, top, left + edge, top, paint);
+                        canvas.drawLine(left, top + radius, left, top + edge, paint);
+                        canvas.drawLine(right - edge, top, right - radius, top, paint);
+                        canvas.drawLine(right, top + radius, right, top + edge, paint);
+                        canvas.drawLine(left + radius, bottom, left + edge, bottom, paint);
+                        canvas.drawLine(left, bottom - radius, left, bottom - edge, paint);
+                        canvas.drawLine(right - edge, bottom, right - radius, bottom, paint);
+                        canvas.drawLine(right, bottom - radius, right, bottom - edge, paint);
+                    } else {
+                        float centerY = (top + bottom) * 0.5f;
+                        canvas.drawLine(left + radius, centerY, right - radius, centerY, paint);
+                    }
+                }
+            }
+        };
+        list.addItemDecoration(decoration);
+        list.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+            private ValueAnimator animator;
+            @Override
+            public void onViewAttachedToWindow(View view) {
+                if (!AureliaPerformance.shouldAnimateShimmer(view.getContext())) return;
+                animator = ValueAnimator.ofInt(0x22, AureliaPerformance.shimmerAlphaMax());
+                animator.setDuration(4600L);
+                animator.setRepeatMode(ValueAnimator.REVERSE);
+                animator.setRepeatCount(ValueAnimator.INFINITE);
+                animator.setInterpolator(new AccelerateDecelerateInterpolator());
+                animator.addUpdateListener(value -> {
+                    paint.setColor(AureliaPerformance.shimmerStrokeColor((Integer) value.getAnimatedValue()));
+                    view.invalidate();
+                });
+                animator.start();
+            }
+            @Override
+            public void onViewDetachedFromWindow(View view) {
+                if (animator != null) { animator.cancel(); animator = null; }
+            }
+        });
     }
 
     /** Compact graphite button with a fine edge and native Android ripple. */
