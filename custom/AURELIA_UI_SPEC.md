@@ -7,7 +7,9 @@ Implemented in the development branch:
 - A single graphite/cream palette is applied to the default theme through `AureliaTheme`.
 - A shared sans-serif typography family is selected by `AndroidUtilities.getTypeface`; monospace remains monospace.
 - Blur-backed surfaces created by `BlurredBackgroundDrawableViewFactory` use an opaque graphite source on pre-Android 12, low-RAM devices, or when system battery saver / forced-graphite mode is active.
-- The floating navigation style is enabled by default; the Aurelia control center can toggle it.
+- The floating navigation style is enabled by default; the Aurelia control center can toggle it. The current patch uses a bounded 280–520dp floating capsule, 16dp side insets and icon-only tabs with labels hidden.
+- Composer controls now receive profile-based, low-frequency shimmer that pauses when detached and is disabled on low-RAM / battery-saver devices.
+- A lightweight GitHub Actions validation workflow checks patch-script syntax, applies all guarded patches to the pinned upstream and smoke-checks the key Aurelia hooks; the APK build workflow also runs `py_compile` first.
 - The main dialogs title fades and translates away on downward scroll and returns on upward scroll; the setting and reduced-motion preference are respected.
 - The Aurelia control center is wired into the Extera settings root. It contains appearance, chat, privacy, AyuGram, animation, experimental, and conflict-diagnostic rows.
 - Privacy controls reuse the original AyuGram/NekoGram configuration keys for read receipts, online status and typing/upload status. Deleted-message saving, edit history and regex filters reuse their existing ConfigItems.
@@ -15,7 +17,7 @@ Implemented in the development branch:
 
 Still pending and must not be treated as complete:
 - Exact reference-matched chat composer rearrangement and full chat-screen polish.
-- Floating navigation geometry, icon states and insets verified on compact and wide screens.
+- Floating navigation geometry, icon states and insets verified on compact and wide screens (source layout is in place; device verification remains pending).
 - Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications.
 - A complete conflict-resolution UI for any real conflicting values (the current scanner only reports duplicate keys).
 - Runtime verification on Android 13 and older / low-RAM devices. No APK has been built from this development branch.
@@ -61,6 +63,7 @@ If two implementations compete, show a conflict list with both origins, current 
 Apply the same design tokens to chat context menu, reaction picker, search, calls, dialogs, bottom sheets, login, notifications, profile, settings and main list. Preserve native interaction and accessibility.
 
 ## Motion and scrolling
+- The floating bottom navigation is icon-only: no captions or labels beneath the icons. Keep the active state distinguished by the cream icon and restrained graphite selection surface.
 - Panel enter/exit: short fade + restrained translation, interruptible.
 - Mic/send transition: crossfade/scale without changing click targets or handlers.
 - Buttons: subtle press feedback; respect Android animator/reduced-motion settings.
