@@ -194,6 +194,53 @@ elif app_name_text.count(new_app_name) != 1:
     raise SystemExit("Aurelia patch stopped: app-name resource is neither upstream nor already branded")
 app_name_source.write_text(app_name_text, encoding="utf-8")
 
+strings_source = root / "TMessagesProj/src/main/res/values/strings.xml"
+strings_text = strings_source.read_text(encoding="utf-8")
+strings_text = replace_once_in(
+    strings_text,
+    '    <string name="NotificationTopicExceptionsDesctription_one">%s, %d exception</string>',
+    '    <string name="NotificationTopicExceptionsDesctription_one">%1$s, %2$d exception</string>',
+    "use positional placeholders for singular topic exceptions"
+)
+strings_text = replace_once_in(
+    strings_text,
+    '    <string name="NotificationTopicExceptionsDesctription_other">%s, %d exceptions</string>',
+    '    <string name="NotificationTopicExceptionsDesctription_other">%1$s, %2$d exceptions</string>',
+    "use positional placeholders for plural topic exceptions"
+)
+proxy_anchor = '    <string name="UseProxyTelegramInfo2">This proxy may display a sponsored channel in your chat list. This doesn\\'t reveal any of your Telegram traffic.</string>'
+if strings_text.count(proxy_anchor) != 1:
+    raise SystemExit("Aurelia patch stopped: default proxy-info insertion anchor changed")
+if 'name="UseProxyForCalls"' not in strings_text:
+    strings_text = strings_text.replace(
+        proxy_anchor,
+        proxy_anchor + '\\n    <string name="UseProxyForCalls">Use proxy for calls</string>',
+        1
+    )
+if 'name="UseProxyForCallsInfo"' not in strings_text:
+    strings_text = strings_text.replace(
+        proxy_anchor,
+        proxy_anchor + '\\n    <string name="UseProxyForCallsInfo">Proxy servers may reduce the quality of your calls.</string>',
+        1
+    )
+strings_source.write_text(strings_text, encoding="utf-8")
+
+translator_source = root / "TMessagesProj/src/main/java/tw/nekomimi/nekogram/translate/Translator.kt"
+translator_text = translator_source.read_text(encoding="utf-8")
+translator_text = replace_once_in(
+    translator_text,
+    "        val args = replace('-', '_').split('_')\\n\\n"
+    "        if (args.size == 1) {\\n"
+    "            Locale(args[0])\\n"
+    "        } else {\\n"
+    "            Locale(args[0], args[1])\\n"
+    "        }",
+    "        Locale.forLanguageTag(replace('_', '-'))",
+    "use non-deprecated locale parsing"
+)
+translator_source.write_text(translator_text, encoding="utf-8")
+
+
 launcher_name_source = root / "TMessagesProj/src/main/res/values/strings_nax.xml"
 launcher_name_text = launcher_name_source.read_text(encoding="utf-8")
 old_launcher_name = '<string name="NagramX" translatable="false">exteraless</string>'
