@@ -109,6 +109,14 @@ appearance_config_source.write_text(appearance_config_text, encoding="utf-8")
 
 theme_colors_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ThemeColors.java"
 theme_colors_text = theme_colors_source.read_text(encoding="utf-8")
+for old_color, new_color in (
+    ("public static final int TELEGRAM_COLOR = 0xFF229AF0;", "public static final int TELEGRAM_COLOR = 0xFFF2E6D8;"),
+    ("public static final int TELEGRAM_COLOR_TEXT = 0xFF298ACF;", "public static final int TELEGRAM_COLOR_TEXT = 0xFFF2E6D8;"),
+    ("public static final int DEFAULT_BLACK_TEXT = 0xFF1A1D21;", "public static final int DEFAULT_BLACK_TEXT = 0xFFFFFFFF;"),
+):
+    if theme_colors_text.count(old_color) != 1:
+        raise SystemExit("Aurelia patch stopped: default accent constants changed")
+    theme_colors_text = theme_colors_text.replace(old_color, new_color, 1)
 if theme_colors_text.count("        return defaultColors;") != 1:
     raise SystemExit("Aurelia patch stopped: default theme palette anchor changed")
 theme_colors_text = theme_colors_text.replace(
