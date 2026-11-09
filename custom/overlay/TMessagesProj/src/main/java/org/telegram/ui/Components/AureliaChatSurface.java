@@ -172,6 +172,7 @@ public final class AureliaChatSurface {
                     Math.round(12f * scale), AndroidUtilities.statusBarHeight + Math.round(4f * scale),
                     Math.round(12f * scale), Math.round(4f * scale));
         }
+        actionBar.setExtraHeight(AndroidUtilities.dp(8));
         actionBar.setBackgroundColor(Color.TRANSPARENT);
         actionBar.setBackground(background);
         actionBar.setTitleColor(AureliaStyle.ACCENT);
