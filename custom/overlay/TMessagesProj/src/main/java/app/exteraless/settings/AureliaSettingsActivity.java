@@ -175,7 +175,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == chatTitle) {
                     cell.setTextAndValueAndIcon("Чат", "Шапка и элементы переписки", R.drawable.msg_discussion, true);
                 } else if (position == privacyTitle) {
-                    cell.setTextAndValueAndIcon("Приватность", "Режим призрака и сетевые статусы", R.drawable.msg_privacy, true);
+                    cell.setTextAndValueAndIcon("Приватность", "Режим призрака и сетевые статусы", R.drawable.msg_fave, true);
                 } else if (position == ayuTitle) {
                     cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.ayu_ghost, true);
                 } else if (position == animationTitle) {
