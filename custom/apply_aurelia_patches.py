@@ -400,4 +400,49 @@ if main_tabs_text.count(old_tabs_blur) != 1:
 main_tabs_text = main_tabs_text.replace(old_tabs_blur, new_tabs_blur, 1)
 main_tabs_source.write_text(main_tabs_text, encoding="utf-8")
 
+settings_source = root / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+settings_text = settings_source.read_text(encoding="utf-8")
+old_client_settings = """        // Настройки NagramX по умолчанию спрятаны: у форка свои экраны, а второй
+        // набор тех же настроек рядом только путает. Строку включают на экране
+        // «Other» (GeneralConfig.showNagramSettings).
+        if (app.exteraless.general.GeneralConfig.showNagramSettings()) {
+            items.add(SettingCell.Factory.of(100, 0xFF3CCFFF, 0xFF007AFF, R.drawable.filled_profile_settings, getString(R.string.NekoSettings)));
+        }
+        // Как в exteraGram 12.9.0 (SettingsActivity.java:899): знак приложения вместо
+        // шестерёнки, акцент фирменного цвета на обе точки градиента.
+        items.add(SettingCell.Factory.of(-1, 0xFF993C38, 0xFF993C38, R.drawable.exteraless_icon_tile, getString(R.string.OpenExteraPreferences), getString(R.string.OpenExteraInfo)));
+        items.add(UItem.asShadow(null));"""
+new_client_settings = """        // Aurelia client switchboard: three separate cards with their own native marks.
+        items.add(SettingCell.Factory.of(100, 0xFF34383A, 0xFF171A1C, R.drawable.ayu_icon_foreground,
+                "AyuGram", "Режим призрака, удалённые сообщения и история правок"));
+        items.add(UItem.asShadow(null));
+        items.add(SettingCell.Factory.of(-1, 0xFF993C38, 0xFF993C38, R.drawable.exteraless_icon_tile,
+                "ExteraGram", "Дополнительные настройки и плагины"));
+        items.add(UItem.asShadow(null));
+        items.add(SettingCell.Factory.of(102, 0xFF2B2926, 0xFF171717, R.drawable.aurelia_eye_foreground,
+                "Aurelia", "Тёмный интерфейс, чат, аватары и эффекты"));
+        items.add(UItem.asShadow(null));"""
+if settings_text.count(old_client_settings) == 1:
+    settings_text = settings_text.replace(old_client_settings, new_client_settings, 1)
+elif settings_text.count(new_client_settings) != 1:
+    raise SystemExit("Aurelia patch stopped: client settings card section changed")
+
+old_client_click = """            case -1: {
+                presentFragment(new OpenExteraSettingsActivity());
+                break;
+            }"""
+new_client_click = """            case -1: {
+                presentFragment(new OpenExteraSettingsActivity());
+                break;
+            }
+            case 102: {
+                presentFragment(new app.exteraless.settings.AureliaSettingsActivity());
+                break;
+            }"""
+if settings_text.count(old_client_click) == 1:
+    settings_text = settings_text.replace(old_client_click, new_client_click, 1)
+elif settings_text.count(new_client_click) != 1:
+    raise SystemExit("Aurelia patch stopped: client settings click handler changed")
+settings_source.write_text(settings_text, encoding="utf-8")
+
 print("Applied Aurelia composer, app-name, and control-center patches.")
