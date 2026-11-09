@@ -9,6 +9,7 @@ Implemented in the development branch:
 - Blur-backed surfaces created by `BlurredBackgroundDrawableViewFactory` use an opaque graphite source on pre-Android 12, low-RAM devices, or when system battery saver / forced-graphite mode is active.
 - The floating navigation style is enabled by default; the Aurelia control center can toggle it. The current patch uses a bounded 280–520dp floating capsule, 16dp side insets and icon-only tabs with labels hidden.
 - Composer controls now receive profile-based, low-frequency shimmer that pauses when detached and is disabled on low-RAM / battery-saver devices.
+- The composer source layout groups emoji + attachment on the left and AI + mic/send on the right; input and rich-preview margins reserve space dynamically when the AI action appears or disappears.
 - A lightweight GitHub Actions validation workflow checks patch-script syntax, applies all guarded patches to the pinned upstream and smoke-checks the key Aurelia hooks; the APK build workflow also runs `py_compile` first.
 - The main dialogs title fades and translates away on downward scroll and returns on upward scroll; the setting and reduced-motion preference are respected.
 - The Aurelia control center is wired into the Extera settings root. It contains appearance, chat, privacy, AyuGram, animation, experimental, and conflict-diagnostic rows.
@@ -16,7 +17,7 @@ Implemented in the development branch:
 - A read-only duplicate-key scanner reports config overlaps and never edits either client's settings.
 
 Still pending and must not be treated as complete:
-- Exact reference-matched chat composer rearrangement and full chat-screen polish.
+- Pixel-perfect comparison of the composer and full chat screen against the reference, including runtime checks for every dynamic composer state.
 - Floating navigation geometry, icon states and insets verified on compact and wide screens (source layout is in place; device verification remains pending).
 - Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications.
 - A complete conflict-resolution UI for any real conflicting values (the current scanner only reports duplicate keys).
