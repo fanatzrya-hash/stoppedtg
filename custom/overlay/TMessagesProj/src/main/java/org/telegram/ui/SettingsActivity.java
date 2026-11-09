@@ -799,7 +799,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         // Three distinct client cards: keep each client's original mark and visual identity.
         items.add(SettingCell.Factory.of(102, 0xFF34383A, 0xFF171A1C, R.drawable.ayu_icon_foreground,
-                getString(R.string.AyuGramSettings), getString(R.string.AyuGramSettingsInfo)));
+                "AyuGram", "Режим призрака, удалённые сообщения, история правок и фильтры"));
         items.add(UItem.asShadow(null));
         items.add(SettingCell.Factory.of(-1, 0xFF993C38, 0xFF993C38, R.drawable.exteraless_icon_tile,
                 "ExteraGram", getString(R.string.OpenExteraInfo)));
