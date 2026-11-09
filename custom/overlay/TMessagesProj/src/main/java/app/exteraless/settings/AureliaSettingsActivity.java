@@ -122,7 +122,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     @Override
     protected String getActionBarTitle() {
-        return "Aurelia";
+        return "abysside";
     }
 
     @Override
@@ -306,7 +306,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == avatarGalleryRow) {
                     cell.setTextAndValueAndIcon("Галерея аватаров", "41 монохромный образ", R.drawable.aurelia_eye_foreground, false);
                 } else if (position == appearanceTitle) {
-                    cell.setTextAndValueAndIcon("Визуальный движок", "Графит, стекло и профили перелива", R.drawable.msg_theme, true);
+                    cell.setTextAndValueAndIcon("abysside", "Чёрное одиночество и искусство", R.drawable.aurelia_eye_foreground, true);
                 } else if (position == chatTitle) {
                     cell.setTextAndValueAndIcon("Чат", "Шапка и элементы переписки", R.drawable.msg_discussion, true);
                 } else if (position == privacyTitle) {
