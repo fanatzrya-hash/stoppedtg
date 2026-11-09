@@ -47,9 +47,11 @@ jobs:
           grep -q 'AureliaChatSurface.applyGlass(textFieldContainer, sizeNotifierLayout, resourcesProvider)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'AureliaChatSurface.applyChatHeader(parentFragment.getActionBar(), sizeNotifierLayout, resourcesProvider)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'textFieldContainer.setMinimumHeight(dp(64))' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-          grep -q 'if (shownAiButton)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-          grep -q 'updateFieldRight(lastAttachVisible)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-          grep -q 'aiButton.bringToFront()' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'AureliaChatSurface.styleControl(attachButton)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'AureliaChatSurface.sizeControl(attachButton, 44)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'AureliaChatSurface.styleControl(audioVideoButtonContainer)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'AureliaChatSurface.sizeControl(audioVideoButtonContainer, 44)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'layoutParams.rightMargin = dp(50)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'AureliaWallpaperDrawable.draw(canvas' upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
           grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
           grep -q 'new LinearGradient' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaWallpaperDrawable.java
