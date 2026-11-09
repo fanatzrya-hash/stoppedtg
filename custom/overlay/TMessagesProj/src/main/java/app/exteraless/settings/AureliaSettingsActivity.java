@@ -26,12 +26,14 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private static final String KEY_SHIMMER = "shimmer_enabled";
     private static final String KEY_REDUCE_MOTION = "reduce_motion";
     private static final String KEY_SCROLL_HEADER = "scroll_header";
+    private static final String KEY_EXPERIMENTAL = "experimental_effects";
 
     private int appearanceTitle, graphiteRow, shimmerRow;
     private int chatTitle, scrollHeaderRow;
     private int privacyTitle, ghostModeRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
-    private int animationTitle, reduceMotionRow, infoRow;
+    private int animationTitle, reduceMotionRow;
+    private int experimentalTitle, experimentalRow, infoRow;
 
     private SharedPreferences preferences() {
         return ApplicationLoader.applicationContext.getSharedPreferences("aurelia_ui", Context.MODE_PRIVATE);
@@ -61,6 +63,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         filtersRow = addRow(NaConfig.INSTANCE.getRegexFiltersEnabled().getKey());
         animationTitle = addRow("animations");
         reduceMotionRow = addRow(KEY_REDUCE_MOTION);
+        experimentalTitle = addRow("experimental");
+        experimentalRow = addRow(KEY_EXPERIMENTAL);
         infoRow = addRow("compatibilityInfo");
     }
 
@@ -108,6 +112,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         } else if (position == reduceMotionRow) {
             setPref(KEY_REDUCE_MOTION, !pref(KEY_REDUCE_MOTION, false));
             listAdapter.notifyItemChanged(position);
+        } else if (position == experimentalRow) {
+            setPref(KEY_EXPERIMENTAL, !pref(KEY_EXPERIMENTAL, false));
+            listAdapter.notifyItemChanged(position);
         } else if (position == ghostModeRow) {
             presentFragment(new GhostModeActivity());
         } else if (position == deletedRow) {
@@ -145,7 +152,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             if (position == infoRow) return TYPE_INFO_PRIVACY;
             if (position == graphiteRow || position == shimmerRow || position == scrollHeaderRow
                     || position == deletedRow || position == editsRow || position == filtersRow
-                    || position == reduceMotionRow) return TYPE_CHECK;
+                    || position == reduceMotionRow || position == experimentalRow) return TYPE_CHECK;
             return TYPE_SHADOW;
         }
 
@@ -171,7 +178,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == ayuTitle) {
                     cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.ayu_ghost, true);
                 } else if (position == animationTitle) {
-                    cell.setTextAndValueAndIcon("Анимации", "Движение и визуальные эффекты", R.drawable.msg_fave, false);
+                    cell.setTextAndValueAndIcon("Анимации", "Движение и визуальные эффекты", R.drawable.msg_fave, true);
+                } else if (position == experimentalTitle) {
+                    cell.setTextAndValueAndIcon("Экспериментальное", "Дополнительная интенсивность эффектов", R.drawable.msg_theme, false);
                 }
             } else if (type == TYPE_CHECK) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;
@@ -189,6 +198,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndCheck("Фильтры сообщений", NaConfig.INSTANCE.getRegexFiltersEnabled().Bool(), false);
                 } else if (position == reduceMotionRow) {
                     cell.setTextAndCheck("Уменьшить анимации", pref(KEY_REDUCE_MOTION, false), false);
+                } else if (position == experimentalRow) {
+                    cell.setTextAndCheck("Усиленные переливы (эксперимент)", pref(KEY_EXPERIMENTAL, false), false);
                 }
             } else if (position == infoRow) {
                 TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
