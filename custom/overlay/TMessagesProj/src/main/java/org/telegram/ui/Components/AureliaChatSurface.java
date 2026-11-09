@@ -225,8 +225,24 @@ public final class AureliaChatSurface {
         control.setMinimumHeight(size);
         ViewGroup.LayoutParams params = control.getLayoutParams();
         if (params == null) {
-            // Controls are styled before their parent adds them; apply exact bounds after attachment.
-            control.post(() -> sizeControl(control, sizeDp));
+            // The view can be styled before addView assigns LayoutParams. Wait once for attachment;
+            // never repost recursively while an unattached view has no parent.
+            control.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View view) {
+                    view.removeOnAttachStateChangeListener(this);
+                    ViewGroup.LayoutParams attachedParams = view.getLayoutParams();
+                    if (attachedParams == null) return;
+                    attachedParams.width = size;
+                    attachedParams.height = size;
+                    view.setLayoutParams(attachedParams);
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View view) {
+                    // No work until the view is attached to its parent.
+                }
+            });
             return;
         }
         if (params.width != size || params.height != size) {
