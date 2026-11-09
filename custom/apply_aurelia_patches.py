@@ -177,9 +177,13 @@ main_settings_text = main_settings_source.read_text(encoding="utf-8")
 aurelia_settings_import = "import app.exteraless.settings.AureliaSettingsActivity;\\n"
 if aurelia_settings_import not in main_settings_text:
     settings_import_anchor = "import app.exteraless.settings.OpenExteraSettingsActivity;\\n"
-    if main_settings_text.count(settings_import_anchor) != 1:
-        raise SystemExit("Aurelia patch stopped: SettingsActivity import anchor changed")
-    main_settings_text = main_settings_text.replace(settings_import_anchor, settings_import_anchor + aurelia_settings_import, 1)
+    if settings_import_anchor in main_settings_text:
+        main_settings_text = main_settings_text.replace(settings_import_anchor, settings_import_anchor + aurelia_settings_import, 1)
+    else:
+        package_anchor = "package org.telegram.ui;\\n"
+        if package_anchor not in main_settings_text:
+            raise SystemExit("Aurelia patch stopped: SettingsActivity package declaration changed")
+        main_settings_text = main_settings_text.replace(package_anchor, package_anchor + "\\n" + aurelia_settings_import, 1)
 main_settings_source.write_text(main_settings_text, encoding="utf-8")
 
 app_name_source = root / "TMessagesProj/src/main/res/values/strings_oe.xml"
