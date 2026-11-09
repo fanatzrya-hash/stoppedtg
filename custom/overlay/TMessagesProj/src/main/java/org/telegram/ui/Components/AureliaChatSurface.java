@@ -41,7 +41,7 @@ public final class AureliaChatSurface {
                 // Decorative shimmer is deliberately disabled on low-RAM devices
                 // and while system battery saver is active.
                 if (!AureliaPerformance.shouldAnimateShimmer(view.getContext())) {
-                    background.setStroke(Math.max(1, Math.round(scale)), 0x35FFFFFF);
+                    background.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
                     return;
                 }
                 animator = ValueAnimator.ofInt(0x24, AureliaPerformance.experimentalEffectsEnabled() ? 0x78 : 0x58);
