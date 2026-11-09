@@ -308,6 +308,13 @@ profile_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ProfileActi
 profile_text = profile_source.read_text(encoding="utf-8")
 profile_text = replace_once(
     profile_text,
+    "        actionBar.setBackgroundColor(Color.TRANSPARENT);\n",
+    "        actionBar.setBackgroundColor(Color.TRANSPARENT);\n"
+    "        actionBar.setItemsColor(org.telegram.ui.Components.AureliaStyle.ACCENT, false);\n",
+    "Aurelia profile action icons"
+)
+profile_text = replace_once(
+    profile_text,
     "import android.graphics.Color;\n",
     "import android.graphics.Color;\n"
     "import android.graphics.ColorMatrix;\n"
