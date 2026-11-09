@@ -28,8 +28,8 @@ public final class AureliaTheme {
         put(colors, Theme.key_dialogRoundCheckBox, AureliaStyle.ACCENT);
         put(colors, Theme.key_dialogRoundCheckBoxCheck, 0xFF1C1C1E);
 
-        put(colors, Theme.key_windowBackgroundWhite, AureliaStyle.BACKGROUND);
-        put(colors, Theme.key_windowBackgroundGray, 0xFF1A1A1A);
+        put(colors, Theme.key_windowBackgroundWhite, AureliaStyle.SURFACE);
+        put(colors, Theme.key_windowBackgroundGray, AureliaStyle.BACKGROUND);
         put(colors, Theme.key_windowBackgroundWhiteBlackText, AureliaStyle.TEXT_PRIMARY);
         put(colors, Theme.key_windowBackgroundWhiteGrayText, AureliaStyle.TEXT_SECONDARY);
         put(colors, Theme.key_windowBackgroundWhiteGrayText2, AureliaStyle.TEXT_SECONDARY);
