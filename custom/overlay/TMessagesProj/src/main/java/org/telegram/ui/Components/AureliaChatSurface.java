@@ -175,6 +175,7 @@ public final class AureliaChatSurface {
         }
         actionBar.setExtraHeight(AndroidUtilities.dp(8));
         actionBar.setBackgroundColor(Color.TRANSPARENT);
+        actionBar.setBackButtonImage(org.telegram.messenger.R.drawable.aurelia_ic_back);
         actionBar.setBackground(background);
         actionBar.setTitleColor(AureliaStyle.ACCENT);
         actionBar.setSubtitleColor(AureliaStyle.TEXT_SECONDARY);
