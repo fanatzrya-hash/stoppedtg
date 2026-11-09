@@ -846,4 +846,54 @@ if python_engine_text.count(old_loader_import) != 1:
 python_engine_text = python_engine_text.replace(old_loader_import, new_loader_import, 1)
 python_engine_source.write_text(python_engine_text, encoding="utf-8")
 
+
+# Hide the complete floating navigation capsule, not only its 30/40dp offset.
+main_tabs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java"
+main_tabs_text = main_tabs_source.read_text(encoding="utf-8")
+old_hidden_offset = "        final int hiddenY = normalY + dp(MainTabsHelper.isMainTabsHideTitleStyle() ? 30 : 40);"
+new_hidden_offset = """        // Move the entire capsule and its safe-area wrapper below the screen.
+        final int hiddenY = normalY + dp(MainTabsUiHelper.getTabsViewHeightDp()) + navigationBarHeight + dp(24);"""
+if main_tabs_text.count(old_hidden_offset) != 1:
+    raise SystemExit("Aurelia patch stopped: full navigation hide offset anchor changed")
+main_tabs_text = main_tabs_text.replace(old_hidden_offset, new_hidden_offset, 1)
+main_tabs_source.write_text(main_tabs_text, encoding="utf-8")
+
+# Use directional distance thresholds so a 1px reverse movement cannot reveal the bar.
+dialogs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+dialogs_text = dialogs_source.read_text(encoding="utf-8")
+listener_anchor = """                private boolean wasManualScroll;
+
+                private boolean stoppedAllHeavyOperations;"""
+listener_replacement = """                private boolean wasManualScroll;
+                private int aureliaTabsScrollDistance;
+                private boolean aureliaTabsHidden;
+
+                private boolean stoppedAllHeavyOperations;"""
+if dialogs_text.count(listener_anchor) != 1:
+    raise SystemExit("Aurelia patch stopped: navigation scroll accumulator anchor changed")
+dialogs_text = dialogs_text.replace(listener_anchor, listener_replacement, 1)
+old_scroll_toggle = """                                if (changed && scrollUpdated && (goingDown || scrollingManually)) {
+                                    hideFloatingButton(goingDown, true);
+                                }"""
+new_scroll_toggle = """                                if (changed && scrollUpdated && wasManualScroll) {
+                                    // RecyclerView dy > 0 means the list moves down. Require a
+                                    // deliberate gesture before changing the navigation state.
+                                    aureliaTabsScrollDistance += dy;
+                                    final int hideThreshold = AndroidUtilities.dp(56);
+                                    final int showThreshold = AndroidUtilities.dp(48);
+                                    if (!aureliaTabsHidden && aureliaTabsScrollDistance >= hideThreshold) {
+                                        aureliaTabsHidden = true;
+                                        aureliaTabsScrollDistance = 0;
+                                        hideFloatingButton(true, true);
+                                    } else if (aureliaTabsHidden && aureliaTabsScrollDistance <= -showThreshold) {
+                                        aureliaTabsHidden = false;
+                                        aureliaTabsScrollDistance = 0;
+                                        hideFloatingButton(false, true);
+                                    }
+                                }"""
+if dialogs_text.count(old_scroll_toggle) != 1:
+    raise SystemExit("Aurelia patch stopped: directional navigation threshold anchor changed")
+dialogs_text = dialogs_text.replace(old_scroll_toggle, new_scroll_toggle, 1)
+dialogs_source.write_text(dialogs_text, encoding="utf-8")
+
 print("Applied Aurelia composer, app-name, and control-center patches.")
