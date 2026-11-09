@@ -95,6 +95,18 @@ replace_settings_once(
     "Aurelia settings row binding"
 )
 settings_header.write_text(settings_text, encoding="utf-8")
+appearance_config_source = root / "TMessagesProj/src/main/kotlin/app/exteraless/appearance/AppearanceConfig.kt"
+appearance_config_text = appearance_config_source.read_text(encoding="utf-8")
+old_nav_default = 'addConfig("OEAppearanceIosNavigationBarStyle", ConfigItem.configTypeBool, false)'
+if appearance_config_text.count(old_nav_default) != 1:
+    raise SystemExit("Aurelia patch stopped: floating navigation default anchor changed")
+appearance_config_text = appearance_config_text.replace(
+    old_nav_default,
+    'addConfig("OEAppearanceIosNavigationBarStyle", ConfigItem.configTypeBool, true)',
+    1
+)
+appearance_config_source.write_text(appearance_config_text, encoding="utf-8")
+
 theme_colors_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ThemeColors.java"
 theme_colors_text = theme_colors_source.read_text(encoding="utf-8")
 if theme_colors_text.count("        return defaultColors;") != 1:
