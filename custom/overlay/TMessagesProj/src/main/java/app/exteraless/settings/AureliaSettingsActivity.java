@@ -60,6 +60,14 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         preferences().edit().putBoolean(key, value).apply();
     }
 
+    private void refreshVisualSurfaces() {
+        AndroidUtilities.runOnUIThread(() -> {
+            if (getParentLayout() != null) {
+                getParentLayout().rebuildAllFragmentViews(false, false);
+            }
+        });
+    }
+
     @Override
     protected void updateRows() {
         super.updateRows();
@@ -157,9 +165,11 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         if (position == graphiteRow) {
             setPref(KEY_GRAPHITE, !pref(KEY_GRAPHITE, false));
             listAdapter.notifyItemChanged(position);
+            refreshVisualSurfaces();
         } else if (position == shimmerRow) {
             setPref(KEY_SHIMMER, !pref(KEY_SHIMMER, true));
             listAdapter.notifyItemChanged(position);
+            refreshVisualSurfaces();
         } else if (position == shimmerStyleRow) {
             showShimmerProfilePicker();
         } else if (position == avatarGalleryRow) {
@@ -181,9 +191,11 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         } else if (position == reduceMotionRow) {
             setPref(KEY_REDUCE_MOTION, !pref(KEY_REDUCE_MOTION, false));
             listAdapter.notifyItemChanged(position);
+            refreshVisualSurfaces();
         } else if (position == experimentalRow) {
             setPref(KEY_EXPERIMENTAL, !pref(KEY_EXPERIMENTAL, false));
             listAdapter.notifyItemChanged(position);
+            refreshVisualSurfaces();
         } else if (position == conflictsRow) {
             showConfigConflicts();
         } else if (position == ghostMasterRow) {
