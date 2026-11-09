@@ -61,7 +61,8 @@ public final class AureliaPerformance {
         int profile = prefs == null ? 0 : prefs.getInt("shimmer_profile", 0);
         int red = 255, green = 255, blue = 255;
         if (profile == 1) {
-            red = 190; green = 215; blue = 235;
+            // Neutral silver: no blue cast in Aurelia's monochrome palette.
+            red = 205; green = 205; blue = 211;
         } else if (profile == 2) {
             red = 242; green = 230; blue = 216;
         }
