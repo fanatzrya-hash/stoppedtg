@@ -180,7 +180,7 @@ if aurelia_settings_import not in main_settings_text:
     import_index = next((i for i, line in enumerate(main_settings_lines) if line.lstrip().startswith("import ")), None)
     if import_index is None:
         raise SystemExit("Aurelia patch stopped: SettingsActivity has no import section")
-    main_settings_lines.insert(import_index, aurelia_settings_import + "\\n")
+    main_settings_lines.insert(import_index, aurelia_settings_import + "\n")
     main_settings_text = "".join(main_settings_lines)
 main_settings_source.write_text(main_settings_text, encoding="utf-8")
 
