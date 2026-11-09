@@ -221,7 +221,7 @@ if main_tabs_layout_text.count("import app.exteraless.appearance.MainTabsUiHelpe
     raise SystemExit("Aurelia patch stopped: MainTabsLayout import changed")
 main_tabs_layout_text = main_tabs_layout_text.replace(
     "import app.exteraless.appearance.MainTabsUiHelper;",
-    "import app.exteraless.appearance.MainTabsUiHelper;\\n"
+    "import app.exteraless.appearance.MainTabsUiHelper;\n"
     "import org.telegram.ui.Components.AureliaPerformance;",
     1
 )
