@@ -89,7 +89,7 @@ public final class AureliaChatSurface {
 
     /** Animate the blur drawable's own outline so glass and graphite share one shimmer system. */
     private static void animateBlurStroke(View surface, GlassSurface glassSurface) {
-        surface.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+        OnAttachStateChangeListener listener = new OnAttachStateChangeListener() {
             private ValueAnimator animator;
 
             @Override
@@ -121,11 +121,13 @@ public final class AureliaChatSurface {
                 glassSurface.shimmerAlpha[0] = 0x24;
                 glassSurface.drawable.updateColors();
             }
-        });
+        };
+        surface.addOnAttachStateChangeListener(listener);
+        if (surface.isAttachedToWindow()) listener.onViewAttachedToWindow(surface);
     }
 
     private static void animateStroke(View surface, GradientDrawable stroke, float scale) {
-        surface.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+        OnAttachStateChangeListener listener = new OnAttachStateChangeListener() {
             private ValueAnimator animator;
 
             @Override
@@ -154,7 +156,9 @@ public final class AureliaChatSurface {
                 }
                 stroke.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
             }
-        });
+        };
+        surface.addOnAttachStateChangeListener(listener);
+        if (surface.isAttachedToWindow()) listener.onViewAttachedToWindow(surface);
     }
 
     public static void apply(View surface) {
