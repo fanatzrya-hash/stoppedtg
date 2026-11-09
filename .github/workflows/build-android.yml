@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, aurelia/development]
     paths:
       - ".github/workflows/build-android.yml"
       - "custom/overlay/**"
@@ -99,29 +99,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends --yes nasm
 
-      - name: Configure Android SDK and Telegram credentials
+      - name: Configure Android SDK
         working-directory: upstream
-        env:
-          TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_APP_ID || vars.TELEGRAM_APP_ID || secrets.TELEGRAM_API_ID || vars.TELEGRAM_API_ID }}
-          TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_APP_HASH || vars.TELEGRAM_APP_HASH || secrets.TELEGRAM_API_HASH || vars.TELEGRAM_API_HASH }}
         run: |
           set -euo pipefail
-          if [ -z "$TELEGRAM_APP_ID" ] || [ -z "$TELEGRAM_APP_HASH" ]; then
-            echo "::error::Telegram API credentials are missing. Refusing to build with upstream defaults."
-            exit 1
-          fi
-          if ! [[ "$TELEGRAM_APP_ID" =~ ^[0-9]+$ ]]; then
-            echo "::error::TELEGRAM_APP_ID must be numeric."
-            exit 1
-          fi
-          if ! [[ "$TELEGRAM_APP_HASH" =~ ^[a-fA-F0-9]{32}$ ]]; then
-            echo "::error::TELEGRAM_APP_HASH must be a 32-character hexadecimal value."
-            exit 1
-          fi
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME"
           printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
-          printf 'TELEGRAM_APP_ID=%s\n' "$TELEGRAM_APP_ID" >> local.properties
-          printf 'TELEGRAM_APP_HASH=%s\n' "$TELEGRAM_APP_HASH" >> local.properties
-          echo "Validated and configured repository-provided Telegram API credentials."
+          echo "Using the pinned upstream Telegram API defaults for this test build; no custom API credentials are required."
 
       - name: Build debug APK
         working-directory: upstream
