@@ -83,4 +83,38 @@ replace_settings_once(
     "Aurelia settings row binding"
 )
 settings_header.write_text(settings_text, encoding="utf-8")
+dialogs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+dialogs_text = dialogs_source.read_text(encoding="utf-8")
+
+def replace_dialogs_once(old, new, label):
+    global dialogs_text
+    count = dialogs_text.count(old)
+    if count != 1:
+        raise SystemExit(f"Aurelia patch stopped: expected one {label}, found {count}")
+    dialogs_text = dialogs_text.replace(old, new, 1)
+
+replace_dialogs_once(
+    "    private boolean wasDrawn;\\n",
+    "    private boolean wasDrawn;\\n    private boolean aureliaHeaderHidden;\\n",
+    "main header visibility state"
+)
+replace_dialogs_once(
+    "                    if (contentView != null) {\\n                        contentView.updateBlurContent();\\n                    }\\n                    viewPage.dialogsItemAnimator.onListScroll(-dy);",
+    "                    if (contentView != null) {\\n                        contentView.updateBlurContent();\\n                    }\\n"
+    "                    if (!onlySelect && selectedDialogs.isEmpty() && viewPage.dialogsType == DIALOGS_TYPE_DEFAULT && actionBar != null) {\\n"
+    "                        boolean hideHeader = dy > dp(3) && recyclerView.canScrollVertically(-1);\\n"
+    "                        if (dy < -dp(3)) hideHeader = false;\\n"
+    "                        if (hideHeader != aureliaHeaderHidden) {\\n"
+    "                            aureliaHeaderHidden = hideHeader;\\n"
+    "                            actionBar.animate().cancel();\\n"
+    "                            actionBar.animate().alpha(hideHeader ? 0f : 1f)\\n"
+    "                                    .translationY(hideHeader ? -actionBar.getHeight() : 0f)\\n"
+    "                                    .setDuration(220L).setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT).start();\\n"
+    "                        }\\n"
+    "                    }\\n"
+    "                    viewPage.dialogsItemAnimator.onListScroll(-dy);",
+    "main header scroll animation"
+)
+dialogs_source.write_text(dialogs_text, encoding="utf-8")
+
 print("Applied Aurelia composer, app-name, and control-center patches.")
