@@ -171,19 +171,17 @@ replace_settings_once(
     "Aurelia settings row binding"
 )
 settings_header.write_text(settings_text, encoding="utf-8")
-# Keep the main settings entry point explicitly linked to the Aurelia hub.
+# Ensure the settings entry point has the Aurelia hub import, independent of line endings.
 main_settings_source = root / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
 main_settings_text = main_settings_source.read_text(encoding="utf-8")
-aurelia_settings_import = "import app.exteraless.settings.AureliaSettingsActivity;\\n"
+aurelia_settings_import = "import app.exteraless.settings.AureliaSettingsActivity;"
 if aurelia_settings_import not in main_settings_text:
-    settings_import_anchor = "import app.exteraless.settings.OpenExteraSettingsActivity;\\n"
-    if settings_import_anchor in main_settings_text:
-        main_settings_text = main_settings_text.replace(settings_import_anchor, settings_import_anchor + aurelia_settings_import, 1)
-    else:
-        package_anchor = "package org.telegram.ui;\\n"
-        if package_anchor not in main_settings_text:
-            raise SystemExit("Aurelia patch stopped: SettingsActivity package declaration changed")
-        main_settings_text = main_settings_text.replace(package_anchor, package_anchor + "\\n" + aurelia_settings_import, 1)
+    main_settings_lines = main_settings_text.splitlines(keepends=True)
+    import_index = next((i for i, line in enumerate(main_settings_lines) if line.lstrip().startswith("import ")), None)
+    if import_index is None:
+        raise SystemExit("Aurelia patch stopped: SettingsActivity has no import section")
+    main_settings_lines.insert(import_index, aurelia_settings_import + "\\n")
+    main_settings_text = "".join(main_settings_lines)
 main_settings_source.write_text(main_settings_text, encoding="utf-8")
 
 app_name_source = root / "TMessagesProj/src/main/res/values/strings_oe.xml"
