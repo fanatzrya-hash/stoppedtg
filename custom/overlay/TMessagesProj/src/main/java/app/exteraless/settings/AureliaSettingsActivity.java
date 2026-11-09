@@ -196,7 +196,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostModeRow || position == ayuTitle || position == animationTitle) {
+                    || position == ghostModeRow || position == ayuTitle || position == animationTitle || position == experimentalTitle) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
