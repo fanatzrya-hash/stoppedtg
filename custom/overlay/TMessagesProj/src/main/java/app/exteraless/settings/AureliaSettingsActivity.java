@@ -293,7 +293,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             } else if (type == TYPE_CHECK) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;
                 if (position == graphiteRow) {
-                    cell.setTextAndCheck("Плотный графит вместо блюра", pref(KEY_GRAPHITE, false), true);
+                    cell.setTextAndCheck("Принудительно использовать плотный графит", pref(KEY_GRAPHITE, false), true);
                 } else if (position == shimmerRow) {
                     cell.setTextAndCheck("Переливающиеся контуры", pref(KEY_SHIMMER, true), true);
                 } else if (position == floatingNavRow) {
