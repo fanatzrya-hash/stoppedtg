@@ -63,23 +63,23 @@ def replace_settings_once(old, new, label):
 
 
 replace_settings_once(
-    "    private int otherRow;\\n",
-    "    private int otherRow;\\n    private int aureliaRow;\\n",
+    "    private int otherRow;\n",
+    "    private int otherRow;\n    private int aureliaRow;\n",
     "Aurelia settings row field"
 )
 replace_settings_once(
-    "        otherRow = addRow(\\\"other\\\");\\n",
-    "        otherRow = addRow(\\\"other\\\");\\n        aureliaRow = addRow(\\\"aurelia\\\");\\n",
+    "        otherRow = addRow(\"other\");\n",
+    "        otherRow = addRow(\"other\");\n        aureliaRow = addRow(\"aurelia\");\n",
     "Aurelia settings row"
 )
 replace_settings_once(
-    "        } else if (position == otherRow) {\\n            presentFragment(new OpenExteraOtherActivity());\\n",
-    "        } else if (position == otherRow) {\\n            presentFragment(new OpenExteraOtherActivity());\\n        } else if (position == aureliaRow) {\\n            presentFragment(new AureliaSettingsActivity());\\n",
+    "        } else if (position == otherRow) {\n            presentFragment(new OpenExteraOtherActivity());\n",
+    "        } else if (position == otherRow) {\n            presentFragment(new OpenExteraOtherActivity());\n        } else if (position == aureliaRow) {\n            presentFragment(new AureliaSettingsActivity());\n",
     "Aurelia settings navigation"
 )
 replace_settings_once(
-    "                    } else if (position == otherRow) {\\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, false);\\n",
-    "                    } else if (position == otherRow) {\\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, true);\\n                    } else if (position == aureliaRow) {\\n                        cell.setTextAndValueAndIcon(\\\"Aurelia\\\", \\\"Центр управления интерфейсом\\\", R.drawable.aurelia_eye_foreground, false);\\n",
+    "                    } else if (position == otherRow) {\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, false);\n",
+    "                    } else if (position == otherRow) {\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, true);\n                    } else if (position == aureliaRow) {\n                        cell.setTextAndValueAndIcon(\"Aurelia\", \"Центр управления интерфейсом\", R.drawable.aurelia_eye_foreground, false);\n",
     "Aurelia settings row binding"
 )
 settings_header.write_text(settings_text, encoding="utf-8")
@@ -94,26 +94,26 @@ def replace_dialogs_once(old, new, label):
     dialogs_text = dialogs_text.replace(old, new, 1)
 
 replace_dialogs_once(
-    "    private boolean wasDrawn;\\n",
-    "    private boolean wasDrawn;\\n    private boolean aureliaHeaderHidden;\\n",
+    "    private boolean wasDrawn;\n",
+    "    private boolean wasDrawn;\n    private boolean aureliaHeaderHidden;\n",
     "main header visibility state"
 )
 replace_dialogs_once(
-    "                    if (contentView != null) {\\n                        contentView.updateBlurContent();\\n                    }\\n                    viewPage.dialogsItemAnimator.onListScroll(-dy);",
-    "                    if (contentView != null) {\\n                        contentView.updateBlurContent();\\n                    }\\n"
-    "                    if (!onlySelect && selectedDialogs.isEmpty() && viewPage.dialogsType == DIALOGS_TYPE_DEFAULT && actionBar != null) {\\n"
-    "                        boolean autoHideHeader = ApplicationLoader.applicationContext.getSharedPreferences(\\\"aurelia_ui\\\", Context.MODE_PRIVATE).getBoolean(\\\"scroll_header\\\", true);\\n"
-    "                        boolean hideHeader = autoHideHeader && dy > dp(3) && recyclerView.canScrollVertically(-1);\\n"
-    "                        if (dy < -dp(3) || !autoHideHeader) hideHeader = false;\\n"
-    "                        View aureliaTitleView = actionBar.getTitleTextView();\\n"
-    "                        if (aureliaTitleView != null && hideHeader != aureliaHeaderHidden) {\\n"
-    "                            aureliaHeaderHidden = hideHeader;\\n"
-    "                            aureliaTitleView.animate().cancel();\\n"
-    "                            aureliaTitleView.animate().alpha(hideHeader ? 0f : 1f)\\n"
-    "                                    .translationY(hideHeader ? -dp(10) : 0f)\\n"
-    "                                    .setDuration(220L).setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT).start();\\n"
-    "                        }\\n"
-    "                    }\\n"
+    "                    if (contentView != null) {\n                        contentView.updateBlurContent();\n                    }\n                    viewPage.dialogsItemAnimator.onListScroll(-dy);",
+    "                    if (contentView != null) {\n                        contentView.updateBlurContent();\n                    }\n"
+    "                    if (!onlySelect && selectedDialogs.isEmpty() && viewPage.dialogsType == DIALOGS_TYPE_DEFAULT && actionBar != null) {\n"
+    "                        boolean autoHideHeader = ApplicationLoader.applicationContext.getSharedPreferences(\"aurelia_ui\", Context.MODE_PRIVATE).getBoolean(\"scroll_header\", true);\n"
+    "                        boolean hideHeader = autoHideHeader && dy > dp(3) && recyclerView.canScrollVertically(-1);\n"
+    "                        if (dy < -dp(3) || !autoHideHeader) hideHeader = false;\n"
+    "                        View aureliaTitleView = actionBar.getTitleTextView();\n"
+    "                        if (aureliaTitleView != null && hideHeader != aureliaHeaderHidden) {\n"
+    "                            aureliaHeaderHidden = hideHeader;\n"
+    "                            aureliaTitleView.animate().cancel();\n"
+    "                            aureliaTitleView.animate().alpha(hideHeader ? 0f : 1f)\n"
+    "                                    .translationY(hideHeader ? -dp(10) : 0f)\n"
+    "                                    .setDuration(220L).setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT).start();\n"
+    "                        }\n"
+    "                    }\n"
     "                    viewPage.dialogsItemAnimator.onListScroll(-dy);",
     "main header scroll animation"
 )
