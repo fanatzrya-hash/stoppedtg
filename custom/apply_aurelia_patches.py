@@ -226,6 +226,22 @@ appearance_config_text = appearance_config_text.replace(
 )
 appearance_config_source.write_text(appearance_config_text, encoding="utf-8")
 
+# Apply the graphite/cream palette after the selected theme accent has been resolved.
+# This prevents a previously selected blue/custom Telegram theme from overriding Abysside.
+theme_runtime_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java"
+theme_runtime_text = theme_runtime_source.read_text(encoding="utf-8")
+old_runtime_palette_anchor = """        applyCalculatedTableColors(currentColorsNoAccent, currentColors, currentTheme.isDark());
+        applyCalculatedArticleCodeColors(currentColorsNoAccent, currentColors, currentTheme.isDark());
+        if (!messages) {"""
+new_runtime_palette_anchor = """        applyCalculatedTableColors(currentColorsNoAccent, currentColors, currentTheme.isDark());
+        applyCalculatedArticleCodeColors(currentColorsNoAccent, currentColors, currentTheme.isDark());
+        AureliaTheme.apply(currentColors);
+        if (!messages) {"""
+if theme_runtime_text.count(old_runtime_palette_anchor) != 1:
+    raise SystemExit("Aurelia patch stopped: active theme palette anchor changed")
+theme_runtime_text = theme_runtime_text.replace(old_runtime_palette_anchor, new_runtime_palette_anchor, 1)
+theme_runtime_source.write_text(theme_runtime_text, encoding="utf-8")
+
 theme_colors_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ThemeColors.java"
 theme_colors_text = theme_colors_source.read_text(encoding="utf-8")
 for old_color, new_color in (
