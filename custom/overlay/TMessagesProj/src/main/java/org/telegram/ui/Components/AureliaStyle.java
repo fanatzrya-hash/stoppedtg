@@ -14,6 +14,7 @@ public final class AureliaStyle {
     public static final int BACKGROUND = 0xFF000000;
     public static final int SURFACE = 0xFF1C1C1E;
     public static final int SURFACE_RAISED = 0xFF232323;
+    public static final int BOTTOM_SURFACE = 0xFF1A1A1A;
     public static final int TEXT_PRIMARY = 0xFFFFFFFF;
     public static final int TEXT_SECONDARY = 0xFF8E8E93;
     public static final int ACCENT = 0xFFF2E6D8;
