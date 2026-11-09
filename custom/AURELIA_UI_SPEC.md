@@ -8,11 +8,11 @@ Implemented in the development branch:
 - A shared sans-serif typography family is selected by `AndroidUtilities.getTypeface`; monospace remains monospace.
 - Blur-backed surfaces created by `BlurredBackgroundDrawableViewFactory` use an opaque graphite source on pre-Android 12, low-RAM devices, or when system battery saver / forced-graphite mode is active.
 - The floating navigation style is enabled by default; the Aurelia control center can toggle it. The Nocturne capsule is 60dp high, bounded to 280–520dp, inset 16dp from screen edges, with icon-only tabs and no captions. Active state uses a restrained cream-on-graphite selection surface.
-- Composer controls now receive profile-based, low-frequency shimmer that pauses when detached and is disabled on low-RAM / battery-saver devices.
-- The composer source layout groups emoji + attachment on the left and AI + mic/send on the right; input and rich-preview margins reserve space dynamically when the AI action appears or disappears.
+- Composer controls use profile-based, low-frequency shimmer in both graphite and blur modes. Motion pauses when surfaces detach and is disabled on low-RAM / battery-saver devices.
+- The current composer layout places attachment at the far left, the text field in the center, emoji inside the capsule's right edge, and preserves native recording/send controls on the right. AI Editor remains a separate native action. This is still a partial layout: microphone, video and quick actions are not yet four independent controls.
 - A lightweight GitHub Actions validation workflow checks patch-script syntax, applies all guarded patches to the pinned upstream and smoke-checks the key Aurelia hooks; the APK build workflow also runs `py_compile` first.
 - The main dialogs title fades and translates away on downward scroll and returns on upward scroll; the setting and reduced-motion preference are respected.
-- The Aurelia control center is wired into the Extera settings root. It contains appearance, chat, privacy, AyuGram, animation, experimental, and conflict-diagnostic rows.
+- The Aurelia control center is wired into the Extera settings root. It contains appearance, chat, privacy, AyuGram, animation, experimental, and conflict-diagnostic rows; actionable settings now use restrained graphite gradient cards with native ripple feedback.
 - The chat composer and header use single inset glass capsules, native blur on supported Android 12+ devices and graphite fallback otherwise. The composer has a 64dp minimum height, 12dp side insets and 8dp bottom inset; the header sits below the status bar with a compact 32dp portrait and cream/grey text.
 - The profile hero is a 35%-height monochrome gallery with a dark overlay, edge vignette and graphite fade; its title uses 20sp medium typography.
 - Main search and folder tabs now use inset glass capsules with 12dp side margins; folder selection is graphite with cream text, inactive labels are muted, and the 16.6 MB cache-size pill is removed from the default search-row layout without deleting the cache feature.
@@ -21,14 +21,15 @@ Implemented in the development branch:
 - A read-only duplicate-key scanner reports config overlaps and never edits either client's settings.
 
 Still pending and must not be treated as complete:
-- Pixel-perfect comparison of the composer and full chat screen against the reference, including runtime checks for every dynamic composer state.
+- Complete the four-control composer (attachment, microphone, text/emoji, video and quick/send actions) without replacing Telegram's recording, cancellation, lock, schedule, reply or edit handlers; then verify every dynamic state against the reference.
 - Floating navigation geometry, icon states and insets verified on compact and wide screens (source layout is in place; device verification remains pending).
 - The profile's three-column stats strip and 110×130dp common-media/group cards are still pending; the native SharedMediaLayout remains in place until its data and layout hooks are mapped.
 - Tag/preview overlap and floating action-button safe areas still need device verification; the search and folder-tab capsule source pass is in place.
-- Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications.
+- Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications. These surfaces are not yet consistently themed.
 - A complete conflict-resolution UI for any real conflicting values (the current scanner only reports duplicate keys).
-- Runtime verification on Android 13 and older / low-RAM devices. No APK has been built from this development branch.
+- Runtime verification on Android 13 and older / low-RAM devices. The latest debug APK build is still pending; no build has been verified on a physical device.
 - Verify avatar gallery selection, crop/editor flow and Telegram upload on-device; replace the 64px preview atlas with a higher-resolution export before release.
+- Optimize plugin startup only after collecting the new per-plugin, Python-loader, rescan and native-hook timings from a real device. Instrumentation exists; a measured speed improvement does not yet.
 
 ## Main settings entry point
 - Three separate cards are present: AyuGram (native Ayu icon, opens the existing extra-settings hub), ExteraGram (original red tile, opens ExteraGram settings), and Aurelia (the Aurelia eye, opens the Aurelia control center).
@@ -46,7 +47,7 @@ Still pending and must not be treated as complete:
 - Blur is optional and never a dependency for legibility.
 - Enable blur only on Android 12+ when the device is not low-RAM and system battery saver is off.
 - Otherwise use opaque graphite surfaces with the same geometry, border and contrast.
-- Re-evaluate when returning to foreground so battery-saver changes take effect without a restart.
+- Re-evaluate when returning to foreground so battery-saver changes take effect without a restart (not yet wired).
 - Avoid infinite high-frequency animations; pause decorative motion when detached or app is backgrounded.
 
 ## Aurelia Control Center
