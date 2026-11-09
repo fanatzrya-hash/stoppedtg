@@ -102,14 +102,14 @@ replace_once(
 
 replace_once(
     "            .start();\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
-    "            .start();\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);"
-    "update composer margins when AI action visibility changes"
+    "            .start();\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
+    "preserve AI editor's native visibility behavior"
 )
 
 replace_once(
     "                if (!show) {\n                    aiButton.setVisibility(View.GONE);\n                }",
-    "                if (!show) {\n                    aiButton.setVisibility(View.GONE);\n                }"
-    "release composer space after AI action fades out"
+    "                if (!show) {\n                    aiButton.setVisibility(View.GONE);\n                }",
+    "preserve AI editor hide behavior"
 )
 
 replace_once(
