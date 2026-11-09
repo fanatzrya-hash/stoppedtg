@@ -303,6 +303,18 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         }
     }
 
+    private void resetCardRow(View view) {
+        view.setBackground(null);
+        ViewGroup.LayoutParams raw = view.getLayoutParams();
+        if (raw instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) raw;
+            if (params.leftMargin != 0 || params.topMargin != 0 || params.rightMargin != 0 || params.bottomMargin != 0) {
+                params.setMargins(0, 0, 0, 0);
+                view.setLayoutParams(params);
+            }
+        }
+    }
+
     private final class ControlAdapter extends BaseListAdapter {
         ControlAdapter(Context context) {
             super(context);
@@ -393,6 +405,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             }
             AureliaStyle.applyTypefaceTree(holder.itemView);
             if (isCardRow(position)) styleCardRow(holder.itemView);
+            else if (type == TYPE_TEXT) resetCardRow(holder.itemView);
         }
     }
 }
