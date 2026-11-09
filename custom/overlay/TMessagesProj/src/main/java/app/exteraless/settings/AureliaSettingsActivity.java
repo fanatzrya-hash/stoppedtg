@@ -166,6 +166,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 MainTabsLayout.setBottomNavigationMode(MainTabsLayout.BOTTOM_NAVIGATION_MODE_SHOW);
             }
             ((TextCheckCell) view).setChecked(enable);
+            if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(false, false);
         } else if (position == scrollHeaderRow) {
             setPref(KEY_SCROLL_HEADER, !pref(KEY_SCROLL_HEADER, true));
             listAdapter.notifyItemChanged(position);
