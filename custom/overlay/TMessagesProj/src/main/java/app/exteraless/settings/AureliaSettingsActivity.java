@@ -224,13 +224,13 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private String shimmerProfileName() {
         int profile = preferences().getInt("shimmer_profile", 0);
-        if (profile == 1) return "Ледяное серебро";
+        if (profile == 1) return "Серебро";
         if (profile == 2) return "Шампань";
         return "Жемчужный";
     }
 
     private void showShimmerProfilePicker() {
-        final String[] names = {"Жемчужный", "Ледяное серебро", "Шампань"};
+        final String[] names = {"Жемчужный", "Серебро", "Шампань"};
         int selected = Math.max(0, Math.min(2, preferences().getInt("shimmer_profile", 0)));
         CharSequence[] choices = names.clone();
         choices[selected] = "✓  " + choices[selected];
