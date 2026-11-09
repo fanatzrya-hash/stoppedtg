@@ -45,6 +45,11 @@ public final class AureliaPerformance {
         return shouldUseBlur(context);
     }
 
+    public static boolean isReducedMotion(Context context) {
+        SharedPreferences prefs = preferences();
+        return prefs != null && prefs.getBoolean("reduce_motion", false);
+    }
+
     public static boolean experimentalEffectsEnabled() {
         SharedPreferences prefs = preferences();
         return prefs != null && prefs.getBoolean("experimental_effects", false);
