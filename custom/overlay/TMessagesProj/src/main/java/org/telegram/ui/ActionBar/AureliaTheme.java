@@ -8,6 +8,9 @@ public final class AureliaTheme {
 
     public static void apply(int[] colors) {
         if (colors == null) return;
+        put(colors, Theme.key_telegram_color, AureliaStyle.ACCENT);
+        put(colors, Theme.key_telegram_color_text, AureliaStyle.ACCENT);
+        put(colors, Theme.key_telegram_color_dialogsLogo, AureliaStyle.ACCENT);
         put(colors, Theme.key_dialogBackground, AureliaStyle.SURFACE);
         put(colors, Theme.key_dialogBackgroundGray, AureliaStyle.SURFACE_RAISED);
         put(colors, Theme.key_dialogTextBlack, AureliaStyle.TEXT_PRIMARY);
