@@ -100,7 +100,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     public View createView(Context context) {
         View root = super.createView(context);
         GradientDrawable header = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0xFF171A22, 0xFF1C1C1E, 0xFF25212A});
+                new int[]{0xFF161616, 0xFF1C1C1E, 0xFF242424});
         header.setStroke(Math.max(1, AndroidUtilities.dp(1)), 0x24FFFFFF);
         actionBar.setBackground(header);
         actionBar.setCastShadows(false);
