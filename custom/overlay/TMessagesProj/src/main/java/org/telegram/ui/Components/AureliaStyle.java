@@ -1,0 +1,49 @@
+package org.telegram.ui.Components;
+
+import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.TextView;
+
+/** Shared Aurelia design tokens. Keep all custom surfaces on this palette. */
+public final class AureliaStyle {
+    private AureliaStyle() {}
+
+    public static final int BACKGROUND = 0xFF000000;
+    public static final int SURFACE = 0xFF1C1C1E;
+    public static final int SURFACE_RAISED = 0xFF232323;
+    public static final int TEXT_PRIMARY = 0xFFFFFFFF;
+    public static final int TEXT_SECONDARY = 0xFF8E8E93;
+    public static final int ACCENT = 0xFFF2E6D8;
+    public static final int GLASS_STROKE = 0x24FFFFFF;
+
+    public static Typeface regular(Context context) {
+        return Typeface.create("sans-serif", Typeface.NORMAL);
+    }
+
+    public static Typeface medium(Context context) {
+        return Typeface.create("sans-serif-medium", Typeface.NORMAL);
+    }
+
+    public static GradientDrawable capsule(Context context, int color, float radiusDp, int strokeColor) {
+        float density = context.getResources().getDisplayMetrics().density;
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setShape(GradientDrawable.RECTANGLE);
+        drawable.setColor(color);
+        drawable.setCornerRadius(radiusDp * density);
+        drawable.setStroke(Math.max(1, Math.round(density)), strokeColor);
+        return drawable;
+    }
+
+    public static void applyPrimaryText(TextView view) {
+        if (view == null) return;
+        view.setTextColor(TEXT_PRIMARY);
+        view.setTypeface(regular(view.getContext()));
+    }
+
+    public static void applySecondaryText(TextView view) {
+        if (view == null) return;
+        view.setTextColor(TEXT_SECONDARY);
+        view.setTypeface(regular(view.getContext()));
+    }
+}
