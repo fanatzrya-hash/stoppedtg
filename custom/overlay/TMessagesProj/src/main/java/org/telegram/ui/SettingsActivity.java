@@ -796,11 +796,15 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(UItem.asShadow(null));
         }
 
-        // Отдельные входы в интегрированные наборы Aurelia: AyuGram и ExteraGram.
-        // AyuGram открывает настройки Ghost Mode, истории удалённых/изменённых сообщений,
-        // фильтров и базы данных, уже реализованные в OpenExteraAyuMomentsActivity.
-        items.add(SettingCell.Factory.of(102, 0xFF9CBBD8, 0xFF527DA8, R.drawable.aurelia_eye_tile, getString(R.string.AyuGramSettings), getString(R.string.AyuGramSettingsInfo)));
-        items.add(SettingCell.Factory.of(-1, 0xFF9CBBD8, 0xFF527DA8, R.drawable.aurelia_eye_tile, getString(R.string.OpenExteraPreferences), getString(R.string.OpenExteraInfo)));
+        // Three distinct client cards: keep each client's original mark and visual identity.
+        items.add(SettingCell.Factory.of(102, 0xFF34383A, 0xFF171A1C, R.drawable.ayu_icon_foreground,
+                getString(R.string.AyuGramSettings), getString(R.string.AyuGramSettingsInfo)));
+        items.add(UItem.asShadow(null));
+        items.add(SettingCell.Factory.of(-1, 0xFF993C38, 0xFF993C38, R.drawable.exteraless_icon_tile,
+                "ExteraGram", getString(R.string.OpenExteraInfo)));
+        items.add(UItem.asShadow(null));
+        items.add(SettingCell.Factory.of(103, 0xFF2B2926, 0xFF171717, R.drawable.aurelia_eye_foreground,
+                "Aurelia", "Тёмный интерфейс, чат, аватары и эффекты"));
         items.add(UItem.asShadow(null));
         final boolean walletAbove = getConnectionsManager().getCurrentTime() - 1791538462 < 4 * 7 * 24 * 60 * 60;
         if (walletAbove && getMessagesController().config.walletAvailable.get()) {
@@ -1031,6 +1035,10 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             }
             case -1: {
                 presentFragment(new OpenExteraSettingsActivity());
+                break;
+            }
+            case 103: {
+                presentFragment(new AureliaSettingsActivity());
                 break;
             }
             case 26: {
