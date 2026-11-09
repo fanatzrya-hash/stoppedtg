@@ -435,6 +435,42 @@ search_field_text = replace_once_in(
 )
 search_field_source.write_text(search_field_text, encoding="utf-8")
 
+glass_tab_source = root / "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java"
+glass_tab_text = glass_tab_source.read_text(encoding="utf-8")
+glass_tab_text = replace_once_in(
+    glass_tab_text,
+    "import android.graphics.drawable.Drawable;\n",
+    "import android.graphics.drawable.Drawable;\n"
+    "import android.graphics.drawable.GradientDrawable;\n",
+    "Aurelia profile-tab border import"
+)
+glass_tab_text = replace_once_in(
+    glass_tab_text,
+    "import org.telegram.ui.Components.BackupImageView;\n",
+    "import org.telegram.ui.Components.BackupImageView;\n"
+    "import org.telegram.ui.Components.AureliaStyle;\n",
+    "Aurelia profile-tab style import"
+)
+glass_tab_text = replace_once_in(
+    glass_tab_text,
+    "        backupImageView.setRoundRadius(dp(11));\n"
+    "        tab.backupImageView = backupImageView;\n\n"
+    "        tab.addView(backupImageView, LayoutHelper.createFrame(22, 22, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 5, 0, 0));",
+    "        backupImageView.setRoundRadius(dp(11));\n"
+    "        tab.backupImageView = backupImageView;\n\n"
+    "        FrameLayout avatarBorderContainer = new FrameLayout(context);\n"
+    "        GradientDrawable avatarBorder = new GradientDrawable();\n"
+    "        avatarBorder.setShape(GradientDrawable.OVAL);\n"
+    "        avatarBorder.setColor(Color.TRANSPARENT);\n"
+    "        avatarBorder.setStroke(Math.max(1, dp(0.5f)), AureliaStyle.GLASS_STROKE);\n"
+    "        avatarBorderContainer.setBackground(avatarBorder);\n"
+    "        avatarBorderContainer.setClipToOutline(true);\n"
+    "        avatarBorderContainer.addView(backupImageView, LayoutHelper.createFrame(22, 22, Gravity.CENTER));\n"
+    "        tab.addView(avatarBorderContainer, LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));",
+    "Aurelia 24dp profile avatar with a fine glass outline"
+)
+glass_tab_source.write_text(glass_tab_text, encoding="utf-8")
+
 main_tabs_layout_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
 main_tabs_layout_text = main_tabs_layout_source.read_text(encoding="utf-8")
 if main_tabs_layout_text.count("import app.exteraless.appearance.MainTabsUiHelper;") != 1:
