@@ -42,15 +42,15 @@ replace_once(
     "AI control styling anchor"
 )
 replace_once(
-    "        audioVideoButtonContainer.setSoundEffectsEnabled(false);\\n",
-    "        audioVideoButtonContainer.setSoundEffectsEnabled(false);\\n"
-    "        AureliaChatSurface.styleControl(audioVideoButtonContainer);\\n",
+    "        audioVideoButtonContainer.setSoundEffectsEnabled(false);\n",
+    "        audioVideoButtonContainer.setSoundEffectsEnabled(false);\n"
+    "        AureliaChatSurface.styleControl(audioVideoButtonContainer);\n",
     "microphone and send control styling"
 )
 replace_once(
-    "        messageEditText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));\\n",
-    "        messageEditText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));\\n"
-    "        messageEditText.setTypeface(AureliaStyle.regular(getContext()));\\n",
+    "        messageEditText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));\n",
+    "        messageEditText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));\n"
+    "        messageEditText.setTypeface(AureliaStyle.regular(getContext()));\n",
     "unified chat composer typography"
 )
 source.write_text(text, encoding="utf-8")
@@ -113,7 +113,7 @@ if theme_colors_text.count("        return defaultColors;") != 1:
     raise SystemExit("Aurelia patch stopped: default theme palette anchor changed")
 theme_colors_text = theme_colors_text.replace(
     "        return defaultColors;",
-    "        AureliaTheme.apply(defaultColors);\\n        return defaultColors;",
+    "        AureliaTheme.apply(defaultColors);\n        return defaultColors;",
     1
 )
 theme_colors_source.write_text(theme_colors_text, encoding="utf-8")
@@ -192,8 +192,8 @@ if main_tabs_text.count("import org.telegram.ui.Components.LayoutHelper;") != 1:
     raise SystemExit("Aurelia patch stopped: MainTabsActivity imports changed")
 main_tabs_text = main_tabs_text.replace(
     "import org.telegram.ui.Components.LayoutHelper;",
-    "import org.telegram.ui.Components.LayoutHelper;\\n"
-    "import org.telegram.ui.Components.AureliaStyle;\\n"
+    "import org.telegram.ui.Components.LayoutHelper;\n"
+    "import org.telegram.ui.Components.AureliaStyle;\n"
     "import org.telegram.ui.Components.AureliaPerformance;",
     1
 )
