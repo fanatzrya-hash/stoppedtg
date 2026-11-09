@@ -2,6 +2,7 @@ package app.exteraless.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.drawable.GradientDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -11,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.Components.AureliaStyle;
 import org.telegram.ui.Cells.TextCell;
@@ -71,6 +73,29 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         experimentalRow = addRow(KEY_EXPERIMENTAL);
         conflictsRow = addRow("configConflicts");
         infoRow = addRow("compatibilityInfo");
+    }
+
+    @Override
+    public View createView(Context context) {
+        View root = super.createView(context);
+        GradientDrawable header = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xFF171A22, 0xFF1C1C1E, 0xFF25212A});
+        header.setStroke(Math.max(1, AndroidUtilities.dp(1)), 0x24FFFFFF);
+        actionBar.setBackground(header);
+        actionBar.setCastShadows(false);
+        actionBar.setTitleColor(org.telegram.ui.Components.AureliaStyle.ACCENT);
+        actionBar.setItemsColor(org.telegram.ui.Components.AureliaStyle.TEXT_PRIMARY, false);
+        return root;
+    }
+
+    @Override
+    protected void setupAdaptiveBackground() {
+        // The Aurelia header keeps its restrained iridescent graphite gradient.
+    }
+
+    @Override
+    protected boolean needActionBarBlur() {
+        return false;
     }
 
     @Override
