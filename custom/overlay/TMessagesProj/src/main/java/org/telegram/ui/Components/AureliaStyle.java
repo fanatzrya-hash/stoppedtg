@@ -17,7 +17,16 @@ public final class AureliaStyle {
     public static final int TEXT_PRIMARY = 0xFFFFFFFF;
     public static final int TEXT_SECONDARY = 0xFF8E8E93;
     public static final int ACCENT = 0xFFF2E6D8;
+    public static final int GLASS_FILL = 0xD91C1C1E;
+    public static final int GLASS_ACTIVE_FILL = 0x2EF2E6D8;
     public static final int GLASS_STROKE = 0x24FFFFFF;
+    public static final int CONTROL_STROKE = 0x42FFFFFF;
+    public static final int NAV_CAPSULE_HEIGHT_DP = 60;
+    public static final int NAV_CAPSULE_MAX_WIDTH_DP = 520;
+    public static final int NAV_CAPSULE_SIDE_INSET_DP = 16;
+    public static final float NAV_CAPSULE_RADIUS_DP = 30f;
+    public static final float CHAT_CAPSULE_RADIUS_DP = 29f;
+    public static final float HEADER_CAPSULE_RADIUS_DP = 28f;
 
     public static Typeface regular(Context context) {
         return Typeface.create("sans-serif", Typeface.NORMAL);
