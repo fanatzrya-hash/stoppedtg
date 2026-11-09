@@ -713,28 +713,6 @@ if tabs_helper_text.count(old_tabs_height) != 1:
 tabs_helper_text = tabs_helper_text.replace(old_tabs_height, new_tabs_height, 1)
 tabs_helper_source.write_text(tabs_helper_text, encoding="utf-8")
 
-tabs_ui_helper_source = root / "TMessagesProj/src/main/java/app/exteraless/appearance/MainTabsUiHelper.java"
-tabs_ui_helper_text = tabs_ui_helper_source.read_text(encoding="utf-8")
-old_wrapper_inset = "return isIosNavigationBar() ? AndroidUtilities.dp(8) : 0;"
-if tabs_ui_helper_text.count(old_wrapper_inset) != 1:
-    raise SystemExit("Aurelia patch stopped: floating navigation side-inset anchor changed")
-tabs_ui_helper_text = tabs_ui_helper_text.replace(
-    old_wrapper_inset,
-    "return isIosNavigationBar() ? AndroidUtilities.dp(16) : 0;",
-    1
-)
-old_tabs_width = """        return isMaterial3NavigationBar() || isIosNavigationBar() ? LayoutHelper.MATCH_PARENT : MainTabsHelper.getTabsViewWidth();"""
-new_tabs_width = """        if (isMaterial3NavigationBar()) {
-            return LayoutHelper.MATCH_PARENT;
-        }
-        if (isIosNavigationBar()) {
-            int available = AndroidUtilities.displaySize.x - AndroidUtilities.dp(32);
-            return Math.max(AndroidUtilities.dp(280), Math.min(AndroidUtilities.dp(520), available));
-        }
-        return MainTabsHelper.getTabsViewWidth();"""
-if tabs_ui_helper_text.count(old_tabs_width) != 1:
-    raise SystemExit("Aurelia patch stopped: floating navigation width anchor changed")
-tabs_ui_helper_text = tabs_ui_helper_text.replace(old_tabs_width, new_tabs_width, 1)
-tabs_ui_helper_source.write_text(tabs_ui_helper_text, encoding="utf-8")
+
 
 print("Applied Aurelia composer, app-name, and control-center patches.")
