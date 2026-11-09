@@ -79,8 +79,8 @@ public final class AureliaPerformance {
         int profile = prefs == null ? 0 : prefs.getInt("shimmer_profile", 0);
         int red = 255, green = 255, blue = 255;
         if (profile == 1) {
-            // Restrained ice-silver blue, kept subtle against the black graphite surfaces.
-            red = 196; green = 211; blue = 228;
+            // Neutral moon-silver: no blue cast in the monochrome palette.
+            red = 218; green = 218; blue = 218;
         } else if (profile == 2) {
             red = 242; green = 230; blue = 216;
         }
@@ -91,6 +91,10 @@ public final class AureliaPerformance {
         SharedPreferences prefs = preferences();
         int profile = prefs == null ? 0 : prefs.getInt("shimmer_profile", 0);
         int alpha = profile == 1 ? 0x62 : profile == 2 ? 0x58 : 0x50;
+        SharedPreferences prefs = preferences();
+        int strength = prefs == null ? 1 : prefs.getInt("effect_strength", 1);
+        alpha = strength == 0 ? Math.max(0x24, alpha - 0x20)
+                : strength == 2 ? Math.min(0x78, alpha + 0x18) : alpha;
         return Math.min(0x90, alpha + (experimentalEffectsEnabled() ? 0x18 : 0));
     }
 
