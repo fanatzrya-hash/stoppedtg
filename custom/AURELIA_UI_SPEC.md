@@ -22,6 +22,8 @@ Implemented in the development branch:
 Still pending and must not be treated as complete:
 - Pixel-perfect comparison of the composer and full chat screen against the reference, including runtime checks for every dynamic composer state.
 - Floating navigation geometry, icon states and insets verified on compact and wide screens (source layout is in place; device verification remains pending).
+- The profile's three-column stats strip and 110×130dp common-media/group cards are still pending; the native SharedMediaLayout remains in place until its data and layout hooks are mapped.
+- Main-list search capsule, folder-tab capsule, tag placement and floating action-button safe areas still need a dedicated pass.
 - Unified styling and regression checks for context menus, reactions, search, calls, dialogs, bottom sheets, login and notifications.
 - A complete conflict-resolution UI for any real conflicting values (the current scanner only reports duplicate keys).
 - Runtime verification on Android 13 and older / low-RAM devices. No APK has been built from this development branch.
