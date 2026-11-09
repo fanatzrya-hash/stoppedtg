@@ -40,8 +40,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private static final String KEY_REDUCE_MOTION = "reduce_motion";
     private static final String KEY_SCROLL_HEADER = "scroll_header";
     private static final String KEY_EXPERIMENTAL = "experimental_effects";
+    private static final String KEY_BLOOD_EYE = "blood_eye";
 
-    private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, avatarGalleryRow, floatingNavRow;
+    private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, outlineModeRow, eyeStyleRow, effectStrengthRow, avatarGalleryRow, floatingNavRow;
     private int chatTitle, scrollHeaderRow;
     private int privacyTitle, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
@@ -75,6 +76,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         graphiteRow = addRow(KEY_GRAPHITE);
         shimmerRow = addRow(KEY_SHIMMER);
         shimmerStyleRow = addRow("shimmerProfile");
+        outlineModeRow = addRow("outlineMode");
+        eyeStyleRow = addRow(KEY_BLOOD_EYE);
+        effectStrengthRow = addRow("effectStrength");
         avatarGalleryRow = addRow("avatarGallery");
         floatingNavRow = addRow("floatingNavigation");
         addRow();
@@ -172,7 +176,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             refreshVisualSurfaces();
         } else if (position == shimmerStyleRow) {
             showShimmerProfilePicker();
-        } else if (position == avatarGalleryRow) {
+        } else if (position == outlineModeRow) {\n                    cell.setTextAndValueAndIcon("Обводка диалогов", outlineModeName(), R.drawable.msg_theme, false);\n                } else if (position == effectStrengthRow) {\n                    int strength = preferences().getInt("effect_strength", 1);\n                    cell.setTextAndValueAndIcon("Интенсивность свечения", strength == 0 ? "Тихое" : strength == 2 ? "Сильное" : "Выраженное", R.drawable.msg_theme, false);\n                } else if (position == avatarGalleryRow) {
             presentFragment(new AureliaAvatarGalleryActivity());
         } else if (position == floatingNavRow) {
             boolean enable = !AppearanceConfig.iosNavigationBarStyle.Bool();
@@ -239,7 +243,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         }
     }
 
-    private String shimmerProfileName() {
+    private String outlineModeName() {\n        int mode = preferences().getInt("outline_mode", 0);\n        return mode == 1 ? "Только края" : mode == 2 ? "Центральная линия" : "Полный контур";\n    }\n\n    private void showOutlineModePicker() {\n        final String[] names = {"Полный контур", "Только края", "Центральная линия"};\n        int selected = Math.max(0, Math.min(2, preferences().getInt("outline_mode", 0)));\n        CharSequence[] choices = names.clone();\n        choices[selected] = "✓  " + choices[selected];\n        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())\n                .setTitle("Обводка диалогов").setItems(choices, (dialog, which) -> {\n                    preferences().edit().putInt("outline_mode", which).apply();\n                    listAdapter.notifyItemChanged(outlineModeRow);\n                    refreshVisualSurfaces();\n                }).setNegativeButton("Отмена", null).show();\n    }\n\n    private void showEffectStrengthPicker() {\n        final String[] names = {"Тихое мерцание", "Выраженный перелив", "Сильное мерцание"};\n        int selected = Math.max(0, Math.min(2, preferences().getInt("effect_strength", 1)));\n        CharSequence[] choices = names.clone();\n        choices[selected] = "✓  " + choices[selected];\n        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())\n                .setTitle("Интенсивность свечения").setItems(choices, (dialog, which) -> {\n                    preferences().edit().putInt("effect_strength", which).apply();\n                    listAdapter.notifyItemChanged(effectStrengthRow);\n                    refreshVisualSurfaces();\n                }).setNegativeButton("Отмена", null).show();\n    }\n\n    private String shimmerProfileName() {
         int profile = preferences().getInt("shimmer_profile", 0);
         if (profile == 1) return "Серебро";
         if (profile == 2) return "Шампань";
@@ -286,11 +290,11 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private boolean isCardRow(int position) {
         return position == shimmerStyleRow || position == avatarGalleryRow || position == ghostAdvancedRow
-                || position == conflictsRow || position == graphiteRow || position == shimmerRow
+                || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
                 || position == floatingNavRow || position == scrollHeaderRow || position == ghostMasterRow
                 || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                 || position == deletedRow || position == editsRow || position == filtersRow
-                || position == reduceMotionRow || position == experimentalRow;
+                || position == reduceMotionRow || position == experimentalRow || position == eyeStyleRow;
     }
 
     private void styleCardRow(View view) {
@@ -335,7 +339,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == avatarGalleryRow) {
+                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
@@ -343,7 +347,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             if (position == graphiteRow || position == shimmerRow || position == floatingNavRow || position == scrollHeaderRow
                     || position == ghostMasterRow || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                     || position == deletedRow || position == editsRow || position == filtersRow
-                    || position == reduceMotionRow || position == experimentalRow) return TYPE_CHECK;
+                    || position == reduceMotionRow || position == experimentalRow || position == eyeStyleRow) return TYPE_CHECK;
             return TYPE_SHADOW;
         }
 
