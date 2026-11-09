@@ -82,6 +82,13 @@ replace_once(
     "composer right-side input margin after moving attachment"
 )
 
+
+replace_once(
+    "        } else {\\n            if (scheduledButton != null && scheduledButton.getTag() != null) {\\n                layoutParams.rightMargin = dp(50);\\n            } else {\\n                layoutParams.rightMargin = dp(2);\\n            }\\n        }",
+    "        } else {\\n            layoutParams.rightMargin = dp(50);\\n        }",
+    "composer quick-action reserved space when attachment is hidden"
+)
+
 source.write_text(text, encoding="utf-8")
 
 settings_header = root / "TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java"
