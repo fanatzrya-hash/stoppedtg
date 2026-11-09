@@ -17,6 +17,8 @@ import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
+import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProvider;
+import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
 import org.telegram.ui.Components.blur3.source.BlurredBackgroundSourceColor;
 import org.telegram.ui.Components.chat.ViewPositionWatcher;
@@ -46,7 +48,17 @@ public final class AureliaChatSurface {
         return parent instanceof ViewGroup ? (ViewGroup) parent : preferred;
     }
 
-    private static BlurredBackgroundDrawable createGlass(
+    private static final class GlassSurface {
+        final BlurredBackgroundDrawable drawable;
+        final int[] shimmerAlpha;
+
+        GlassSurface(BlurredBackgroundDrawable drawable, int[] shimmerAlpha) {
+            this.drawable = drawable;
+            this.shimmerAlpha = shimmerAlpha;
+        }
+    }
+
+    private static GlassSurface createGlass(
             View surface,
             ViewGroup root,
             Theme.ResourcesProvider resourcesProvider,
@@ -59,9 +71,57 @@ public final class AureliaChatSurface {
         ViewPositionWatcher watcher = new ViewPositionWatcher(root);
         BlurredBackgroundDrawableViewFactory factory = new BlurredBackgroundDrawableViewFactory(source);
         factory.setSourceRootView(watcher, root);
-        return factory.create(surface, topPanel
+
+        BlurredBackgroundProvider base = topPanel
                 ? BlurredBackgroundProviderImpl.topPanelChatActivity(resourcesProvider)
-                : BlurredBackgroundProviderImpl.bottomPanelChatActivity(resourcesProvider));
+                : BlurredBackgroundProviderImpl.bottomPanelChatActivity(resourcesProvider);
+        int[] shimmerAlpha = {0x24};
+        BlurredBackgroundProviderBuilder provider = new BlurredBackgroundProviderBuilder(resourcesProvider)
+                .setBackgroundColor((r, isDark) -> base.getBackgroundColor())
+                .setShadowColor((r, isDark) -> base.getShadowColor())
+                .setStrokeColorTop((r, isDark) -> AureliaPerformance.shimmerStrokeColor(shimmerAlpha[0]))
+                .setStrokeColorBottom((r, isDark) -> AureliaPerformance.shimmerStrokeColor(Math.max(8, shimmerAlpha[0] * 3 / 4)))
+                .setStrokeWidth(base.getStrokeWidthTop(), base.getStrokeWidthBottom())
+                .setShadowLayer(base.getShadowRadius(), base.getShadowDx(), base.getShadowDy());
+        BlurredBackgroundDrawable drawable = factory.create(surface, provider.build());
+        return drawable == null ? null : new GlassSurface(drawable, shimmerAlpha);
+    }
+
+    /** Animate the blur drawable's own outline so glass and graphite share one shimmer system. */
+    private static void animateBlurStroke(View surface, GlassSurface glassSurface) {
+        surface.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+            private ValueAnimator animator;
+
+            @Override
+            public void onViewAttachedToWindow(View view) {
+                if (animator != null) animator.cancel();
+                if (!AureliaPerformance.shouldAnimateShimmer(view.getContext())) {
+                    glassSurface.shimmerAlpha[0] = 0x24;
+                    glassSurface.drawable.updateColors();
+                    return;
+                }
+                animator = ValueAnimator.ofInt(0x24, AureliaPerformance.shimmerAlphaMax());
+                animator.setDuration(5200L);
+                animator.setRepeatMode(ValueAnimator.REVERSE);
+                animator.setRepeatCount(ValueAnimator.INFINITE);
+                animator.setInterpolator(new AccelerateDecelerateInterpolator());
+                animator.addUpdateListener(value -> {
+                    glassSurface.shimmerAlpha[0] = (Integer) value.getAnimatedValue();
+                    glassSurface.drawable.updateColors();
+                });
+                animator.start();
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View view) {
+                if (animator != null) {
+                    animator.cancel();
+                    animator = null;
+                }
+                glassSurface.shimmerAlpha[0] = 0x24;
+                glassSurface.drawable.updateColors();
+            }
+        });
     }
 
     private static void animateStroke(View surface, GradientDrawable stroke, float scale) {
@@ -119,18 +179,17 @@ public final class AureliaChatSurface {
             apply(surface);
             return;
         }
-        BlurredBackgroundDrawable glass = createGlass(surface, blurRoot, resourcesProvider,
+        GlassSurface glassSurface = createGlass(surface, blurRoot, resourcesProvider,
                 Theme.getColor(Theme.key_chat_messagePanelBackground, resourcesProvider), false);
-        if (glass == null) {
+        if (glassSurface == null) {
             apply(surface);
             return;
         }
-        glass.setRadius(AureliaStyle.CHAT_CAPSULE_RADIUS_DP * scale);
-        glass.setPadding(Math.max(1, Math.round(scale)));
-        surface.setBackground(glass);
+        glassSurface.drawable.setRadius(AureliaStyle.CHAT_CAPSULE_RADIUS_DP * scale);
+        glassSurface.drawable.setPadding(Math.max(1, Math.round(scale)));
+        surface.setBackground(glassSurface.drawable);
         surface.setClipToOutline(true);
-
-        // The blur provider already draws the capsule's single 0.5dp edge; do not stack a second border.
+        animateBlurStroke(surface, glassSurface);
     }
 
     /** A single inset capsule for the chat header, not separate back/title/menu pills. */
@@ -140,12 +199,13 @@ public final class AureliaChatSurface {
         ViewGroup blurRoot = findBlurRoot(actionBar, root);
         android.graphics.drawable.Drawable background = null;
         if (shouldUseBlur(actionBar) && blurRoot != null) {
-            BlurredBackgroundDrawable glass = createGlass(actionBar, blurRoot, resourcesProvider,
+            GlassSurface glassSurface = createGlass(actionBar, blurRoot, resourcesProvider,
                     Theme.getColor(Theme.key_chat_topPanelBackground, resourcesProvider), true);
-            if (glass != null) {
-                glass.setRadius(AureliaStyle.HEADER_CAPSULE_RADIUS_DP * scale);
-                glass.setPadding(Math.max(1, Math.round(scale)));
-                background = new InsetDrawable(glass,
+            if (glassSurface != null) {
+                glassSurface.drawable.setRadius(AureliaStyle.HEADER_CAPSULE_RADIUS_DP * scale);
+                glassSurface.drawable.setPadding(Math.max(1, Math.round(scale)));
+                animateBlurStroke(actionBar, glassSurface);
+                background = new InsetDrawable(glassSurface.drawable,
                         Math.round(12f * scale), AndroidUtilities.statusBarHeight + Math.round(4f * scale),
                         Math.round(12f * scale), Math.round(4f * scale));
             }
