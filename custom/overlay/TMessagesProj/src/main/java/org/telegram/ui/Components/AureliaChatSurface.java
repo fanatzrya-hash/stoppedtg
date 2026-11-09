@@ -26,9 +26,9 @@ public final class AureliaChatSurface {
         final float scale = density(surface);
         final GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.RECTANGLE);
-        background.setColor(AureliaPerformance.surfaceColor(surface.getContext()));
+        background.setColor(AureliaStyle.SURFACE);
         background.setCornerRadius(29f * scale);
-        background.setStroke(Math.max(1, Math.round(scale)), 0x35FFFFFF);
+        background.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
         surface.setBackground(background);
         surface.setClipToOutline(true);
 
@@ -73,7 +73,7 @@ public final class AureliaChatSurface {
         float scale = density(control);
         GradientDrawable shape = new GradientDrawable();
         shape.setShape(GradientDrawable.OVAL);
-        shape.setColor(0xFF1D1D20);
+        shape.setColor(AureliaStyle.SURFACE_RAISED);
         shape.setStroke(Math.max(1, Math.round(scale)), 0x42FFFFFF);
         GradientDrawable mask = new GradientDrawable();
         mask.setShape(GradientDrawable.OVAL);
