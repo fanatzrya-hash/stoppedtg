@@ -89,6 +89,38 @@ replace_settings_once(
     "Aurelia settings row binding"
 )
 settings_header.write_text(settings_text, encoding="utf-8")
+android_utils_source = root / "TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java"
+android_utils_text = android_utils_source.read_text(encoding="utf-8")
+old_typeface_method = """    public static Typeface getTypeface(String assetPath) {
+        return typefaceCache.computeIfAbsent(assetPath, path -> {
+            try {
+                if (NekoConfig.typeface.Bool()) {
+                    return TypefaceHelper.createTypeface(path);
+                }
+                return TypefaceHelper.createTypefaceFromAsset(path);
+            } catch (Exception e) {
+                FileLog.e("Could not get typeface '" + assetPath + "' because " + e.getMessage());
+                return null;
+            }
+        });
+    }"""
+new_typeface_method = """    public static Typeface getTypeface(String assetPath) {
+        return typefaceCache.computeIfAbsent(assetPath, path -> {
+            String name = path == null ? "" : path.toLowerCase(java.util.Locale.ROOT);
+            if (name.contains("mono")) {
+                return Typeface.create("monospace", Typeface.NORMAL);
+            }
+            String family = name.contains("medium") ? "sans-serif-medium" : "sans-serif";
+            int style = name.contains("bold") ? Typeface.BOLD : Typeface.NORMAL;
+            if (name.contains("italic")) style |= Typeface.ITALIC;
+            return Typeface.create(family, style);
+        });
+    }"""
+if android_utils_text.count(old_typeface_method) != 1:
+    raise SystemExit("Aurelia patch stopped: AndroidUtilities typeface method changed")
+android_utils_text = android_utils_text.replace(old_typeface_method, new_typeface_method, 1)
+android_utils_source.write_text(android_utils_text, encoding="utf-8")
+
 dialogs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
 dialogs_text = dialogs_source.read_text(encoding="utf-8")
 
