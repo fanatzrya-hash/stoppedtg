@@ -20,6 +20,7 @@ public final class AureliaTheme {
         put(colors, Theme.key_dialogSearchHint, AureliaStyle.TEXT_SECONDARY);
         put(colors, Theme.key_dialogSearchIcon, AureliaStyle.ACCENT);
         put(colors, Theme.key_dialogSearchText, AureliaStyle.TEXT_PRIMARY);
+        put(colors, Theme.key_featuredStickers_addButton, AureliaStyle.ACCENT);
         put(colors, Theme.key_dialogFloatingButton, AureliaStyle.ACCENT);
         put(colors, Theme.key_dialogFloatingButtonPressed, 0x30FFFFFF);
         put(colors, Theme.key_dialogFloatingIcon, AureliaStyle.SURFACE);
