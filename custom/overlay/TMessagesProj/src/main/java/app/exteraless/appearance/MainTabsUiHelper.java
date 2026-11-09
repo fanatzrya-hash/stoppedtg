@@ -42,16 +42,16 @@ public final class MainTabsUiHelper {
     /** В iOS-стиле обёртка добавляет к системным инсетам ещё 8dp по бокам — вместе с подложкой выходит 16dp. */
     private static int getWrapperSideInset() {
         // Aurelia keeps a real floating margin on both sides, not an edge-to-edge bar.
-        return isIosNavigationBar() ? AndroidUtilities.dp(16) : 0;
+        return isIosNavigationBar() ? AndroidUtilities.dp(AureliaStyle.NAV_CAPSULE_SIDE_INSET_DP) : 0;
     }
 
     /** A calm 60dp capsule leaves room for the gesture area without crowding chat content. */
     public static int getTabsViewHeightDp() {
-        return isMaterial3NavigationBar() ? 64 : 60;
+        return isMaterial3NavigationBar() ? 64 : AureliaStyle.NAV_CAPSULE_HEIGHT_DP;
     }
 
     public static int getTabsViewHeight(int bottomInset) {
-        return AndroidUtilities.dp(isMaterial3NavigationBar() ? 64 : 60)
+        return AndroidUtilities.dp(isMaterial3NavigationBar() ? 64 : AureliaStyle.NAV_CAPSULE_HEIGHT_DP)
                 + (isMaterial3NavigationBar() ? bottomInset : 0);
     }
 
@@ -70,7 +70,7 @@ public final class MainTabsUiHelper {
     }
 
     public static float getBackgroundRadius() {
-        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(30);
+        return isMaterial3NavigationBar() ? 0 : AndroidUtilities.dp(AureliaStyle.NAV_CAPSULE_RADIUS_DP);
     }
 
     /** В M3 и iOS-стиле панель растянута на всю ширину. */
@@ -80,7 +80,7 @@ public final class MainTabsUiHelper {
         }
         if (isIosNavigationBar()) {
             final int screenWidth = AndroidUtilities.displaySize.x;
-            return Math.max(AndroidUtilities.dp(280), Math.min(AndroidUtilities.dp(520), screenWidth - AndroidUtilities.dp(32)));
+            return Math.max(AndroidUtilities.dp(280), Math.min(AndroidUtilities.dp(AureliaStyle.NAV_CAPSULE_MAX_WIDTH_DP), screenWidth - AndroidUtilities.dp(AureliaStyle.NAV_CAPSULE_SIDE_INSET_DP * 2)));
         }
         return MainTabsHelper.getTabsViewWidth();
     }
@@ -203,7 +203,7 @@ public final class MainTabsUiHelper {
     }
 
     public static Drawable createMainTabsScrimBackground(Theme.ResourcesProvider resourcesProvider, boolean circle) {
-        final int color = circle ? Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider) : 0x2EF2E6D8;
+        final int color = circle ? Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider) : AureliaStyle.GLASS_ACTIVE_FILL;
         final ShapeDrawable drawable = circle
                 ? Theme.createCircleDrawable(AndroidUtilities.dp(40), color)
                 : Theme.createRoundRectDrawable(AndroidUtilities.dp(19), color);
