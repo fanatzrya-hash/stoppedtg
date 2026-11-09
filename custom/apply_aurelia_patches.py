@@ -54,4 +54,24 @@ settings_text = settings_text.replace(
     1
 )
 settings_header.write_text(settings_text, encoding="utf-8")
+replace_once(
+    "    private int otherRow;\n",
+    "    private int otherRow;\n    private int aureliaRow;\n",
+    "Aurelia settings row field"
+)
+replace_once(
+    "        otherRow = addRow(\"other\");\n",
+    "        otherRow = addRow(\"other\");\n        aureliaRow = addRow(\"aurelia\");\n",
+    "Aurelia settings row"
+)
+replace_once(
+    "        } else if (position == otherRow) {\n            presentFragment(new OpenExteraOtherActivity());\n",
+    "        } else if (position == otherRow) {\n            presentFragment(new OpenExteraOtherActivity());\n        } else if (position == aureliaRow) {\n            presentFragment(new AureliaSettingsActivity());\n",
+    "Aurelia settings navigation"
+)
+replace_once(
+    "                    } else if (position == otherRow) {\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, false);\n",
+    "                    } else if (position == otherRow) {\n                        cell.setTextAndIcon(getString(R.string.OpenExteraOther), R.drawable.msg_fave, true);\n                    } else if (position == aureliaRow) {\n                        cell.setTextAndValueAndIcon(\"Aurelia\", \"Центр управления интерфейсом\", R.drawable.aurelia_eye_foreground, false);\n",
+    "Aurelia settings row binding"
+)
 print("Applied Aurelia black-glass composer and Aurelia app-name headers.")
