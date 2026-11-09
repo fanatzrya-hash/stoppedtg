@@ -44,7 +44,7 @@ public final class AureliaChatSurface {
                     background.setStroke(Math.max(1, Math.round(scale)), AureliaStyle.GLASS_STROKE);
                     return;
                 }
-                animator = ValueAnimator.ofInt(0x24, AureliaPerformance.experimentalEffectsEnabled() ? 0x78 : 0x58);
+                animator = ValueAnimator.ofInt(0x24, AureliaPerformance.shimmerAlphaMax());
                 animator.setDuration(5200L);
                 animator.setRepeatMode(ValueAnimator.REVERSE);
                 animator.setRepeatCount(ValueAnimator.INFINITE);
@@ -52,7 +52,7 @@ public final class AureliaChatSurface {
                 animator.addUpdateListener(value -> {
                     int alpha = (Integer) value.getAnimatedValue();
                     background.setStroke(Math.max(1, Math.round(scale)),
-                        Color.argb(alpha, 255, 255, 255));
+                        AureliaPerformance.shimmerStrokeColor(alpha));
                 });
                 animator.start();
             }
