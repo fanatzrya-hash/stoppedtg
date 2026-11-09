@@ -12,6 +12,12 @@ def replace_once(old, new, label):
         raise SystemExit(f"Aurelia patch stopped: expected one {label}, found {count}")
     text = text.replace(old, new, 1)
 
+def replace_once_in(source_text, old, new, label):
+    count = source_text.count(old)
+    if count != 1:
+        raise SystemExit(f"Aurelia patch stopped: expected one {label}, found {count}")
+    return source_text.replace(old, new, 1)
+
 replace_once(
     "        textFieldContainer.setPadding(0, dp(1), 0, 0);\n",
     "        textFieldContainer.setPadding(0, dp(8), 0, dp(8));\n"
@@ -306,14 +312,14 @@ chat_activity_source.write_text(chat_activity_text, encoding="utf-8")
 
 profile_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java"
 profile_text = profile_source.read_text(encoding="utf-8")
-profile_text = replace_once(
+profile_text = replace_once_in(
     profile_text,
     "        actionBar.setBackgroundColor(Color.TRANSPARENT);\n",
     "        actionBar.setBackgroundColor(Color.TRANSPARENT);\n"
     "        actionBar.setItemsColor(org.telegram.ui.Components.AureliaStyle.ACCENT, false);\n",
     "Aurelia profile action icons"
 )
-profile_text = replace_once(
+profile_text = replace_once_in(
     profile_text,
     "import android.graphics.Color;\n",
     "import android.graphics.Color;\n"
@@ -322,7 +328,7 @@ profile_text = replace_once(
     "import android.graphics.Typeface;\n",
     "Aurelia monochrome profile imports"
 )
-profile_text = replace_once(
+profile_text = replace_once_in(
     profile_text,
     "        avatarsViewPager.setChatInfo(chatInfo);\n",
     "        avatarsViewPager.setChatInfo(chatInfo);\n"
@@ -334,27 +340,27 @@ profile_text = replace_once(
     "        container.addView(new org.telegram.ui.Components.AureliaProfileHeroOverlay(context), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL));\n",
     "Aurelia monochrome profile hero"
 )
-profile_text = replace_once(
+profile_text = replace_once_in(
     profile_text,
     "                setMeasuredDimension(w, w);\n",
     "                setMeasuredDimension(w, org.telegram.ui.Components.AureliaProfileHeroOverlay.heightForWidth(w));\n",
     "Aurelia profile hero height"
 )
-profile_text = replace_once(
+profile_text = replace_once_in(
     profile_text,
     "        avatarImage = new AvatarImage(context, resourceProvider);\n",
     "        avatarImage = new AvatarImage(context, resourceProvider);\n"
     "        avatarImage.imageReceiver.setColorFilter(new ColorMatrixColorFilter(aureliaProfileMatrix));\n",
     "Aurelia monochrome profile portrait"
 )
-profile_text = replace_once(
+profile_text = replace_once_in(
     profile_text,
     "        title.setTextSize(25);\n",
     "        title.setTextSize(20);\n"
     "        title.setTypeface(Typeface.create(\"sans-serif-medium\", Typeface.NORMAL));\n",
     "Aurelia profile title typography"
 )
-profile_text = replace_once(
+profile_text = replace_once_in(
     profile_text,
     "        final float titleScale = lerp3(dpf2(18), dpf2(22), dpf2(25), top) / dpf2(25);",
     "        final float titleScale = lerp3(dpf2(16), dpf2(18), dpf2(20), top) / dpf2(20);",
