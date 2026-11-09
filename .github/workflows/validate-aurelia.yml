@@ -112,6 +112,10 @@ jobs:
           grep -q 'AureliaStartup: native hooks initialized in' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PluginsController.java
           grep -q 'Graphite mode disables backdrop blur, not the shimmer itself' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java
           grep -q 'red = 196; green = 211; blue = 228' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java
+          grep -q 'private static void animateBlurStroke' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaChatSurface.java
+          grep -q 'if (surface.isAttachedToWindow()) listener.onViewAttachedToWindow(surface)' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaChatSurface.java
+          grep -q 'new RippleDrawable(ColorStateList.valueOf(0x28FFFFFF), card, mask)' custom/overlay/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'Theme.key_chat_outBubble, AureliaStyle.ACCENT' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AureliaTheme.java
           grep -q 'sendButton.setCircleSize(dp(44))' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'Gravity.BOTTOM | Gravity.LEFT, 2, 0, 0, 0' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 2, 0' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
