@@ -158,18 +158,18 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         } else if (position == conflictsRow) {
             showConfigConflicts();
         } else if (position == ghostReadRow) {
-            boolean hide = !NekoConfig.sendReadMessagePackets.Bool();
+            boolean hide = NekoConfig.sendReadMessagePackets.Bool();
             NekoConfig.sendReadMessagePackets.setConfigBool(!hide);
             ((TextCheckCell) view).setChecked(hide);
             AyuState.setAllowReadPacket(false, -1);
             NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
         } else if (position == ghostOnlineRow) {
-            boolean hide = !NekoConfig.sendOnlinePackets.Bool();
+            boolean hide = NekoConfig.sendOnlinePackets.Bool();
             NekoConfig.sendOnlinePackets.setConfigBool(!hide);
             ((TextCheckCell) view).setChecked(hide);
             NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
         } else if (position == ghostTypingRow) {
-            boolean hide = !NekoConfig.sendUploadProgress.Bool();
+            boolean hide = NekoConfig.sendUploadProgress.Bool();
             NekoConfig.sendUploadProgress.setConfigBool(!hide);
             ((TextCheckCell) view).setChecked(hide);
         } else if (position == ghostModeRow) {
