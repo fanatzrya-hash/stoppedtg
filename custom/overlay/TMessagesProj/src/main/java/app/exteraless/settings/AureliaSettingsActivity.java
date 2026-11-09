@@ -251,7 +251,38 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         }
     }
 
-    private String outlineModeName() {\n        int mode = preferences().getInt("outline_mode", 0);\n        return mode == 1 ? "Только края" : mode == 2 ? "Центральная линия" : "Полный контур";\n    }\n\n    private void showOutlineModePicker() {\n        final String[] names = {"Полный контур", "Только края", "Центральная линия"};\n        int selected = Math.max(0, Math.min(2, preferences().getInt("outline_mode", 0)));\n        CharSequence[] choices = names.clone();\n        choices[selected] = "✓  " + choices[selected];\n        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())\n                .setTitle("Обводка диалогов").setItems(choices, (dialog, which) -> {\n                    preferences().edit().putInt("outline_mode", which).apply();\n                    listAdapter.notifyItemChanged(outlineModeRow);\n                    refreshVisualSurfaces();\n                }).setNegativeButton("Отмена", null).show();\n    }\n\n    private void showEffectStrengthPicker() {\n        final String[] names = {"Тихое мерцание", "Выраженный перелив", "Сильное мерцание"};\n        int selected = Math.max(0, Math.min(2, preferences().getInt("effect_strength", 1)));\n        CharSequence[] choices = names.clone();\n        choices[selected] = "✓  " + choices[selected];\n        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())\n                .setTitle("Интенсивность свечения").setItems(choices, (dialog, which) -> {\n                    preferences().edit().putInt("effect_strength", which).apply();\n                    listAdapter.notifyItemChanged(effectStrengthRow);\n                    refreshVisualSurfaces();\n                }).setNegativeButton("Отмена", null).show();\n    }\n\n    private String shimmerProfileName() {
+    private String outlineModeName() {
+        int mode = preferences().getInt("outline_mode", 0);
+        return mode == 1 ? "Только края" : mode == 2 ? "Центральная линия" : "Полный контур";
+    }
+
+    private void showOutlineModePicker() {
+        final String[] names = {"Полный контур", "Только края", "Центральная линия"};
+        int selected = Math.max(0, Math.min(2, preferences().getInt("outline_mode", 0)));
+        CharSequence[] choices = names.clone();
+        choices[selected] = "✓  " + choices[selected];
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
+                .setTitle("Обводка диалогов").setItems(choices, (dialog, which) -> {
+                    preferences().edit().putInt("outline_mode", which).apply();
+                    listAdapter.notifyItemChanged(outlineModeRow);
+                    refreshVisualSurfaces();
+                }).setNegativeButton("Отмена", null).show();
+    }
+
+    private void showEffectStrengthPicker() {
+        final String[] names = {"Тихое мерцание", "Выраженный перелив", "Сильное мерцание"};
+        int selected = Math.max(0, Math.min(2, preferences().getInt("effect_strength", 1)));
+        CharSequence[] choices = names.clone();
+        choices[selected] = "✓  " + choices[selected];
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
+                .setTitle("Интенсивность свечения").setItems(choices, (dialog, which) -> {
+                    preferences().edit().putInt("effect_strength", which).apply();
+                    listAdapter.notifyItemChanged(effectStrengthRow);
+                    refreshVisualSurfaces();
+                }).setNegativeButton("Отмена", null).show();
+    }
+
+    private String shimmerProfileName() {
         int profile = preferences().getInt("shimmer_profile", 0);
         if (profile == 1) return "Серебро";
         if (profile == 2) return "Шампань";
