@@ -90,6 +90,11 @@ jobs:
           grep -q 'R.drawable.aurelia_ic_settings' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'R.drawable.aurelia_ic_ghost' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'R.drawable.aurelia_ic_checks' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'R.drawable.aurelia_ic_back' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+          grep -q 'R.drawable.aurelia_ic_search' upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+          grep -q 'R.drawable.aurelia_ic_call' upstream/TMessagesProj/src/main/java/app/exteraless/drawer/MainMenuHelper.java
+          grep -q 'R.drawable.aurelia_ic_saved' upstream/TMessagesProj/src/main/java/app/exteraless/drawer/MainMenuHelper.java
+          grep -q 'R.drawable.aurelia_ic_settings' upstream/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
           grep -q 'setSaturation(0f)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           grep -q 'title.setTextSize(20)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           test -s upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaProfileHeroOverlay.java
