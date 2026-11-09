@@ -186,4 +186,58 @@ replace_dialogs_once(
 )
 dialogs_source.write_text(dialogs_text, encoding="utf-8")
 
+main_tabs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java"
+main_tabs_text = main_tabs_source.read_text(encoding="utf-8")
+if main_tabs_text.count("import org.telegram.ui.Components.LayoutHelper;") != 1:
+    raise SystemExit("Aurelia patch stopped: MainTabsActivity imports changed")
+main_tabs_text = main_tabs_text.replace(
+    "import org.telegram.ui.Components.LayoutHelper;",
+    "import org.telegram.ui.Components.LayoutHelper;\\n"
+    "import org.telegram.ui.Components.AureliaStyle;\\n"
+    "import org.telegram.ui.Components.AureliaPerformance;",
+    1
+)
+old_tabs_blur = """        BlurredBackgroundDrawableViewFactory iBlur3FactoryGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceTabGlass != null ? iBlur3SourceTabGlass : iBlur3SourceColor);
+        iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
+        iBlur3FactoryGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
+
+        tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
+        tabsViewBackground.setRadius(MainTabsUiHelper.getBackgroundRadius());
+        tabsViewBackground.setPadding(MainTabsUiHelper.getBackgroundInset());
+        tabsView.setBackground(tabsViewBackground);
+
+        BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
+        iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
+
+        fadeView = new View(context);
+        BlurredBackgroundWithFadeDrawable fadeDrawable = new BlurredBackgroundWithFadeDrawable(iBlur3FactoryFade.create(fadeView, null));
+        fadeDrawable.setFadeHeight(dp(60), true);
+        fadeView.setBackground(fadeDrawable);"""
+new_tabs_blur = """        fadeView = new View(context);
+        if (AureliaPerformance.shouldUseBlur(context)) {
+            BlurredBackgroundDrawableViewFactory iBlur3FactoryGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceTabGlass != null ? iBlur3SourceTabGlass : iBlur3SourceColor);
+            iBlur3FactoryGlass.setSourceRootView(viewPositionWatcher, contentView);
+            iBlur3FactoryGlass.setLiquidGlassEffectAllowed(LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS));
+            tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
+            tabsViewBackground.setRadius(MainTabsUiHelper.getBackgroundRadius());
+            tabsViewBackground.setPadding(MainTabsUiHelper.getBackgroundInset());
+            tabsView.setBackground(tabsViewBackground);
+
+            BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
+            iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
+            BlurredBackgroundWithFadeDrawable fadeDrawable = new BlurredBackgroundWithFadeDrawable(iBlur3FactoryFade.create(fadeView, null));
+            fadeDrawable.setFadeHeight(dp(60), true);
+            fadeView.setBackground(fadeDrawable);
+        } else {
+            tabsViewBackground = null;
+            tabsView.setBackground(AureliaStyle.capsule(context, AureliaStyle.SURFACE, 28f, AureliaStyle.GLASS_STROKE));
+            android.graphics.drawable.GradientDrawable fade = new android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                    new int[]{0x00000000, AureliaStyle.BACKGROUND});
+            fadeView.setBackground(fade);
+        }"""
+if(main_tabs_text.count(old_tabs_blur)!==1) throw new Error("MainTabsActivity blur block changed");
+main_tabs_text=main_tabs_text.replace(old_tabs_blur,new_tabs_blur,1);
+main_tabs_source.write_text(main_tabs_text, encoding="utf-8")
+
 print("Applied Aurelia composer, app-name, and control-center patches.")
