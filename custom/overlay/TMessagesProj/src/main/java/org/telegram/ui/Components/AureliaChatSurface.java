@@ -133,22 +133,9 @@ public final class AureliaChatSurface {
         // The blur provider already draws the capsule's single 0.5dp edge; do not stack a second border.
     }
 
-    private static void applyCompactChatAvatar(View view) {
-        if (view instanceof ChatAvatarContainer) {
-            ((ChatAvatarContainer) view).setAvatarSizeInDp(32);
-        }
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                applyCompactChatAvatar(group.getChildAt(i));
-            }
-        }
-    }
-
     /** A single inset capsule for the chat header, not separate back/title/menu pills. */
     public static void applyChatHeader(ActionBar actionBar, ViewGroup root, Theme.ResourcesProvider resourcesProvider) {
         if (actionBar == null) return;
-        applyCompactChatAvatar(actionBar);
         float scale = density(actionBar);
         ViewGroup blurRoot = findBlurRoot(actionBar, root);
         android.graphics.drawable.Drawable background = null;
