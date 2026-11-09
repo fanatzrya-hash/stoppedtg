@@ -61,6 +61,9 @@ jobs:
           sed -i 's#<string name="AppName">exteraless</string>#<string name="AppName">Aurelia</string>#' upstream/TMessagesProj/src/main/res/values/strings.xml
           sed -i 's#android:label="@string/NagramX"#android:label="@string/AppName"#' upstream/TMessagesProj/src/main/AndroidManifest.xml
 
+      - name: Validate Aurelia patch script
+        run: python3 -m py_compile custom/apply_aurelia_patches.py
+
       - name: Apply Aurelia chat UI patches
         run: python3 custom/apply_aurelia_patches.py
 
