@@ -108,7 +108,7 @@ public class BlurredBackgroundDrawableViewFactory {
     public BlurredBackgroundDrawable create(View view, BlurredBackgroundColorProvider provider, boolean multiwindow) {
         final android.content.Context context = view != null ? view.getContext() : ApplicationLoader.applicationContext;
         final BlurredBackgroundDrawable drawable;
-        if (context != null && !AureliaPerformance.shouldUseBlur(context)) {
+        if (context == null || !AureliaPerformance.shouldUseBlur(context)) {
             BlurredBackgroundSourceColor graphite = new BlurredBackgroundSourceColor();
             graphite.setColor(AureliaStyle.SURFACE);
             drawable = graphite.createDrawable();
