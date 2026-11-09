@@ -15,6 +15,16 @@ public final class AureliaTheme {
         put(colors, Theme.key_dialogBackgroundGray, AureliaStyle.SURFACE_RAISED);
         put(colors, Theme.key_dialogTextBlack, AureliaStyle.TEXT_PRIMARY);
         put(colors, Theme.key_dialogTextLink, AureliaStyle.ACCENT);
+        put(colors, Theme.key_dialogTextHint, AureliaStyle.TEXT_SECONDARY);
+        put(colors, Theme.key_dialogSearchBackground, AureliaStyle.SURFACE_RAISED);
+        put(colors, Theme.key_dialogSearchHint, AureliaStyle.TEXT_SECONDARY);
+        put(colors, Theme.key_dialogSearchIcon, AureliaStyle.ACCENT);
+        put(colors, Theme.key_dialogSearchText, AureliaStyle.TEXT_PRIMARY);
+        put(colors, Theme.key_dialogFloatingButton, AureliaStyle.ACCENT);
+        put(colors, Theme.key_dialogFloatingButtonPressed, 0x30FFFFFF);
+        put(colors, Theme.key_dialogFloatingIcon, AureliaStyle.SURFACE);
+        put(colors, Theme.key_dialogLineProgress, AureliaStyle.ACCENT);
+        put(colors, Theme.key_dialogLineProgressBackground, AureliaStyle.SURFACE_RAISED);
         put(colors, Theme.key_dialogTextBlue, AureliaStyle.ACCENT);
         put(colors, Theme.key_dialogTextBlue2, AureliaStyle.ACCENT);
         put(colors, Theme.key_dialogTextBlue4, AureliaStyle.ACCENT);
@@ -114,6 +124,10 @@ public final class AureliaTheme {
         put(colors, Theme.key_chat_inAudioProgress, AureliaStyle.ACCENT);
         put(colors, Theme.key_chat_outAudioProgress, 0xFF1C1C1E);
         put(colors, Theme.key_chat_emojiPanelBackground, AureliaStyle.SURFACE);
+        put(colors, Theme.key_chat_emojiSearchBackground, AureliaStyle.SURFACE_RAISED);
+        put(colors, Theme.key_chat_emojiSearchIcon, AureliaStyle.ACCENT);
+        put(colors, Theme.key_chat_searchPanelIcons, AureliaStyle.ACCENT);
+        put(colors, Theme.key_chat_searchPanelText, AureliaStyle.TEXT_PRIMARY);
         put(colors, Theme.key_chat_searchPanelIcons, AureliaStyle.ACCENT);
         put(colors, Theme.key_chat_searchPanelText, AureliaStyle.TEXT_PRIMARY);
         put(colors, Theme.key_voipgroup_dialogBackground, AureliaStyle.SURFACE);
