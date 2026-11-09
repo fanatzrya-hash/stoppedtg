@@ -91,6 +91,12 @@ replace_once(
 )
 
 replace_once(
+    "        textFieldContainer.addView(sendButtonContainer, LayoutHelper.createFrame(100, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));",
+    "        textFieldContainer.addView(sendButtonContainer, LayoutHelper.createFrame(100, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));\n        aiButton.bringToFront();",
+    "keep right-side AI action above the send container"
+)
+
+replace_once(
     "        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));",
     "        if (shownAiButton) {\n            layoutParams.rightMargin += dp(DEFAULT_HEIGHT);\n        }\n"
     "        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));",
