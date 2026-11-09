@@ -268,7 +268,7 @@ chat_activity_text = (
     + chat_activity_text[dispatch_position:].replace(
         dispatch_anchor,
         dispatch_anchor
-        + "\\n                org.telegram.ui.Components.AureliaWallpaperDrawable.draw(canvas, getWidth(), getHeight(), getResources().getDisplayMetrics().density);",
+        + "\n                org.telegram.ui.Components.AureliaWallpaperDrawable.draw(canvas, getWidth(), getHeight(), getResources().getDisplayMetrics().density);",
         1
     )
 )
