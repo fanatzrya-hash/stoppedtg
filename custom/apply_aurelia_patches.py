@@ -102,8 +102,9 @@ replace_dialogs_once(
     "                    if (contentView != null) {\\n                        contentView.updateBlurContent();\\n                    }\\n                    viewPage.dialogsItemAnimator.onListScroll(-dy);",
     "                    if (contentView != null) {\\n                        contentView.updateBlurContent();\\n                    }\\n"
     "                    if (!onlySelect && selectedDialogs.isEmpty() && viewPage.dialogsType == DIALOGS_TYPE_DEFAULT && actionBar != null) {\\n"
-    "                        boolean hideHeader = dy > dp(3) && recyclerView.canScrollVertically(-1);\\n"
-    "                        if (dy < -dp(3)) hideHeader = false;\\n"
+    "                        boolean autoHideHeader = ApplicationLoader.applicationContext.getSharedPreferences(\\\"aurelia_ui\\\", Context.MODE_PRIVATE).getBoolean(\\\"scroll_header\\\", true);\\n"
+    "                        boolean hideHeader = autoHideHeader && dy > dp(3) && recyclerView.canScrollVertically(-1);\\n"
+    "                        if (dy < -dp(3) || !autoHideHeader) hideHeader = false;\\n"
     "                        View aureliaTitleView = actionBar.getTitleTextView();\\n"
     "                        if (aureliaTitleView != null && hideHeader != aureliaHeaderHidden) {\\n"
     "                            aureliaHeaderHidden = hideHeader;\\n"
