@@ -54,7 +54,6 @@ jobs:
           grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
           grep -q 'new LinearGradient' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaWallpaperDrawable.java
           grep -q 'new AureliaSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java
-          grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
           grep -q 'AVATAR_COUNT = 41' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaAvatarGalleryActivity.java
           test -s upstream/TMessagesProj/src/main/res/drawable-nodpi/aurelia_avatar_atlas.webp
           grep -q 'AureliaAvatarGalleryActivity' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
@@ -96,6 +95,10 @@ jobs:
           grep -q 'R.drawable.aurelia_ic_call' upstream/TMessagesProj/src/main/java/app/exteraless/drawer/MainMenuHelper.java
           grep -q 'R.drawable.aurelia_ic_saved' upstream/TMessagesProj/src/main/java/app/exteraless/drawer/MainMenuHelper.java
           grep -q 'R.drawable.aurelia_ic_settings' upstream/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+          grep -q 'NotificationTopicExceptionsDesctription_one">%1$s, %2$d exception' upstream/TMessagesProj/src/main/res/values/strings.xml
+          grep -q 'NotificationTopicExceptionsDesctription_other">%1$s, %2$d exceptions' upstream/TMessagesProj/src/main/res/values/strings.xml
+          grep -q 'name="UseProxyForCallsInfo"' upstream/TMessagesProj/src/main/res/values/strings.xml
+          grep -q 'Locale.forLanguageTag' upstream/TMessagesProj/src/main/java/tw/nekomimi/nekogram/translate/Translator.kt
           grep -q 'setSaturation(0f)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           grep -q 'title.setTextSize(20)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           test -s upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaProfileHeroOverlay.java
