@@ -17,12 +17,12 @@ public final class AureliaChatSurface {
         return view.getResources().getDisplayMetrics().density;
     }
 
-    public static void apply(View surface) {
+    public static boolean shouldUseBlur(View view) {\n        return view != null && AureliaPerformance.shouldUseBlur(view.getContext());\n    }\n\n    public static void apply(View surface) {
         if (surface == null) return;
         final float scale = density(surface);
         final GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.RECTANGLE);
-        background.setColor(Color.rgb(18, 18, 20));
+        background.setColor(AureliaPerformance.surfaceColor(surface.getContext()));
         background.setCornerRadius(29f * scale);
         background.setStroke(Math.max(1, Math.round(scale)), 0x35FFFFFF);
         surface.setBackground(background);
