@@ -370,6 +370,27 @@ profile_text = replace_once_in(
 )
 profile_source.write_text(profile_text, encoding="utf-8")
 
+pill_config_source = root / "TMessagesProj/src/main/kotlin/app/exteraless/pillstack/PillStackConfig.kt"
+pill_config_text = pill_config_source.read_text(encoding="utf-8")
+pill_config_text = replace_once_in(
+    pill_config_text,
+    'private const val DEFAULT_ACTIVE = "5,6"',
+    'private const val DEFAULT_ACTIVE = "6"',
+    "remove the cache-size pill from the default search row"
+)
+pill_config_text = replace_once_in(
+    pill_config_text,
+    "            activePills.clear()\n            activePills.addAll(parseList(activePillsRaw.String()))\n",
+    "            // Aurelia: migrate the old default layout without deleting the cache pill itself.\n"
+    "            if (activePillsRaw.String() == \"5,6\") {\n"
+    "                activePillsRaw.setConfigString(DEFAULT_ACTIVE)\n"
+    "            }\n"
+    "            activePills.clear()\n"
+    "            activePills.addAll(parseList(activePillsRaw.String()))\n",
+    "migrate the old default cache-size pill out of the search row"
+)
+pill_config_source.write_text(pill_config_text, encoding="utf-8")
+
 main_tabs_layout_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
 main_tabs_layout_text = main_tabs_layout_source.read_text(encoding="utf-8")
 if main_tabs_layout_text.count("import app.exteraless.appearance.MainTabsUiHelper;") != 1:
