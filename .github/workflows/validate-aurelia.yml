@@ -61,6 +61,7 @@ jobs:
           grep -q 'R.drawable.aurelia_eye_foreground' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
           grep -q 'case 102:' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
           grep -q 'case 103:' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
+          grep -q 'import app.exteraless.settings.AureliaSettingsActivity;' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 
       - name: Check generated source diff
         run: git -C upstream diff --check
