@@ -42,6 +42,12 @@ replace_once(
     "AI control styling anchor"
 )
 replace_once(
+    "        audioVideoButtonContainer.setSoundEffectsEnabled(false);\\n",
+    "        audioVideoButtonContainer.setSoundEffectsEnabled(false);\\n"
+    "        AureliaChatSurface.styleControl(audioVideoButtonContainer);\\n",
+    "microphone and send control styling"
+)
+replace_once(
     "        messageEditText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));\\n",
     "        messageEditText.setHintTextColor(getThemedColor(Theme.key_chat_messagePanelHint));\\n"
     "        messageEditText.setTypeface(AureliaStyle.regular(getContext()));\\n",
