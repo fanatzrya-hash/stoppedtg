@@ -46,10 +46,19 @@ public final class AureliaConfigConflicts {
             }
             if (distinct.size() > 1) {
                 StringBuilder line = new StringBuilder(group.getKey()).append(": ");
+                String firstValue = String.valueOf(distinct.get(0).item.value);
+                boolean valuesMatch = true;
                 for (int i = 0; i < distinct.size(); i++) {
                     if (i > 0) line.append(" / ");
                     Entry entry = distinct.get(i);
-                    line.append(entry.owner).append(" = ").append(String.valueOf(entry.item.value));
+                    String value = String.valueOf(entry.item.value);
+                    line.append(entry.owner).append(" = ").append(value);
+                    if (!firstValue.equals(value)) valuesMatch = false;
+                }
+                if (valuesMatch) {
+                    line.append("\n  Совет: значения совпадают; сохраните текущее значение и после проверки оставьте один переключатель.");
+                } else {
+                    line.append("\n  Совет: значения расходятся; ничего не сбрасывайте автоматически, сначала выберите один источник после проверки поведения.");
                 }
                 conflicts.add(line.toString());
             }
