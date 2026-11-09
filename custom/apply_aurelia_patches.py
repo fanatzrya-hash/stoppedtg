@@ -69,12 +69,12 @@ replace_once(
     "unified chat composer typography"
 )
 
-# Keep Telegram's native control semantics intact: emoji and attachment stay on the left;
-# recording/send stay in the native right-side container. AI Editor remains a separate action.
+# Keep Telegram's native control semantics intact: attachment stays at the far left,
+# emoji sits inside the capsule's right edge, and recording/send retain native handlers.
 replace_once(
     "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));",
     "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, 2, 0, 0, 0));",
-    "composer attachment moved beside emoji"
+    "composer attachment moved to the far left"
 )
 replace_once(
     "messageEditTextContainer.addView(messageEditText, 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 52, 0, isChat ? 50 : 2, 1.5f));",
