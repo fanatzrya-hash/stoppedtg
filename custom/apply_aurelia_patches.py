@@ -53,6 +53,35 @@ replace_once(
     "        messageEditText.setTypeface(AureliaStyle.regular(getContext()));\n",
     "unified chat composer typography"
 )
+
+# Arrange the four composer controls as a deliberate two-left / two-right group:
+# emoji + attachment | text input | AI quick action + microphone/send.
+replace_once(
+    "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));",
+    "messageEditTextContainer.addView(attachButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, 52, 0, 0, 0));",
+    "composer attachment moved beside emoji"
+)
+replace_once(
+    "messageEditTextContainer.addView(messageEditText, 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 52, 0, isChat ? 50 : 2, 1.5f));",
+    "messageEditTextContainer.addView(messageEditText, 1, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 100, 0, 2, 1.5f));",
+    "composer input space between control groups"
+)
+replace_once(
+    "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 52 - 8, 0, (isChat ? 50 : 2) - 8, 1.5f));",
+    "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 92, 0, 2, 1.5f));",
+    "composer rich draft alignment"
+)
+replace_once(
+    "textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.LEFT, 0, 1, 0, 0));",
+    "textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, DEFAULT_HEIGHT, 0));",
+    "composer AI quick action position"
+)
+replace_once(
+    "            } else {\n                layoutParams.rightMargin = dp(50);\n            }",
+    "            } else {\n                layoutParams.rightMargin = dp(2);\n            }",
+    "composer right-side input margin after moving attachment"
+)
+
 source.write_text(text, encoding="utf-8")
 
 settings_header = root / "TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java"
