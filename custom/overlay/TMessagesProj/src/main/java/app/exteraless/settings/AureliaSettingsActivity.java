@@ -176,7 +176,15 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             refreshVisualSurfaces();
         } else if (position == shimmerStyleRow) {
             showShimmerProfilePicker();
-        } else if (position == outlineModeRow) {\n                    cell.setTextAndValueAndIcon("Обводка диалогов", outlineModeName(), R.drawable.msg_theme, false);\n                } else if (position == effectStrengthRow) {\n                    int strength = preferences().getInt("effect_strength", 1);\n                    cell.setTextAndValueAndIcon("Интенсивность свечения", strength == 0 ? "Тихое" : strength == 2 ? "Сильное" : "Выраженное", R.drawable.msg_theme, false);\n                } else if (position == avatarGalleryRow) {
+        } else if (position == outlineModeRow) {
+            showOutlineModePicker();
+        } else if (position == effectStrengthRow) {
+            showEffectStrengthPicker();
+        } else if (position == eyeStyleRow) {
+            setPref(KEY_BLOOD_EYE, !pref(KEY_BLOOD_EYE, false));
+            listAdapter.notifyItemChanged(position);
+            refreshVisualSurfaces();
+        } else if (position == avatarGalleryRow) {
             presentFragment(new AureliaAvatarGalleryActivity());
         } else if (position == floatingNavRow) {
             boolean enable = !AppearanceConfig.iosNavigationBarStyle.Bool();
@@ -364,6 +372,11 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 TextCell cell = (TextCell) holder.itemView;
                 if (position == shimmerStyleRow) {
                     cell.setTextAndValueAndIcon("Профиль перелива", shimmerProfileName(), R.drawable.msg_theme, false);
+                } else if (position == outlineModeRow) {
+                    cell.setTextAndValueAndIcon("Обводка диалогов", outlineModeName(), R.drawable.msg_theme, false);
+                } else if (position == effectStrengthRow) {
+                    int strength = preferences().getInt("effect_strength", 1);
+                    cell.setTextAndValueAndIcon("Интенсивность свечения", strength == 0 ? "Тихое" : strength == 2 ? "Сильное" : "Выраженное", R.drawable.msg_theme, false);
                 } else if (position == avatarGalleryRow) {
                     cell.setTextAndValueAndIcon("Галерея аватаров", "41 монохромный образ", R.drawable.aurelia_eye_foreground, false);
                 } else if (position == appearanceTitle) {
@@ -389,6 +402,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndCheck("Принудительно использовать плотный графит", pref(KEY_GRAPHITE, false), true);
                 } else if (position == shimmerRow) {
                     cell.setTextAndCheck("Переливающиеся контуры", pref(KEY_SHIMMER, true), true);
+                } else if (position == eyeStyleRow) {
+                    cell.setTextAndCheck("Кровавый акцент глаза", pref(KEY_BLOOD_EYE, false), true);
                 } else if (position == floatingNavRow) {
                     cell.setTextAndCheck("Плавающая нижняя навигация", AppearanceConfig.iosNavigationBarStyle.Bool(), false);
                 } else if (position == scrollHeaderRow) {
