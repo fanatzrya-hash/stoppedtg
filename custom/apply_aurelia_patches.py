@@ -593,6 +593,16 @@ glass_tab_text = replace_once_in(
 )
 glass_tab_source.write_text(glass_tab_text, encoding="utf-8")
 
+chat_header_helper_source = root / "TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java"
+chat_header_helper_text = chat_header_helper_source.read_text(encoding="utf-8")
+chat_header_helper_text = replace_once_in(
+    chat_header_helper_text,
+    "        return isMaterial3ChatHeaderStyle() ? 46 : 42;\n",
+    "        return 32;\n",
+    "Aurelia compact 32dp chat header avatar"
+)
+chat_header_helper_source.write_text(chat_header_helper_text, encoding="utf-8")
+
 main_tabs_layout_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
 main_tabs_layout_text = main_tabs_layout_source.read_text(encoding="utf-8")
 if main_tabs_layout_text.count("import app.exteraless.appearance.MainTabsUiHelper;") != 1:
