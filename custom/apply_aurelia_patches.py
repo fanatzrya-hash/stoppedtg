@@ -171,6 +171,17 @@ replace_settings_once(
     "Aurelia settings row binding"
 )
 settings_header.write_text(settings_text, encoding="utf-8")
+# Keep the main settings entry point explicitly linked to the Aurelia hub.
+main_settings_source = root / "TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java"
+main_settings_text = main_settings_source.read_text(encoding="utf-8")
+aurelia_settings_import = "import app.exteraless.settings.AureliaSettingsActivity;\\n"
+if aurelia_settings_import not in main_settings_text:
+    settings_import_anchor = "import app.exteraless.settings.OpenExteraSettingsActivity;\\n"
+    if main_settings_text.count(settings_import_anchor) != 1:
+        raise SystemExit("Aurelia patch stopped: SettingsActivity import anchor changed")
+    main_settings_text = main_settings_text.replace(settings_import_anchor, settings_import_anchor + aurelia_settings_import, 1)
+main_settings_source.write_text(main_settings_text, encoding="utf-8")
+
 app_name_source = root / "TMessagesProj/src/main/res/values/strings_oe.xml"
 app_name_text = app_name_source.read_text(encoding="utf-8")
 old_app_name = '<string name="OpenExtera" translatable="false">exteraless</string>'
