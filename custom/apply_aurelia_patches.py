@@ -603,6 +603,53 @@ main_tabs_layout_text = main_tabs_layout_text.replace(
     "import org.telegram.ui.Components.AureliaPerformance;",
     1
 )
+old_tab_width_allocation = """        int l = 0;
+        for (int a = 0, N = getChildCount(); a < N; a++) {
+            if (!isViewVisible(getChildAt(a))) {
+                continue;
+            }
+
+            tabsWidth[a] = Math.round(tabsTextWidthWithMargin[a]);
+            tabsLeftPos[a] = l;
+            l += tabsWidth[a];
+        }"""
+new_tab_width_allocation = """        int l = 0;
+        if (MainTabsUiHelper.isIosNavigationBar() && visibleChildCount > 1) {
+            float totalAureliaWeight = 0f;
+            int lastVisibleTab = -1;
+            for (int a = 0, N = getChildCount(); a < N; a++) {
+                if (isViewVisible(getChildAt(a))) {
+                    totalAureliaWeight += MainTabsUiHelper.getAureliaTabWidthWeight(a);
+                    lastVisibleTab = a;
+                }
+            }
+            int usedAureliaWidth = 0;
+            for (int a = 0, N = getChildCount(); a < N; a++) {
+                if (!isViewVisible(getChildAt(a))) {
+                    continue;
+                }
+                final int tabWidth = a == lastVisibleTab
+                        ? maxTotalWidthForTabs - usedAureliaWidth
+                        : Math.round(maxTotalWidthForTabs * MainTabsUiHelper.getAureliaTabWidthWeight(a) / totalAureliaWeight);
+                tabsWidth[a] = tabWidth;
+                tabsLeftPos[a] = l;
+                l += tabWidth;
+                usedAureliaWidth += tabWidth;
+            }
+        } else {
+            for (int a = 0, N = getChildCount(); a < N; a++) {
+                if (!isViewVisible(getChildAt(a))) {
+                    continue;
+                }
+
+                tabsWidth[a] = Math.round(tabsTextWidthWithMargin[a]);
+                tabsLeftPos[a] = l;
+                l += tabsWidth[a];
+            }
+        }"""
+if main_tabs_layout_text.count(old_tab_width_allocation) != 1:
+    raise SystemExit("Aurelia patch stopped: MainTabsLayout width allocation changed")
+main_tabs_layout_text = main_tabs_layout_text.replace(old_tab_width_allocation, new_tab_width_allocation, 1)
 old_tab_select = """    public void setTabSelected(View tab, boolean animated) {
         for (int a = 0, N = getChildCount(); a < N; a++) {
             final View child = getChildAt(a);

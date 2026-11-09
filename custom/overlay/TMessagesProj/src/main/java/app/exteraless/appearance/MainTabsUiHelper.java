@@ -85,6 +85,23 @@ public final class MainTabsUiHelper {
         return MainTabsHelper.getTabsViewWidth();
     }
 
+    /**
+     * Subtle non-uniform rhythm for Aurelia's six icon-only floating tabs.
+     * Outer tabs get a little more breathing room; the inner pair stays compact.
+     */
+    public static float getAureliaTabWidthWeight(int index) {
+        switch (index) {
+            case 0:
+            case 5:
+                return 1.12f;
+            case 2:
+            case 3:
+                return 1.04f;
+            default:
+                return 0.92f;
+        }
+    }
+
     /** Keep the compose FAB above the 60dp floating capsule. */
     public static int getTabsFabOffsetDp() {
         return isMaterial3NavigationBar() ? 64 : 72;
