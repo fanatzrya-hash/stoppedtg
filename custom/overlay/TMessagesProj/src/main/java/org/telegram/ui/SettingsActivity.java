@@ -6,6 +6,7 @@ import app.exteraless.debug.JankProfiler;
 import app.exteraless.debug.PluginToggleTrace;
 import app.exteraless.settings.OpenExteraSettingsActivity;
 import app.exteraless.settings.OpenExteraAyuMomentsActivity;
+import app.exteraless.settings.AureliaSettingsActivity;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.lerp;
