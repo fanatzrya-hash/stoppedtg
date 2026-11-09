@@ -57,6 +57,10 @@ jobs:
           grep -q 'AVATAR_COUNT = 41' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaAvatarGalleryActivity.java
           test -s upstream/TMessagesProj/src/main/res/drawable-nodpi/aurelia_avatar_atlas.webp
           grep -q 'AureliaAvatarGalleryActivity' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'AureliaProfileHeroOverlay' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+          grep -q 'setSaturation(0f)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+          grep -q 'title.setTextSize(20)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+          test -s upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaProfileHeroOverlay.java
           grep -q 'R.drawable.ayu_icon_foreground' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
           grep -q 'R.drawable.exteraless_icon_tile' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
           grep -q 'R.drawable.aurelia_eye_foreground' upstream/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
