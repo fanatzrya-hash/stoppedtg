@@ -27,6 +27,10 @@ Still pending and must not be treated as complete:
 - Runtime verification on Android 13 and older / low-RAM devices. No APK has been built from this development branch.
 - Verify avatar gallery selection, crop/editor flow and Telegram upload on-device; replace the 64px preview atlas with a higher-resolution export before release.
 
+## Main settings entry point
+- Three separate cards are present: AyuGram (native Ayu icon, opens the existing extra-settings hub), ExteraGram (original red tile, opens ExteraGram settings), and Aurelia (the Aurelia eye, opens the Aurelia control center).
+- Each card has its own click target and section separation; the original client marks are not recolored into one shared icon.
+
 ## Visual system
 - Brand direction: black solitude and art — nocturnal, restrained, gothic and cinematic, with deliberate negative space; avoid generic neon cyberpunk decoration.
 - Background #000000; surfaces #1C1C1E; secondary surface #232323.
