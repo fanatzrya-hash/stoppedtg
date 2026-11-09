@@ -105,6 +105,16 @@ app_name_source.write_text(
     encoding="utf-8"
 )
 
+launcher_name_source = root / "TMessagesProj/src/main/res/values/strings_nax.xml"
+launcher_name_text = launcher_name_source.read_text(encoding="utf-8")
+old_launcher_name = '<string name="NagramX" translatable="false">exteraless</string>'
+if launcher_name_text.count(old_launcher_name) != 1:
+    raise SystemExit("Aurelia patch stopped: launcher-name resource changed")
+launcher_name_source.write_text(
+    launcher_name_text.replace(old_launcher_name, '<string name="NagramX" translatable="false">Aurelia</string>', 1),
+    encoding="utf-8"
+)
+
 appearance_config_source = root / "TMessagesProj/src/main/kotlin/app/exteraless/appearance/AppearanceConfig.kt"
 appearance_config_text = appearance_config_source.read_text(encoding="utf-8")
 old_nav_default = 'addConfig("OEAppearanceIosNavigationBarStyle", ConfigItem.configTypeBool, false)'
