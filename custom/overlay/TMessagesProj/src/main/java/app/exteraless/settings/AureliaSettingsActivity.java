@@ -274,7 +274,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == ghostOnlineRow) {
                     cell.setTextAndCheck("Скрывать статус «в сети»", !NekoConfig.sendOnlinePackets.Bool(), true);
                 } else if (position == ghostTypingRow) {
-                    cell.setTextAndCheck("Скрывать набор текста", !NekoConfig.sendUploadProgress.Bool(), true);
+                    cell.setTextAndCheck("Не отправлять статус набора текста и загрузки", !NekoConfig.sendUploadProgress.Bool(), true);
                 } else if (position == deletedRow) {
                     cell.setTextAndCheck("Сохранять удалённые сообщения", NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool(), true);
                 } else if (position == editsRow) {
