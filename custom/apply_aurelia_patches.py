@@ -912,4 +912,26 @@ if dialogs_text.count(old_scroll_toggle) != 1:
 dialogs_text = dialogs_text.replace(old_scroll_toggle, new_scroll_toggle, 1)
 dialogs_source.write_text(dialogs_text, encoding="utf-8")
 
+
+# Add the selectable animated outline treatment to each main dialog list.
+dialogs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+dialogs_text = dialogs_source.read_text(encoding="utf-8")
+outline_import_anchor = "import org.telegram.ui.Components.RecyclerListView;"
+if dialogs_text.count(outline_import_anchor) != 1:
+    raise SystemExit("Aurelia patch stopped: dialog outline import anchor changed")
+dialogs_text = dialogs_text.replace(
+    outline_import_anchor,
+    outline_import_anchor + "\\nimport org.telegram.ui.Components.AureliaChatSurface;",
+    1
+)
+outline_list_anchor = "            viewPage.listView.setClipToPadding(false);"
+if dialogs_text.count(outline_list_anchor) != 1:
+    raise SystemExit("Aurelia patch stopped: dialog list outline anchor changed")
+dialogs_text = dialogs_text.replace(
+    outline_list_anchor,
+    outline_list_anchor + "\\n            AureliaChatSurface.attachDialogOutlines(viewPage.listView);",
+    1
+)
+dialogs_source.write_text(dialogs_text, encoding="utf-8")
+
 print("Applied Aurelia composer, app-name, and control-center patches.")
