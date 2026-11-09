@@ -82,5 +82,33 @@ public final class AureliaChatSurface {
             ColorStateList.valueOf(0x35FFFFFF), shape, mask
         ));
         control.setElevation(1.5f * scale);
+        control.addOnAttachStateChangeListener(new OnAttachStateChangeListener() {
+            private ValueAnimator animator;
+
+            @Override
+            public void onViewAttachedToWindow(View view) {
+                if (!AureliaPerformance.shouldAnimateShimmer(view.getContext())) return;
+                if (animator != null) animator.cancel();
+                animator = ValueAnimator.ofInt(0x20, AureliaPerformance.shimmerAlphaMax());
+                animator.setDuration(6200L);
+                animator.setRepeatMode(ValueAnimator.REVERSE);
+                animator.setRepeatCount(ValueAnimator.INFINITE);
+                animator.setInterpolator(new AccelerateDecelerateInterpolator());
+                animator.addUpdateListener(value -> shape.setStroke(
+                    Math.max(1, Math.round(scale)),
+                    AureliaPerformance.shimmerStrokeColor((Integer) value.getAnimatedValue())
+                ));
+                animator.start();
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View view) {
+                if (animator != null) {
+                    animator.cancel();
+                    animator = null;
+                    shape.setStroke(Math.max(1, Math.round(scale)), 0x42FFFFFF);
+                }
+            }
+        });
     }
 }
