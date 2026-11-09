@@ -232,11 +232,12 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private void showShimmerProfilePicker() {
         final String[] names = {"Жемчужный", "Ледяное серебро", "Шампань"};
         int selected = Math.max(0, Math.min(2, preferences().getInt("shimmer_profile", 0)));
+        CharSequence[] choices = names.clone();
+        choices[selected] = "✓  " + choices[selected];
         new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
                 .setTitle("Стиль перелива")
-                .setSingleChoiceItems(names, selected, (dialog, which) -> {
+                .setItems(choices, (dialog, which) -> {
                     preferences().edit().putInt("shimmer_profile", which).apply();
-                    dialog.dismiss();
                     listAdapter.notifyItemChanged(shimmerStyleRow);
                 })
                 .setNegativeButton("Отмена", null)
