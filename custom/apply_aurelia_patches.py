@@ -99,8 +99,14 @@ replace_once(
 
 replace_once(
     "            .start();\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
-    "            .start();\n        updateFieldRight(lastAttachVisible);\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
+    "            .start();\n        if (show) updateFieldRight(lastAttachVisible);\n        if (show) {\n            aiButton.postDelayed(aiButtonIcon::animate, 220);",
     "update composer margins when AI action visibility changes"
+)
+
+replace_once(
+    "                if (!show) {\\n                    aiButton.setVisibility(View.GONE);\\n                }",
+    "                if (!show) {\\n                    aiButton.setVisibility(View.GONE);\\n                    updateFieldRight(lastAttachVisible);\\n                }",
+    "release composer space after AI action fades out"
 )
 
 source.write_text(text, encoding="utf-8")
