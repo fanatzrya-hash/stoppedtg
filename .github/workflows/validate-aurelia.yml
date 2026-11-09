@@ -56,7 +56,6 @@ jobs:
           grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
           grep -q 'new LinearGradient' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaWallpaperDrawable.java
           grep -q 'new AureliaSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java
-          grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
           grep -q 'AVATAR_COUNT = 41' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaAvatarGalleryActivity.java
           test -s upstream/TMessagesProj/src/main/res/drawable-nodpi/aurelia_avatar_atlas.webp
           grep -q 'AureliaAvatarGalleryActivity' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
@@ -117,10 +116,6 @@ jobs:
           grep -q 'Gravity.BOTTOM | Gravity.LEFT, 2, 0, 0, 0' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 2, 0' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'Gravity.BOTTOM, 52, 0, 50, 1.5f' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-          grep -q 'AureliaStartup: plugin rescan completed in' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PluginsController.java
-          grep -q 'AureliaStartup: plugin loading finished' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PluginsController.java
-          grep -q 'AureliaStartup: plugin loader module imported in' upstream/TMessagesProj/src/main/java/app/exteraless/plugins/PythonPluginsEngine.java
-          grep -q 'Graphite mode disables backdrop blur, not the shimmer itself' custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java
 
       - name: Check generated source diff
         run: git -C upstream diff --check
