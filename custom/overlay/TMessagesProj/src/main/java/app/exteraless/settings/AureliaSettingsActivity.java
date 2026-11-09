@@ -17,6 +17,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.Components.AureliaStyle;
+import org.telegram.ui.MainTabsLayout;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
@@ -156,7 +157,15 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             setPref(KEY_SHIMMER, !pref(KEY_SHIMMER, true));
             listAdapter.notifyItemChanged(position);
         } else if (position == floatingNavRow) {
-            toggle(view, AppearanceConfig.iosNavigationBarStyle);
+            boolean enable = !AppearanceConfig.iosNavigationBarStyle.Bool();
+            AppearanceConfig.iosNavigationBarStyle.setConfigBool(enable);
+            if (enable) {
+                AppearanceConfig.newNavigationBarStyle.setConfigBool(false);
+                MainTabsLayout.setBottomNavigationMode(MainTabsLayout.BOTTOM_NAVIGATION_MODE_FLOATING);
+            } else {
+                MainTabsLayout.setBottomNavigationMode(MainTabsLayout.BOTTOM_NAVIGATION_MODE_SHOW);
+            }
+            ((TextCheckCell) view).setChecked(enable);
         } else if (position == scrollHeaderRow) {
             setPref(KEY_SCROLL_HEADER, !pref(KEY_SCROLL_HEADER, true));
             listAdapter.notifyItemChanged(position);
