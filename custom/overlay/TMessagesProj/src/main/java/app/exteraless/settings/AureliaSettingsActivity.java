@@ -1,7 +1,5 @@
 package app.exteraless.settings;
 
-import static org.telegram.messenger.LocaleController.getString;
-
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
@@ -12,34 +10,27 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.R;
-import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.TextCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 
-import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.config.ConfigItem;
 import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.GhostModeActivity;
-import tw.nekomimi.nekogram.ui.cells.HeaderCell;
 import xyz.nextalone.nagram.NaConfig;
 
-/**
- * Aurelia's own control center. Visual preferences are stored separately from
- * Telegram/AyuGram settings; AyuGram switches reuse their original ConfigItems.
- */
+/** Aurelia control center with persistent visual controls and native AyuGram settings. */
 public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
-    private static final int PREFS = 0;
-    private static final int TYPE_AURELIA_INFO = 110;
-
     private static final String KEY_GRAPHITE = "force_graphite";
     private static final String KEY_SHIMMER = "shimmer_enabled";
     private static final String KEY_REDUCE_MOTION = "reduce_motion";
     private static final String KEY_SCROLL_HEADER = "scroll_header";
 
-    private int appearanceTitle, graphiteRow, shimmerRow, chatTitle, scrollHeaderRow;
-    private int privacyTitle, ghostModeRow, ayuTitle, deletedRow, editsRow, filtersRow;
+    private int appearanceTitle, graphiteRow, shimmerRow;
+    private int chatTitle, scrollHeaderRow;
+    private int privacyTitle, ghostModeRow;
+    private int ayuTitle, deletedRow, editsRow, filtersRow;
     private int animationTitle, reduceMotionRow, infoRow;
 
     private SharedPreferences preferences() {
@@ -148,20 +139,19 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ayuTitle || position == animationTitle) return TYPE_TEXT;
+                    || position == ghostModeRow || position == ayuTitle || position == animationTitle) {
+                return TYPE_TEXT;
+            }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
             if (position == graphiteRow || position == shimmerRow || position == scrollHeaderRow
-                    || position == ghostModeRow || position == deletedRow || position == editsRow
-                    || position == filtersRow || position == reduceMotionRow) return TYPE_CHECK;
+                    || position == deletedRow || position == editsRow || position == filtersRow
+                    || position == reduceMotionRow) return TYPE_CHECK;
             return TYPE_SHADOW;
         }
 
         @NonNull
         @Override
         public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            if (viewType == TYPE_AURELIA_INFO) {
-                return new RecyclerListView.Holder(new TextInfoPrivacyCell(mContext, resourcesProvider));
-            }
             return super.onCreateViewHolder(parent, viewType);
         }
 
@@ -176,6 +166,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndValueAndIcon("Чат", "Шапка и элементы переписки", R.drawable.msg_discussion, true);
                 } else if (position == privacyTitle) {
                     cell.setTextAndValueAndIcon("Приватность", "Режим призрака и сетевые статусы", R.drawable.msg_fave, true);
+                } else if (position == ghostModeRow) {
+                    cell.setTextAndValueAndIcon("Режим призрака", "Настроить параметры AyuGram", R.drawable.ayu_ghost, false);
                 } else if (position == ayuTitle) {
                     cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.ayu_ghost, true);
                 } else if (position == animationTitle) {
@@ -189,8 +181,6 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndCheck("Переливающиеся контуры", pref(KEY_SHIMMER, true), false);
                 } else if (position == scrollHeaderRow) {
                     cell.setTextAndCheck("Скрывать шапку при прокрутке вниз", pref(KEY_SCROLL_HEADER, true), false);
-                } else if (position == ghostModeRow) {
-                    cell.setTextAndCheck("Настроить режим призрака", false, true);
                 } else if (position == deletedRow) {
                     cell.setTextAndCheck("Сохранять удалённые сообщения", NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool(), true);
                 } else if (position == editsRow) {
