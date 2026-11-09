@@ -39,7 +39,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private static final String KEY_SCROLL_HEADER = "scroll_header";
     private static final String KEY_EXPERIMENTAL = "experimental_effects";
 
-    private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, floatingNavRow;
+    private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, avatarGalleryRow, floatingNavRow;
     private int chatTitle, scrollHeaderRow;
     private int privacyTitle, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
@@ -65,6 +65,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         graphiteRow = addRow(KEY_GRAPHITE);
         shimmerRow = addRow(KEY_SHIMMER);
         shimmerStyleRow = addRow("shimmerProfile");
+        avatarGalleryRow = addRow("avatarGallery");
         floatingNavRow = addRow("floatingNavigation");
         addRow();
 
@@ -159,6 +160,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             listAdapter.notifyItemChanged(position);
         } else if (position == shimmerStyleRow) {
             showShimmerProfilePicker();
+        } else if (position == avatarGalleryRow) {
+            presentFragment(new AureliaAvatarGalleryActivity());
         } else if (position == floatingNavRow) {
             boolean enable = !AppearanceConfig.iosNavigationBarStyle.Bool();
             AppearanceConfig.iosNavigationBarStyle.setConfigBool(enable);
@@ -275,7 +278,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow) {
+                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == avatarGalleryRow) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
@@ -300,6 +303,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 TextCell cell = (TextCell) holder.itemView;
                 if (position == shimmerStyleRow) {
                     cell.setTextAndValueAndIcon("Профиль перелива", shimmerProfileName(), R.drawable.msg_theme, false);
+                } else if (position == avatarGalleryRow) {
+                    cell.setTextAndValueAndIcon("Галерея аватаров", "41 монохромный образ", R.drawable.aurelia_eye_foreground, false);
                 } else if (position == appearanceTitle) {
                     cell.setTextAndValueAndIcon("Визуальный движок", "Графит, стекло и профили перелива", R.drawable.msg_theme, true);
                 } else if (position == chatTitle) {
