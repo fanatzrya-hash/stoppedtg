@@ -39,7 +39,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private static final String KEY_SCROLL_HEADER = "scroll_header";
     private static final String KEY_EXPERIMENTAL = "experimental_effects";
 
-    private int appearanceTitle, graphiteRow, shimmerRow, floatingNavRow;
+    private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, floatingNavRow;
     private int chatTitle, scrollHeaderRow;
     private int privacyTitle, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
@@ -64,6 +64,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         appearanceTitle = addRow("appearance");
         graphiteRow = addRow(KEY_GRAPHITE);
         shimmerRow = addRow(KEY_SHIMMER);
+        shimmerStyleRow = addRow("shimmerProfile");
         floatingNavRow = addRow("floatingNavigation");
         addRow();
 
@@ -156,6 +157,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         } else if (position == shimmerRow) {
             setPref(KEY_SHIMMER, !pref(KEY_SHIMMER, true));
             listAdapter.notifyItemChanged(position);
+        } else if (position == shimmerStyleRow) {
+            showShimmerProfilePicker();
         } else if (position == floatingNavRow) {
             boolean enable = !AppearanceConfig.iosNavigationBarStyle.Bool();
             AppearanceConfig.iosNavigationBarStyle.setConfigBool(enable);
@@ -219,6 +222,27 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         }
     }
 
+    private String shimmerProfileName() {
+        int profile = preferences().getInt("shimmer_profile", 0);
+        if (profile == 1) return "Ледяное серебро";
+        if (profile == 2) return "Шампань";
+        return "Жемчужный";
+    }
+
+    private void showShimmerProfilePicker() {
+        final String[] names = {"Жемчужный", "Ледяное серебро", "Шампань"};
+        int selected = Math.max(0, Math.min(2, preferences().getInt("shimmer_profile", 0)));
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
+                .setTitle("Стиль перелива")
+                .setSingleChoiceItems(names, selected, (dialog, which) -> {
+                    preferences().edit().putInt("shimmer_profile", which).apply();
+                    dialog.dismiss();
+                    listAdapter.notifyItemChanged(shimmerStyleRow);
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
     private void showConfigConflicts() {
         java.util.List<String> conflicts = AureliaConfigConflicts.scan();
         StringBuilder message = new StringBuilder();
@@ -250,7 +274,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle) {
+                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
@@ -273,7 +297,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             int type = getItemViewType(position);
             if (type == TYPE_TEXT) {
                 TextCell cell = (TextCell) holder.itemView;
-                if (position == appearanceTitle) {
+                if (position == shimmerStyleRow) {
+                    cell.setTextAndValueAndIcon("Профиль перелива", shimmerProfileName(), R.drawable.msg_theme, false);
+                } else if (position == appearanceTitle) {
                     cell.setTextAndValueAndIcon("Внешний вид", "Стекло и графит", R.drawable.msg_theme, true);
                 } else if (position == chatTitle) {
                     cell.setTextAndValueAndIcon("Чат", "Шапка и элементы переписки", R.drawable.msg_discussion, true);
