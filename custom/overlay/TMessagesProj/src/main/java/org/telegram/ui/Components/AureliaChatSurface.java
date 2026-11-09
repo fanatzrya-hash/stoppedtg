@@ -50,11 +50,9 @@ public final class AureliaChatSurface {
 
     private static final class GlassSurface {
         final BlurredBackgroundDrawable drawable;
-        final int[] shimmerAlpha;
 
-        GlassSurface(BlurredBackgroundDrawable drawable, int[] shimmerAlpha) {
+        GlassSurface(BlurredBackgroundDrawable drawable) {
             this.drawable = drawable;
-            this.shimmerAlpha = shimmerAlpha;
         }
     }
 
@@ -75,41 +73,61 @@ public final class AureliaChatSurface {
         BlurredBackgroundProvider base = topPanel
                 ? BlurredBackgroundProviderImpl.topPanelChatActivity(resourcesProvider)
                 : BlurredBackgroundProviderImpl.bottomPanelChatActivity(resourcesProvider);
-        int[] shimmerAlpha = {0x24};
         BlurredBackgroundProviderBuilder provider = new BlurredBackgroundProviderBuilder(resourcesProvider)
                 .setBackgroundColor((r, isDark) -> base.getBackgroundColor())
                 .setShadowColor((r, isDark) -> base.getShadowColor())
-                .setStrokeColorTop((r, isDark) -> AureliaPerformance.shimmerStrokeColor(shimmerAlpha[0]))
-                .setStrokeColorBottom((r, isDark) -> AureliaPerformance.shimmerStrokeColor(Math.max(8, shimmerAlpha[0] * 3 / 4)))
-                .setStrokeWidth(base.getStrokeWidthTop(), base.getStrokeWidthBottom())
+                .setStrokeColorTop((r, isDark) -> 0)
+                .setStrokeColorBottom((r, isDark) -> 0)
+                .setStrokeColorFull((r, isDark) -> 0)
+                .setStrokeWidth(0f, 0f)
                 .setShadowLayer(base.getShadowRadius(), base.getShadowDx(), base.getShadowDy());
         BlurredBackgroundDrawable drawable = factory.create(surface, provider.build());
-        return drawable == null ? null : new GlassSurface(drawable, shimmerAlpha);
+        return drawable == null ? null : new GlassSurface(drawable);
     }
 
-    /** Animate the blur drawable's own outline so glass and graphite share one shimmer system. */
-    private static void animateBlurStroke(View surface, GlassSurface glassSurface) {
+    /** Animate a light outline in the ViewOverlay; do not rebuild the blur drawable on every frame. */
+    private static void animateBlurStroke(View surface, float radiusDp,
+                                          int leftInset, int topInset, int rightInset, int bottomInset) {
+        final float scale = density(surface);
+        final int strokeWidth = Math.max(1, Math.round(scale));
+        final GradientDrawable outline = new GradientDrawable();
+        outline.setShape(GradientDrawable.RECTANGLE);
+        outline.setColor(Color.TRANSPARENT);
+        outline.setCornerRadius(radiusDp * scale);
+        outline.setStroke(strokeWidth, AureliaStyle.GLASS_STROKE);
+
+        Runnable updateBounds = () -> outline.setBounds(
+                leftInset, topInset,
+                Math.max(leftInset, surface.getWidth() - rightInset),
+                Math.max(topInset, surface.getHeight() - bottomInset));
+        surface.addOnLayoutChangeListener((view, left, top, right, bottom,
+                                           oldLeft, oldTop, oldRight, oldBottom) -> updateBounds.run());
+
         OnAttachStateChangeListener listener = new OnAttachStateChangeListener() {
             private ValueAnimator animator;
 
-            @Override
-            public void onViewAttachedToWindow(View view) {
-                if (animator != null) animator.cancel();
+            private void attach(View view) {
+                updateBounds.run();
+                view.getOverlay().add(outline);
                 if (!AureliaPerformance.shouldAnimateShimmer(view.getContext())) {
-                    glassSurface.shimmerAlpha[0] = 0x24;
-                    glassSurface.drawable.updateColors();
+                    outline.setStroke(strokeWidth, AureliaStyle.GLASS_STROKE);
                     return;
                 }
+                if (animator != null) animator.cancel();
                 animator = ValueAnimator.ofInt(0x24, AureliaPerformance.shimmerAlphaMax());
                 animator.setDuration(5200L);
                 animator.setRepeatMode(ValueAnimator.REVERSE);
                 animator.setRepeatCount(ValueAnimator.INFINITE);
                 animator.setInterpolator(new AccelerateDecelerateInterpolator());
-                animator.addUpdateListener(value -> {
-                    glassSurface.shimmerAlpha[0] = (Integer) value.getAnimatedValue();
-                    glassSurface.drawable.updateColors();
-                });
+                animator.addUpdateListener(value -> outline.setStroke(
+                        strokeWidth,
+                        AureliaPerformance.shimmerStrokeColor((Integer) value.getAnimatedValue())));
                 animator.start();
+            }
+
+            @Override
+            public void onViewAttachedToWindow(View view) {
+                attach(view);
             }
 
             @Override
@@ -118,8 +136,8 @@ public final class AureliaChatSurface {
                     animator.cancel();
                     animator = null;
                 }
-                glassSurface.shimmerAlpha[0] = 0x24;
-                glassSurface.drawable.updateColors();
+                view.getOverlay().remove(outline);
+                outline.setStroke(strokeWidth, AureliaStyle.GLASS_STROKE);
             }
         };
         surface.addOnAttachStateChangeListener(listener);
@@ -193,7 +211,7 @@ public final class AureliaChatSurface {
         glassSurface.drawable.setPadding(Math.max(1, Math.round(scale)));
         surface.setBackground(glassSurface.drawable);
         surface.setClipToOutline(true);
-        animateBlurStroke(surface, glassSurface);
+        animateBlurStroke(surface, AureliaStyle.CHAT_CAPSULE_RADIUS_DP, 0, 0, 0, 0);
     }
 
     /** A single inset capsule for the chat header, not separate back/title/menu pills. */
@@ -208,7 +226,9 @@ public final class AureliaChatSurface {
             if (glassSurface != null) {
                 glassSurface.drawable.setRadius(AureliaStyle.HEADER_CAPSULE_RADIUS_DP * scale);
                 glassSurface.drawable.setPadding(Math.max(1, Math.round(scale)));
-                animateBlurStroke(actionBar, glassSurface);
+                animateBlurStroke(actionBar, AureliaStyle.HEADER_CAPSULE_RADIUS_DP,
+                        Math.round(12f * scale), AndroidUtilities.statusBarHeight + Math.round(4f * scale),
+                        Math.round(12f * scale), Math.round(4f * scale));
                 background = new InsetDrawable(glassSurface.drawable,
                         Math.round(12f * scale), AndroidUtilities.statusBarHeight + Math.round(4f * scale),
                         Math.round(12f * scale), Math.round(4f * scale));
