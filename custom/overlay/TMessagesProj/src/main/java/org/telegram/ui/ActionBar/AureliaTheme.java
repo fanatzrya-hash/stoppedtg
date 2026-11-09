@@ -128,8 +128,6 @@ public final class AureliaTheme {
         put(colors, Theme.key_chat_emojiSearchIcon, AureliaStyle.ACCENT);
         put(colors, Theme.key_chat_searchPanelIcons, AureliaStyle.ACCENT);
         put(colors, Theme.key_chat_searchPanelText, AureliaStyle.TEXT_PRIMARY);
-        put(colors, Theme.key_chat_searchPanelIcons, AureliaStyle.ACCENT);
-        put(colors, Theme.key_chat_searchPanelText, AureliaStyle.TEXT_PRIMARY);
         put(colors, Theme.key_voipgroup_dialogBackground, AureliaStyle.SURFACE);
         put(colors, Theme.key_voipgroup_windowBackgroundWhiteInputField, AureliaStyle.SURFACE_RAISED);
         put(colors, Theme.key_voipgroup_windowBackgroundWhiteInputFieldActivated, AureliaStyle.ACCENT);
