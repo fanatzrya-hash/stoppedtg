@@ -64,19 +64,29 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         graphiteRow = addRow(KEY_GRAPHITE);
         shimmerRow = addRow(KEY_SHIMMER);
         floatingNavRow = addRow("floatingNavigation");
+        addRow();
+
         chatTitle = addRow("chat");
         scrollHeaderRow = addRow(KEY_SCROLL_HEADER);
+        addRow();
+
         privacyTitle = addRow("privacy");
         ghostReadRow = addRow("ghostRead");
         ghostOnlineRow = addRow("ghostOnline");
         ghostTypingRow = addRow("ghostTyping");
         ghostModeRow = addRow("ghostMode");
+        addRow();
+
         ayuTitle = addRow("ayuFeatures");
         deletedRow = addRow(NaConfig.INSTANCE.getEnableSaveDeletedMessages().getKey());
         editsRow = addRow(NaConfig.INSTANCE.getEnableSaveEditsHistory().getKey());
         filtersRow = addRow(NaConfig.INSTANCE.getRegexFiltersEnabled().getKey());
+        addRow();
+
         animationTitle = addRow("animations");
         reduceMotionRow = addRow(KEY_REDUCE_MOTION);
+        addRow();
+
         experimentalTitle = addRow("experimental");
         experimentalRow = addRow(KEY_EXPERIMENTAL);
         conflictsRow = addRow("configConflicts");
