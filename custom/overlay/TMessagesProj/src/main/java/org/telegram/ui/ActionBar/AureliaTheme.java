@@ -85,8 +85,8 @@ public final class AureliaTheme {
         put(colors, Theme.key_glass_defaultIcon, AureliaStyle.ACCENT);
         put(colors, Theme.key_glass_defaultText, AureliaStyle.TEXT_PRIMARY);
         put(colors, Theme.key_glass_targetMainTabs, AureliaStyle.GLASS_FILL);
-        put(colors, Theme.key_glass_tabSelected, AureliaStyle.ACCENT);
-        put(colors, Theme.key_glass_tabSelectedText, AureliaStyle.TEXT_PRIMARY);
+        put(colors, Theme.key_glass_tabSelected, AureliaStyle.SURFACE_RAISED);
+        put(colors, Theme.key_glass_tabSelectedText, AureliaStyle.ACCENT);
         put(colors, Theme.key_glass_tabUnselected, AureliaStyle.TEXT_SECONDARY);
 
         put(colors, Theme.key_chat_wallpaper, AureliaStyle.BACKGROUND);
