@@ -125,6 +125,23 @@ replace_once(
     "release composer space after AI action fades out"
 )
 
+replace_once(
+    "            attachButton.setImageResource(R.drawable.msg_input_attach2);",
+    "            attachButton.setImageResource(R.drawable.aurelia_ic_attachment);",
+    "Aurelia attachment vector"
+)
+replace_once(
+    "        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : R.drawable.send_plane_24, resourcesProvider, true) {",
+    "        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : R.drawable.aurelia_ic_send, resourcesProvider, true) {",
+    "Aurelia send vector"
+)
+if text.count("R.drawable.input_mic_pressed") != 1:
+    raise SystemExit("Aurelia patch stopped: expected one pressed microphone resource")
+text = text.replace("R.drawable.input_mic_pressed", "R.drawable.aurelia_ic_mic", 1)
+if text.count("R.drawable.input_mic") != 4:
+    raise SystemExit("Aurelia patch stopped: expected three microphone outline resources")
+text = text.replace("R.drawable.input_mic", "R.drawable.aurelia_ic_mic")
+
 source.write_text(text, encoding="utf-8")
 
 settings_header = root / "TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java"
@@ -316,6 +333,7 @@ profile_text = replace_once_in(
     profile_text,
     "        actionBar.setBackgroundColor(Color.TRANSPARENT);\n",
     "        actionBar.setBackgroundColor(Color.TRANSPARENT);\n"
+    "        actionBar.setBackButtonImage(R.drawable.aurelia_ic_back);\n"
     "        actionBar.setItemsColor(org.telegram.ui.Components.AureliaStyle.ACCENT, false);\n",
     "Aurelia profile action icons"
 )
@@ -433,7 +451,111 @@ search_field_text = replace_once_in(
     "        drawable.setPadding(dp(1));\n",
     "Aurelia search capsule single stroke inset"
 )
+search_field_text = replace_once_in(
+    search_field_text,
+    "        searchIcon.setImageResource(R.drawable.outline_search_1_24);\n",
+    "        searchIcon.setImageResource(R.drawable.aurelia_ic_search);\n",
+    "Aurelia search vector"
+)
+search_field_text = replace_once_in(
+    search_field_text,
+    "        searchIcon.setColorFilter(getThemedColor(Theme.key_windowBackgroundWhiteBlackText, 0.6f), PorterDuff.Mode.MULTIPLY);\n",
+    "        searchIcon.setColorFilter(getThemedColor(Theme.key_glass_defaultIcon), PorterDuff.Mode.SRC_IN);\n",
+    "Aurelia search icon tint"
+)
 search_field_source.write_text(search_field_text, encoding="utf-8")
+
+animated_icon_source = root / "TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterViewAnimatedIconView.java"
+animated_icon_text = animated_icon_source.read_text(encoding="utf-8")
+animated_icon_text = replace_once_in(
+    animated_icon_text,
+    "            case VOICE: return R.drawable.input_mic_pressed;\n",
+    "            case VOICE: return R.drawable.aurelia_ic_mic;\n",
+    "Aurelia animated microphone fallback"
+)
+animated_icon_text = replace_once_in(
+    animated_icon_text,
+    "            default: return R.drawable.input_smile;\n",
+    "            default: return R.drawable.aurelia_ic_emoji;\n",
+    "Aurelia emoji fallback"
+)
+animated_icon_source.write_text(animated_icon_text, encoding="utf-8")
+
+static_icon_source = root / "TMessagesProj/src/main/java/app/exteraless/components/ChatActivityEnterViewStaticIconView.java"
+static_icon_text = static_icon_source.read_text(encoding="utf-8")
+static_icon_text = replace_once_in(
+    static_icon_text,
+    "        VOICE(R.drawable.input_mic_pressed),\n",
+    "        VOICE(R.drawable.aurelia_ic_mic),\n",
+    "Aurelia static microphone icon"
+)
+static_icon_source.write_text(static_icon_text, encoding="utf-8")
+
+dialogs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+dialogs_text = dialogs_source.read_text(encoding="utf-8")
+dialogs_text = replace_once_in(
+    dialogs_text,
+    "        floatingButton3 = new FragmentFloatingButton(context, resourceProvider);\n",
+    "        floatingButton3 = new FragmentFloatingButton(context, resourceProvider);\n"
+    "        floatingButton3.setImageResource(R.drawable.aurelia_ic_new_chat);\n",
+    "Aurelia new-chat button initial icon"
+)
+dialogs_text = replace_once_in(
+    dialogs_text,
+    "floatingButton3.setImageResource(R.drawable.filled_fab_compose_32);",
+    "floatingButton3.setImageResource(R.drawable.aurelia_ic_new_chat);",
+    "Aurelia new-chat button restored icon"
+)
+dialogs_source.write_text(dialogs_text, encoding="utf-8")
+
+menu_source = root / "TMessagesProj/src/main/java/app/exteraless/drawer/MainMenuHelper.java"
+menu_text = menu_source.read_text(encoding="utf-8")
+if menu_text.count("R.drawable.msg_calls") != 2:
+    raise SystemExit("Aurelia patch stopped: expected two calls menu icons")
+menu_text = menu_text.replace("R.drawable.msg_calls", "R.drawable.aurelia_ic_call")
+if menu_text.count("R.drawable.msg_saved") != 2:
+    raise SystemExit("Aurelia patch stopped: expected two Saved Messages icons")
+menu_text = menu_text.replace("R.drawable.msg_saved", "R.drawable.aurelia_ic_saved")
+menu_source.write_text(menu_text, encoding="utf-8")
+
+main_tabs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java"
+main_tabs_text = main_tabs_source.read_text(encoding="utf-8")
+main_tabs_text = replace_once_in(
+    main_tabs_text,
+    "o.add(R.drawable.msg_calls, getString(R.string.VoipChatRecentCalls), () -> {",
+    "o.add(R.drawable.aurelia_ic_call, getString(R.string.VoipChatRecentCalls), () -> {",
+    "Aurelia calls shortcut icon"
+)
+main_tabs_text = replace_once_in(
+    main_tabs_text,
+    "o.add(R.drawable.msg_settings, getString(R.string.FeedSettings), () -> presentFragment(new FeedChannelsActivity()));",
+    "o.add(R.drawable.aurelia_ic_settings, getString(R.string.FeedSettings), () -> presentFragment(new FeedChannelsActivity()));",
+    "Aurelia settings shortcut icon"
+)
+main_tabs_source.write_text(main_tabs_text, encoding="utf-8")
+
+
+chat_activity_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+chat_activity_text = chat_activity_source.read_text(encoding="utf-8")
+chat_activity_text = replace_once_in(
+    chat_activity_text,
+    "            searchIconItem = menu.addItem(search, isSupportedTags() ? R.drawable.navbar_search_tag : R.drawable.outline_header_search);\n",
+    "            searchIconItem = menu.addItem(search, isSupportedTags() ? R.drawable.navbar_search_tag : R.drawable.aurelia_ic_search);\n",
+    "Aurelia chat search shortcut icon"
+)
+chat_activity_text = replace_once_in(
+    chat_activity_text,
+    "            searchItem = menu.addItem(chat_menu_search, R.drawable.outline_header_search, themeDelegate);\n",
+    "            searchItem = menu.addItem(chat_menu_search, R.drawable.aurelia_ic_search, themeDelegate);\n",
+    "Aurelia chat search field icon"
+)
+chat_activity_text = replace_once_in(
+    chat_activity_text,
+    "                audioCallIconItem = menu.lazilyAddItem(call, R.drawable.call, themeDelegate);\n",
+    "                audioCallIconItem = menu.lazilyAddItem(call, R.drawable.aurelia_ic_call, themeDelegate);\n",
+    "Aurelia chat header call icon"
+)
+chat_activity_source.write_text(chat_activity_text, encoding="utf-8")
 
 glass_tab_source = root / "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java"
 glass_tab_text = glass_tab_source.read_text(encoding="utf-8")
@@ -470,6 +592,16 @@ glass_tab_text = replace_once_in(
     "Aurelia 24dp profile avatar with a fine glass outline"
 )
 glass_tab_source.write_text(glass_tab_text, encoding="utf-8")
+
+chat_header_helper_source = root / "TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java"
+chat_header_helper_text = chat_header_helper_source.read_text(encoding="utf-8")
+chat_header_helper_text = replace_once_in(
+    chat_header_helper_text,
+    "        return isMaterial3ChatHeaderStyle() ? 46 : 42;\n",
+    "        return 32;\n",
+    "Aurelia compact 32dp chat header avatar"
+)
+chat_header_helper_source.write_text(chat_header_helper_text, encoding="utf-8")
 
 main_tabs_layout_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
 main_tabs_layout_text = main_tabs_layout_source.read_text(encoding="utf-8")

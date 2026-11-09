@@ -87,3 +87,24 @@ Validate compact 360dp-class phones and wide layouts. Use bounded content widths
 
 ## Packaging
 Keep ARM64 as the primary target. Include only required native ABIs/resources in the primary APK; optional universal build can be separate. APK size is a measured outcome, not an artificial target. Report actual APK size and included ABI/features.
+
+## Aurelia vector icon map
+
+All icons are 24dp vector drawables with 1.75dp rounded strokes. Their white source paths are tinted by the active Aurelia theme; the three control-center icons extend the nine primary interface icons.
+
+| Resource | Where it is used |
+|---|---|
+| `aurelia_ic_back` | Chat and profile action-bar back buttons |
+| `aurelia_ic_call` | Chat header call button and calls shortcuts |
+| `aurelia_ic_emoji` | Emoji-button static fallback |
+| `aurelia_ic_attachment` | Chat composer attachment button |
+| `aurelia_ic_send` | Chat composer send button |
+| `aurelia_ic_mic` | Voice-recording and microphone states |
+| `aurelia_ic_new_chat` | Main dialogs floating new-chat button |
+| `aurelia_ic_saved` | Saved Messages menu entries |
+| `aurelia_ic_search` | Main and chat search controls |
+| `aurelia_ic_settings` | Aurelia control-center navigation and settings shortcut |
+| `aurelia_ic_ghost` | AyuGram/ghost feature categories in Aurelia settings |
+| `aurelia_ic_checks` | Settings-conflict check row |
+
+The original nine separate icon assets were not present in the project or available Library files, so this vector set was recreated from the written specification and wired into the corresponding controls.

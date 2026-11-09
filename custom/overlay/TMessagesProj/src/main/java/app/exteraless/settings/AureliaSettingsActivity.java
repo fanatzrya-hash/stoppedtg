@@ -137,7 +137,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     @Override
     public int getSearchIcon() {
-        return R.drawable.msg_settings_old;
+        return R.drawable.aurelia_ic_settings;
     }
 
     @Override
@@ -312,15 +312,15 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == privacyTitle) {
                     cell.setTextAndValueAndIcon("Приватность", "Режим призрака и сетевые статусы", R.drawable.msg_fave, true);
                 } else if (position == ghostAdvancedRow) {
-                    cell.setTextAndValueAndIcon("Дополнительные настройки", "История статусов и другие параметры", R.drawable.ayu_ghost, false);
+                    cell.setTextAndValueAndIcon("Дополнительные настройки", "История статусов и другие параметры", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == ayuTitle) {
-                    cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.ayu_ghost, true);
+                    cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.aurelia_ic_ghost, true);
                 } else if (position == animationTitle) {
                     cell.setTextAndValueAndIcon("Анимации", "Движение и визуальные эффекты", R.drawable.msg_fave, true);
                 } else if (position == experimentalTitle) {
                     cell.setTextAndValueAndIcon("Экспериментальное", "Дополнительная интенсивность эффектов", R.drawable.msg_theme, true);
                 } else if (position == conflictsRow) {
-                    cell.setTextAndValueAndIcon("Проверить конфликты настроек", "Без автоматического изменения параметров", R.drawable.msg_settings_old, false);
+                    cell.setTextAndValueAndIcon("Проверить конфликты настроек", "Без автоматического изменения параметров", R.drawable.aurelia_ic_checks, false);
                 }
             } else if (type == TYPE_CHECK) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;

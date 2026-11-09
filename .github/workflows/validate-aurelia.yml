@@ -51,6 +51,7 @@ jobs:
           grep -q 'updateFieldRight(lastAttachVisible)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'aiButton.bringToFront()' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'AureliaWallpaperDrawable.draw(canvas' upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+          grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
           grep -q 'new LinearGradient' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaWallpaperDrawable.java
           grep -q 'new AureliaSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java
           grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
@@ -66,6 +67,35 @@ jobs:
           grep -q 'avatarBorderContainer' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
           grep -q 'LayoutHelper.createFrame(24, 24' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
           grep -q 'Theme.key_featuredStickers_addButton' upstream/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AureliaTheme.java
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_back.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_call.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_emoji.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_attachment.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_send.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_mic.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_new_chat.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_saved.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_search.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_settings.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_ghost.xml
+          test -s upstream/TMessagesProj/src/main/res/drawable/aurelia_ic_checks.xml
+          grep -q 'R.drawable.aurelia_ic_back' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaChatSurface.java
+          grep -q 'R.drawable.aurelia_ic_call' upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+          grep -q 'R.drawable.aurelia_ic_emoji' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterViewAnimatedIconView.java
+          grep -q 'R.drawable.aurelia_ic_attachment' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'R.drawable.aurelia_ic_send' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'R.drawable.aurelia_ic_mic' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+          grep -q 'R.drawable.aurelia_ic_new_chat' upstream/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+          grep -q 'R.drawable.aurelia_ic_saved' upstream/TMessagesProj/src/main/java/app/exteraless/drawer/MainMenuHelper.java
+          grep -q 'R.drawable.aurelia_ic_search' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java
+          grep -q 'R.drawable.aurelia_ic_settings' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'R.drawable.aurelia_ic_ghost' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'R.drawable.aurelia_ic_checks' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'R.drawable.aurelia_ic_back' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
+          grep -q 'R.drawable.aurelia_ic_search' upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+          grep -q 'R.drawable.aurelia_ic_call' upstream/TMessagesProj/src/main/java/app/exteraless/drawer/MainMenuHelper.java
+          grep -q 'R.drawable.aurelia_ic_saved' upstream/TMessagesProj/src/main/java/app/exteraless/drawer/MainMenuHelper.java
+          grep -q 'R.drawable.aurelia_ic_settings' upstream/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
           grep -q 'setSaturation(0f)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           grep -q 'title.setTextSize(20)' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           test -s upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaProfileHeroOverlay.java
