@@ -125,6 +125,23 @@ replace_once(
     "release composer space after AI action fades out"
 )
 
+replace_once(
+    "            attachButton.setImageResource(R.drawable.msg_input_attach2);",
+    "            attachButton.setImageResource(R.drawable.aurelia_ic_attachment);",
+    "Aurelia attachment vector"
+)
+replace_once(
+    "        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : R.drawable.send_plane_24, resourcesProvider, true) {",
+    "        sendButton = new SendButton(context, isInScheduleMode() ? R.drawable.input_schedule : R.drawable.aurelia_ic_send, resourcesProvider, true) {",
+    "Aurelia send vector"
+)
+if text.count("R.drawable.input_mic_pressed") != 1:
+    raise SystemExit("Aurelia patch stopped: expected one pressed microphone resource")
+text = text.replace("R.drawable.input_mic_pressed", "R.drawable.aurelia_ic_mic", 1)
+if text.count("R.drawable.input_mic") != 3:
+    raise SystemExit("Aurelia patch stopped: expected three microphone outline resources")
+text = text.replace("R.drawable.input_mic", "R.drawable.aurelia_ic_mic")
+
 source.write_text(text, encoding="utf-8")
 
 settings_header = root / "TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java"
