@@ -44,7 +44,7 @@ public final class AureliaChatSurface {
                     background.setStroke(Math.max(1, Math.round(scale)), 0x35FFFFFF);
                     return;
                 }
-                animator = ValueAnimator.ofInt(0x24, 0x58);
+                animator = ValueAnimator.ofInt(0x24, AureliaPerformance.experimentalEffectsEnabled() ? 0x78 : 0x58);
                 animator.setDuration(5200L);
                 animator.setRepeatMode(ValueAnimator.REVERSE);
                 animator.setRepeatCount(ValueAnimator.INFINITE);
