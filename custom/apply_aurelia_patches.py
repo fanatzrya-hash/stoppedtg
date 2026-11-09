@@ -68,7 +68,7 @@ replace_once(
 )
 replace_once(
     "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 52 - 8, 0, (isChat ? 50 : 2) - 8, 1.5f));",
-    "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 92, 0, 2, 1.5f));",
+    "messageEditTextContainer.addView(richDraftPreview, 2, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 92, 0, 42, 1.5f));",
     "composer rich draft alignment"
 )
 replace_once(
@@ -78,7 +78,7 @@ replace_once(
 )
 replace_once(
     "            } else {\n                layoutParams.rightMargin = dp(50);\n            }",
-    "            } else {\n                layoutParams.rightMargin = dp(2);\n            }",
+    "            } else {\n                layoutParams.rightMargin = dp(50);\n            }",
     "composer right-side input margin after moving attachment"
 )
 
