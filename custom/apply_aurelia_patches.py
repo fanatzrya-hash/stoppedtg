@@ -138,7 +138,7 @@ replace_once(
 if text.count("R.drawable.input_mic_pressed") != 1:
     raise SystemExit("Aurelia patch stopped: expected one pressed microphone resource")
 text = text.replace("R.drawable.input_mic_pressed", "R.drawable.aurelia_ic_mic", 1)
-if text.count("R.drawable.input_mic") != 3:
+if text.count("R.drawable.input_mic") != 4:
     raise SystemExit("Aurelia patch stopped: expected three microphone outline resources")
 text = text.replace("R.drawable.input_mic", "R.drawable.aurelia_ic_mic")
 
