@@ -124,8 +124,8 @@ public final class AureliaTheme {
 
         put(colors, Theme.key_chat_inBubble, AureliaStyle.SURFACE);
         put(colors, Theme.key_chat_inBubbleSelected, 0xFF2A2A2D);
-        put(colors, Theme.key_chat_outBubble, 0xFF8E8E93);
-        put(colors, Theme.key_chat_outBubbleSelected, 0xFFA0A0A5);
+        put(colors, Theme.key_chat_outBubble, AureliaStyle.ACCENT);
+        put(colors, Theme.key_chat_outBubbleSelected, 0xFFE4D7C8);
         put(colors, Theme.key_chat_messageTextIn, AureliaStyle.TEXT_PRIMARY);
         put(colors, Theme.key_chat_messageTextOut, AureliaStyle.SURFACE);
         put(colors, Theme.key_chat_inTimeText, AureliaStyle.TEXT_SECONDARY);
