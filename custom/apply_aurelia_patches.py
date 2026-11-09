@@ -391,6 +391,50 @@ pill_config_text = replace_once_in(
 )
 pill_config_source.write_text(pill_config_text, encoding="utf-8")
 
+dialogs_source = root / "TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java"
+dialogs_text = dialogs_source.read_text(encoding="utf-8")
+if dialogs_text.count("setRadius(dp(18));") != 2:
+    raise SystemExit("Aurelia patch stopped: expected two default folder/search tab radii")
+dialogs_text = dialogs_text.replace("setRadius(dp(18));", "setRadius(dp(28));")
+if dialogs_text.count("setPadding(dp(6.666f));") != 2:
+    raise SystemExit("Aurelia patch stopped: expected two default glass tab paddings")
+dialogs_text = dialogs_text.replace("setPadding(dp(6.666f));", "setPadding(dp(1));")
+dialogs_text = replace_once_in(
+    dialogs_text,
+    "contentView.addView(searchTabsAndFiltersLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, SEARCH_TABS_HEIGHT, Gravity.TOP, 4, 0, 4, 0));",
+    "contentView.addView(searchTabsAndFiltersLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, SEARCH_TABS_HEIGHT, Gravity.TOP, 12, 0, 12, 0));",
+    "inset search filters capsule"
+)
+dialogs_text = replace_once_in(
+    dialogs_text,
+    "contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36 + 7 + 7, Gravity.TOP, 4, 0, 4, 0));",
+    "contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36 + 7 + 7, Gravity.TOP, 12, 0, 12, 0));",
+    "inset folder tabs capsule"
+)
+dialogs_text = replace_once_in(
+    dialogs_text,
+    "contentView.addView(fragmentSearchField, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP, 7, -2, 7, 0));",
+    "contentView.addView(fragmentSearchField, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.TOP, 12, 0, 12, 0));",
+    "inset main search capsule"
+)
+dialogs_source.write_text(dialogs_text, encoding="utf-8")
+
+search_field_source = root / "TMessagesProj/src/main/java/org/telegram/ui/Components/FragmentSearchField.java"
+search_field_text = search_field_source.read_text(encoding="utf-8")
+search_field_text = replace_once_in(
+    search_field_text,
+    "        drawable.setRadius(dp(20));\n",
+    "        drawable.setRadius(dp(24));\n",
+    "Aurelia search capsule radius"
+)
+search_field_text = replace_once_in(
+    search_field_text,
+    "        drawable.setPadding(dp(4));\n",
+    "        drawable.setPadding(dp(1));\n",
+    "Aurelia search capsule single stroke inset"
+)
+search_field_source.write_text(search_field_text, encoding="utf-8")
+
 main_tabs_layout_source = root / "TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java"
 main_tabs_layout_text = main_tabs_layout_source.read_text(encoding="utf-8")
 if main_tabs_layout_text.count("import app.exteraless.appearance.MainTabsUiHelper;") != 1:
