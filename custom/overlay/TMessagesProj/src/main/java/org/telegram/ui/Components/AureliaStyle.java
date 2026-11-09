@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
+import android.view.View;
+import android.view.ViewGroup;
 
 /** Shared Aurelia design tokens. Keep all custom surfaces on this palette. */
 public final class AureliaStyle {
@@ -33,6 +35,17 @@ public final class AureliaStyle {
         drawable.setCornerRadius(radiusDp * density);
         drawable.setStroke(Math.max(1, Math.round(density)), strokeColor);
         return drawable;
+    }
+
+    public static void applyTypefaceTree(View root) {
+        if (root instanceof TextView) {
+            TextView text = (TextView) root;
+            int style = text.getTypeface() == null ? Typeface.NORMAL : text.getTypeface().getStyle();
+            text.setTypeface(Typeface.create("sans-serif", style));
+        } else if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) applyTypefaceTree(group.getChildAt(i));
+        }
     }
 
     public static void applyPrimaryText(TextView view) {
