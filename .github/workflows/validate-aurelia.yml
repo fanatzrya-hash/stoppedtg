@@ -51,6 +51,7 @@ jobs:
           grep -q 'updateFieldRight(lastAttachVisible)' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'aiButton.bringToFront()' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
           grep -q 'AureliaWallpaperDrawable.draw(canvas' upstream/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+          grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
           grep -q 'new LinearGradient' upstream/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaWallpaperDrawable.java
           grep -q 'new AureliaSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/OpenExteraSettingsActivity.java
           grep -q 'return 32;' upstream/TMessagesProj/src/main/java/app/exteraless/appearance/ChatHeaderUiHelper.java
