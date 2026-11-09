@@ -89,6 +89,17 @@ replace_settings_once(
     "Aurelia settings row binding"
 )
 settings_header.write_text(settings_text, encoding="utf-8")
+theme_colors_source = root / "TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ThemeColors.java"
+theme_colors_text = theme_colors_source.read_text(encoding="utf-8")
+if theme_colors_text.count("        return defaultColors;") != 1:
+    raise SystemExit("Aurelia patch stopped: default theme palette anchor changed")
+theme_colors_text = theme_colors_text.replace(
+    "        return defaultColors;",
+    "        AureliaTheme.apply(defaultColors);\\n        return defaultColors;",
+    1
+)
+theme_colors_source.write_text(theme_colors_text, encoding="utf-8")
+
 android_utils_source = root / "TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java"
 android_utils_text = android_utils_source.read_text(encoding="utf-8")
 old_typeface_method = """    public static Typeface getTypeface(String assetPath) {
