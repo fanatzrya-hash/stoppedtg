@@ -1,8 +1,10 @@
 package app.exteraless.settings;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -270,6 +272,37 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         }
     }
 
+    private boolean isCardRow(int position) {
+        return position == shimmerStyleRow || position == avatarGalleryRow || position == ghostAdvancedRow
+                || position == conflictsRow || position == graphiteRow || position == shimmerRow
+                || position == floatingNavRow || position == scrollHeaderRow || position == ghostMasterRow
+                || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
+                || position == deletedRow || position == editsRow || position == filtersRow
+                || position == reduceMotionRow || position == experimentalRow;
+    }
+
+    private void styleCardRow(View view) {
+        GradientDrawable card = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF1B1B1D, 0xFF151517});
+        card.setCornerRadius(AndroidUtilities.dp(17));
+        card.setStroke(Math.max(1, AndroidUtilities.dp(1)), 0x22FFFFFF);
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(0xFFFFFFFF);
+        mask.setCornerRadius(AndroidUtilities.dp(17));
+        view.setBackground(new RippleDrawable(ColorStateList.valueOf(0x28FFFFFF), card, mask));
+        ViewGroup.LayoutParams raw = view.getLayoutParams();
+        if (raw instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) raw;
+            int horizontal = AndroidUtilities.dp(12);
+            int vertical = AndroidUtilities.dp(3);
+            if (params.leftMargin != horizontal || params.rightMargin != horizontal
+                    || params.topMargin != vertical || params.bottomMargin != vertical) {
+                params.setMargins(horizontal, vertical, horizontal, vertical);
+                view.setLayoutParams(params);
+            }
+        }
+    }
+
     private final class ControlAdapter extends BaseListAdapter {
         ControlAdapter(Context context) {
             super(context);
@@ -359,6 +392,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 cell.setText("Блюр отключается автоматически на устройствах с малым объёмом памяти и при системном энергосбережении. Настройки AyuGram используют исходные параметры клиента.");
             }
             AureliaStyle.applyTypefaceTree(holder.itemView);
+            if (isCardRow(position)) styleCardRow(holder.itemView);
         }
     }
 }
