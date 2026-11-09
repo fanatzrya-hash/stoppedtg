@@ -225,6 +225,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             if (position == infoRow) return TYPE_INFO_PRIVACY;
             if (position == conflictsRow) return TYPE_TEXT;
             if (position == graphiteRow || position == shimmerRow || position == floatingNavRow || position == scrollHeaderRow
+                    || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                     || position == deletedRow || position == editsRow || position == filtersRow
                     || position == reduceMotionRow || position == experimentalRow) return TYPE_CHECK;
             return TYPE_SHADOW;
@@ -268,6 +269,12 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndCheck("Плавающая нижняя навигация", AppearanceConfig.iosNavigationBarStyle.Bool(), false);
                 } else if (position == scrollHeaderRow) {
                     cell.setTextAndCheck("Скрывать шапку при прокрутке вниз", pref(KEY_SCROLL_HEADER, true), false);
+                } else if (position == ghostReadRow) {
+                    cell.setTextAndCheck("Не отправлять отметку о прочтении", !NekoConfig.sendReadMessagePackets.Bool(), true);
+                } else if (position == ghostOnlineRow) {
+                    cell.setTextAndCheck("Скрывать статус «в сети»", !NekoConfig.sendOnlinePackets.Bool(), true);
+                } else if (position == ghostTypingRow) {
+                    cell.setTextAndCheck("Скрывать набор текста", !NekoConfig.sendUploadProgress.Bool(), true);
                 } else if (position == deletedRow) {
                     cell.setTextAndCheck("Сохранять удалённые сообщения", NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool(), true);
                 } else if (position == editsRow) {
