@@ -1,3 +1,11 @@
+## 2026-11-10 20:50 UTC — Audit of account locks and Hidden Vault
+
+- Inspected pinned upstream `PasscodeHelper.java` and `NekoPasscodeSettingsActivity.java`.
+- Confirmed upstream per-account passcode setup/edit/removal, hide toggle, panic-code option and app-wide passcode prerequisite. Abysside bulk hide requires a passcode for every activated account; bulk show clears all hide flags.
+- Confirmed `AbyssideHiddenVaultActivity` is currently only an Arabic-titled subclass of the upstream passcode settings screen. It is not yet a bespoke Vault interface.
+- Confirmed per-account hashes use salted SHA-256 stored in SharedPreferences; this is not a memory-hard KDF and does not encrypt account databases, cache or backups at rest.
+- Added `docs/SECURITY_AND_VAULT_AUDIT.md` so future work does not overstate the current protection. Next step is a separate Arabic Vault UX that reuses upstream security APIs and tests recovery, rather than duplicating credentials.
+
 ## 2026-11-10 20:45 UTC — Recovered references, corrected selected icon and added six-tab ordering
 
 - Recovered exact original `CompactNavPlus_Standalone_1.0.7 (1).plugin` from Library; stored all 822 lines in GitHub at `assets/references/CompactNavPlus_Standalone_1.0.7.plugin` (commit `7190fb757de7a90c6f00f8068cb623fd930a8084`).
