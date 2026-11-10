@@ -25,11 +25,11 @@
 ## Текущее техническое состояние
 
 - Единственная база: официальный ExteraGram, upstream `thebadinteger/exteraGram`.
-- Зафиксированный контрольный commit: `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480`.
+- Текущий компилируемый контрольный commit: `1ef789d2b3098d35f361988b86286bdfa3299dab` (официальный ExteraGram 12.10.6). Более новый `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` не компилируется; см. ISSUE-0013.
 - `.github/workflows/build-android.yml` собирает только ExteraGram ARM64 baseline. Overlay не применяется.
 - Это контрольная сборка исходной платформы, не готовый Abysside APK.
 - Собственные функции пока находятся в требованиях и roadmap, а не в активном приложенческом коде.
-- GitHub Actions run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) завершился с ошибкой на `:TMessagesProj:compileDebugJavaWithJavac`: 721 Java errors в 17 файлах; APK не создан. Подробная запись ISSUE-0013.
+- Новый upstream 13.1.1: run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) завершился failure на `:TMessagesProj:compileDebugJavaWithJavac` с 721 Java errors в 17 файлах. Предыдущий официальный upstream 12.10.6: run [42888629423](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42888629423) завершился success; все 9 основных шагов прошли, ARM64 baseline artifact загружен. Это не Abysside APK и не подтверждение установки на устройстве.
 - Установка и проверка на реальном устройстве не выполнены.
 
 ## Проверка очистки и CI
@@ -48,7 +48,7 @@
 
 - Реестр проблем и мелких замечаний: [docs/issues/ISSUES.md](issues/ISSUES.md).
 - Правила ведения реестра: [docs/issues/README.md](issues/README.md).
-- При первичной сверке зарегистрировано 22 проблемы/риска; ISSUE-0013 остаётся открытой для перехода на более новый upstream, но временный baseline 12.10.6 уже собран. Исправления не считаются закрытыми до повторной проверки.
+- В реестре 22 проблемы/риска. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. Artifact baseline не является Abysside.
 
 ## Аудит исходной платформы
 
@@ -58,9 +58,9 @@
 
 ## Ближайшие действия
 
-1. Проверить синтаксис и запустить единственный baseline workflow.
-2. Получить фактический результат Gradle и сохранить лог.
-3. Проверить актуальный ExteraGram source tree, API, package names, resources и Gradle modules.
+1. Зафиксировать 12.10.6 как временную компилируемую контрольную базу; не объявлять её окончательной без сравнения API и функций.
+2. Проверить точный состав APK artifact (package ID, manifest, ABI) и, если возможно, установить на тестовое устройство.
+3. Аудировать исходники 12.10.6 для безопасного patcher/overlay: Gradle modules, package names, resources, навигацию и plugin lifecycle.
 4. Создать новый собственный overlay в namespace Abysside.
 5. Перенести функции по одной: branding, настройки, навигация, composer, приватность, аккаунты, плагины.
 6. После каждого небольшого этапа запускать CI и обновлять документацию.
