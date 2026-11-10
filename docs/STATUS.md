@@ -5,7 +5,7 @@
 ## Источник истины
 - Репозиторий: https://github.com/fanatzrya-hash/stoppedtg
 - Рабочая ветка: `abysside/exteragram-base`
-- Текущий code HEAD: `36b77bad6a90f66ba9748dc7bd7438e301397683` (плюс документы этой сессии будут добавлены следующим коммитом).
+- Текущий code HEAD: `36b77bad6a90f66ba9748dc7bd7438e301397683`; latest documentation handoff commit `c0b1a1c546b64d1cf991c8bd54c4753e4018a9e4`.
 - Перед работой читать `docs/PROJECT.md`, этот файл, `docs/CHANGELOG.md`, `PROJECT_STATE.md`, затем проверять HEAD и Actions.
 - После каждого значимого этапа сохранять исходники, идеи, файлы, решение, тесты и CI в GitHub. Не начинать заново.
 
