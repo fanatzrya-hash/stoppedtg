@@ -1,4 +1,4 @@
-# Uploaded reference assets — 2026-11-10 (reconciled 20:35 UTC)
+# Uploaded reference assets — 2026-11-10 (reconciled 20:35 +03:00)
 
 These are persistent user project inputs. Keep their exact originals and distinguish source assets from derived resources.
 
@@ -10,8 +10,8 @@ These are persistent user project inputs. Keep their exact originals and disting
 - User's explicit selection: **second row, third column**.
 - The selected cell is the black rounded tile with the pale thorn-like eye emblem. Preserve this exact selection; do not substitute a similar icon.
 - A separate image, `Готический глаз в треснувшем обсидиане.png`, is also in the Library (ID `file_0000000062908212a06eb3fb4c1919cb`, 1229 × 1280, 1,704,385 bytes, SHA-256 `222b5d95a7fe0df7d836d5b07d33e2abb41582df2f7ae8cdeb8550b8e1490368`). It is a different obsidian-eye design, visually closest to another tile in the grid; treat it as a separate reference, not as proof that it is the chosen second-row/third-column image.
-- Existing derivative `custom/overlay/TMessagesProj/src/main/res/drawable-nodpi/abysside_obsidian_eye.webp` was documented as derived from the separate obsidian PNG. It must be audited/replaced with a derivative of the explicitly selected grid tile before final icon approval.
-- The original grid and separate PNG remain preserved in the user's Library. Their binary originals are not yet committed to GitHub.
+- Corrected derivative `custom/overlay/TMessagesProj/src/main/res/drawable-nodpi/abysside_obsidian_eye.webp` now comes from the exact selected grid tile (crop x=630..935, y=330..615, padded to 512×512). SHA-256 `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`, commit `36b77bad6a90f66ba9748dc7bd7438e301397683`. Adaptive foreground XML references this resource. The current combined build is run `42868731335`; inspect its APK after success.
+- The original grid and separate PNG remain preserved in the user's Library. The exact selected derivative is committed to GitHub; the original full-resolution source binaries are not.
 
 ## 2. CompactNavPlus bottom-navigation reference
 
