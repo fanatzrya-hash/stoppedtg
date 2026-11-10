@@ -37,6 +37,7 @@ Abysside — отдельный Android-клиент на единственно
 - [Текущий статус](docs/STATUS.md)
 - [История изменений](docs/CHANGELOG.md)
 - [Функции и дорожная карта](docs/features/FEATURES_AND_ROADMAP_2026-11-10.md)
+- [Рабочий журнал](docs/WORK_LOG.md)
 - [Реестр проблем и ошибок](docs/issues/ISSUES.md)
 - [Аудит исходников ExteraGram](docs/UPSTREAM_AUDIT_2026-11-10.md)
 
