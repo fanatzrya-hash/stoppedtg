@@ -39,6 +39,7 @@ Abysside — отдельный Android-клиент на единственно
 - [Функции и дорожная карта](docs/features/FEATURES_AND_ROADMAP_2026-11-10.md)
 - [Рабочий журнал](docs/WORK_LOG.md)
 - [Реестр проблем и ошибок](docs/issues/ISSUES.md)
+- [Модель нижней навигации](docs/design/ABYSSIDE_NAVIGATION_MODEL.md)
 - [Аудит исходников ExteraGram](docs/UPSTREAM_AUDIT_2026-11-10.md)
 
 ## Правило состава проекта
