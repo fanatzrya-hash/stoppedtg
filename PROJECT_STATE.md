@@ -95,3 +95,11 @@
 - Plugin startup audit updated: lifecycle runs through `pluginsQueue`; 5000ms is a delayed update check, not proven plugin-load delay. ISSUE-0012 now specifies monotonic profiling markers and cold-start matrix. Latest issue register commit: `cc4ae793976e140ee79a48175b4704993a779b2f`.
 
 - Six-slot navigation architecture plan: `docs/design/ABYSSIDE_NAVIGATION_MODEL.md` (commit `c65766dd9689e632e359f663cd99e0a1c241f29b`); implementation not started. It defines nine candidate actions for six configurable slots and a separate action registry/selected-state model.
+
+## Branded baseline artifact verification (2026-11-10)
+
+- Run `42892227821` completed successfully; artifact `abysside-branded-arm64-debug` ID `13798768850`.
+- APK SHA-256 `3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757`, 256225992 bytes; ZIP SHA-256 `7f31c7907351541515e6dcf8f18fee56d0ddd57b77182458b60320f525479326`.
+- APK manifest package remains `com.exteragram.messenger`; Arabic app label and selected icon verified inside resources. APK uses standard Android Debug signing cert; no device install/launch test.
+- This proves the first branding patcher and baseline build work, not the full Abysside feature set. Next P1 blockers: separate package/Firebase registration, own release signing, and functional overlay.
+- Latest issue register commit: `bf95a81c59561c591dbea22a0f9faac47e2cbd2b`.
