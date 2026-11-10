@@ -32,6 +32,8 @@ import tw.nekomimi.nekogram.config.ConfigItem;
 import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.GhostModeActivity;
+import tw.nekomimi.nekogram.helpers.PasscodeHelper;
+import org.telegram.ui.PrivacySettingsActivity;
 import xyz.nextalone.nagram.NaConfig;
 
 /** Aurelia control center with persistent visual controls and native AyuGram settings. */
@@ -50,7 +52,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, outlineModeRow, eyeStyleRow, effectStrengthRow, avatarGalleryRow, floatingNavRow;
     private int quickNavTitle, quickSavedRow, quickArchiveRow, quickPluginsRow, quickShimmerRow;
     private int chatTitle, scrollHeaderRow;
-    private int privacyTitle, hiddenVaultRow, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
+    private int privacyTitle, hiddenVaultRow, globalLockRow, hideAllAccountsRow, showAllAccountsRow, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
     private int animationTitle, reduceMotionRow;
     private int experimentalTitle, experimentalRow, conflictsRow, infoRow;
@@ -100,6 +102,9 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
         privacyTitle = addRow("privacy");
         hiddenVaultRow = addRow("hiddenVault");
+        globalLockRow = addRow("globalLock");
+        hideAllAccountsRow = addRow("hideAllAccounts");
+        showAllAccountsRow = addRow("showAllAccounts");
         ghostMasterRow = addRow("ghostMaster");
         ghostReadRow = addRow("ghostRead");
         ghostOnlineRow = addRow("ghostOnline");
@@ -232,6 +237,12 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             showConfigConflicts();
         } else if (position == hiddenVaultRow) {
             presentFragment(new AbyssideHiddenVaultActivity());
+        } else if (position == globalLockRow) {
+            presentFragment(new PrivacySettingsActivity());
+        } else if (position == hideAllAccountsRow) {
+            hideAllAccounts();
+        } else if (position == showAllAccountsRow) {
+            showAllAccounts();
         } else if (position == ghostMasterRow) {
             NekoConfig.toggleGhostMode();
             NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
@@ -342,6 +353,40 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 .show();
     }
 
+    private void hideAllAccounts() {
+        int activeAccounts = 0;
+        boolean missingPasscode = false;
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            if (!UserConfig.getInstance(account).isClientActivated()) continue;
+            activeAccounts++;
+            if (!PasscodeHelper.hasPasscodeForAccount(account)) missingPasscode = true;
+        }
+        if (activeAccounts == 0) return;
+        if (missingPasscode) {
+            new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
+                    .setTitle("يلزم قفل كل حساب")
+                    .setMessage("عيّن رمز حماية فردياً لكل حساب في الخزنة قبل إخفاء جميع الحسابات.")
+                    .setNegativeButton("إلغاء", null)
+                    .setPositiveButton("فتح الخزنة", (dialog, which) -> presentFragment(new AbyssideHiddenVaultActivity()))
+                    .show();
+            return;
+        }
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            if (UserConfig.getInstance(account).isClientActivated()) PasscodeHelper.setHideAccount(account, true);
+        }
+        NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
+        PasscodeHelper.switchToVisibleAccount(getParentActivity());
+        listAdapter.notifyDataSetChanged();
+    }
+
+    private void showAllAccounts() {
+        for (int account = 0; account < UserConfig.MAX_ACCOUNT_COUNT; account++) {
+            PasscodeHelper.setHideAccount(account, false);
+        }
+        NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
+        listAdapter.notifyDataSetChanged();
+    }
+
     private void toggleQuickNav(View view, int position, String key, boolean defaultValue) {
         boolean enabled = !pref(key, defaultValue);
         setPref(key, enabled);
@@ -359,7 +404,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private boolean isCardRow(int position) {
         return position == shimmerStyleRow || position == avatarGalleryRow || position == ghostAdvancedRow
-                || position == hiddenVaultRow || position == quickSavedRow || position == quickArchiveRow || position == quickPluginsRow || position == quickShimmerRow || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
+                || position == hiddenVaultRow || position == globalLockRow || position == hideAllAccountsRow || position == showAllAccountsRow || position == quickSavedRow || position == quickArchiveRow || position == quickPluginsRow || position == quickShimmerRow || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
                 || position == floatingNavRow || position == scrollHeaderRow || position == ghostMasterRow
                 || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                 || position == deletedRow || position == editsRow || position == filtersRow
@@ -408,7 +453,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostAdvancedRow || position == hiddenVaultRow || position == quickNavTitle || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
+                    || position == ghostAdvancedRow || position == hiddenVaultRow || position == globalLockRow || position == hideAllAccountsRow || position == showAllAccountsRow || position == quickNavTitle || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
@@ -449,6 +494,12 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndValueAndIcon("الخصوصية", "وضع الشبح وحالات الاتصال", R.drawable.msg_fave, true);
                 } else if (position == hiddenVaultRow) {
                     cell.setTextAndValueAndIcon("خزنة الحسابات المخفية", "إدارة الحسابات وأقفالها", R.drawable.aurelia_ic_ghost, false);
+                } else if (position == globalLockRow) {
+                    cell.setTextAndValueAndIcon("قفل التطبيق العام", "إدارة رمز حماية التطبيق", R.drawable.msg_lock, false);
+                } else if (position == hideAllAccountsRow) {
+                    cell.setTextAndValueAndIcon("إخفاء جميع الحسابات", "يتطلب رمزاً فردياً لكل حساب", R.drawable.msg_hide, false);
+                } else if (position == showAllAccountsRow) {
+                    cell.setTextAndValueAndIcon("إظهار جميع الحسابات", "إلغاء إخفاء كل الحسابات", R.drawable.msg_eye, false);
                 } else if (position == quickNavTitle) {
                     cell.setTextAndValueAndIcon("أزرار سريعة فوق اللوحة", "المحفوظات والأرشيف والإضافات", R.drawable.msg_search, true);
                 } else if (position == ghostAdvancedRow) {
