@@ -23,4 +23,4 @@ The five original ZIP archives remain unchanged in the user's Library. The extra
 - The v3 Java source references Path without importing android.graphics.Path; this is a compile blocker until corrected in a working copy.
 - MainTabsActivity.patch uses invalid bare @@ hunk markers; git apply --check reports a malformed patch. Recreate it against a clean checkout before use.
 - The code is historical reference material only; it has not been integrated or verified on-device. The current product requirement is six configurable actions, so the seven-action design needs adaptation, not direct adoption.
-- The separate CompactNavPlus Python plugin is stored in `CompactNavPlus_Standalone_1.0.7.plugin` and is the current behavioral reference.
+- The separate CompactNavPlus Python plugin is stored in `CompactNavPlus_Standalone_1.0.7.plugin` and is a static behavioral reference only. It embeds base64 DEX and uses reflection/dynamic proxies; do not execute or port that loader. Reimplement only the required navigation actions natively.
