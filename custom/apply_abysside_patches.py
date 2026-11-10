@@ -154,8 +154,8 @@ def main() -> None:
 """
     replace_once(glass_tab_view, method_anchor, method_replacement, "add public icon-only tab API")
 
-    enum_anchor = "        FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),\\n        CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),"
-    enum_replacement = "        FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),\\n        SAVED(TabAnimationType.STATIC, R.drawable.msg_saved),\\n        ARCHIVE(TabAnimationType.STATIC, R.drawable.msg_archive),\\n        PLUGINS(TabAnimationType.STATIC, R.drawable.msg_plugins),\\n        CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),"
+    enum_anchor = "        FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),\n        CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),"
+    enum_replacement = "        FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),\n        SAVED(TabAnimationType.STATIC, R.drawable.msg_saved),\n        ARCHIVE(TabAnimationType.STATIC, R.drawable.msg_archive),\n        PLUGINS(TabAnimationType.STATIC, R.drawable.msg_plugins),\n        CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),"
     replace_once(glass_tab_view, enum_anchor, enum_replacement, "add Saved/Archive/Plugins tab icon types")
 
     standalone_manifest = (
