@@ -56,8 +56,25 @@ jobs:
       - name: Apply project overrides
         run: |
           sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=com.abysside.messenger/' upstream/gradle.properties
-          grep -q '^APP_PACKAGE=com.abysside.messenger
+          grep -Fq 'APP_PACKAGE=com.abysside.messenger' upstream/gradle.properties
+          if [ -d custom/overlay ]; then
             cp -a custom/overlay/. upstream/
+          fi
+          for file in \
+            upstream/TMessagesProj/google-services.json \
+            upstream/TMessagesProj/src/main/res/xml/auth.xml \
+            upstream/TMessagesProj/src/main/res/xml/contacts.xml \
+            upstream/TMessagesProj/src/main/res/xml/sync_contacts.xml \
+            upstream/TMessagesProj/src/main/res/xml/shortcuts.xml \
+            upstream/TMessagesProj/src/main/res/xml/auth_menu.xml \
+            upstream/TMessagesProj/src/main/AndroidManifest.xml; do
+            if [ -f "$file" ]; then
+              sed -i 's/com.exteraless.app/com.abysside.messenger/g' "$file"
+            fi
+          done
+          # Keep the separately installed ExteraGram media-bridge companion package unchanged.
+          if [ -f upstream/TMessagesProj/src/main/AndroidManifest.xml ]; then
+            sed -i 's/com.abysside.messenger.mediabridge/com.exteraless.app.mediabridge/g' upstream/TMessagesProj/src/main/AndroidManifest.xml
           fi
           sed -i 's#<string name="AppName">exteraless</string>#<string name="AppName">عيون الهاوية</string>#' upstream/TMessagesProj/src/main/res/values/strings.xml
           sed -i 's#android:label="@string/NagramX"#android:label="@string/AppName"#' upstream/TMessagesProj/src/main/AndroidManifest.xml
