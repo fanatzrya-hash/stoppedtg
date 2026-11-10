@@ -1,3 +1,20 @@
+## 2026-11-10 20:30 UTC — Восстановление контекста, проверка успешного APK и исправление локализованных названий
+
+- Прочитаны canonical docs `docs/PROJECT.md`, `docs/STATUS.md`, `docs/CHANGELOG.md`, `PROJECT_STATE.md`, README, feature roadmap, asset audit, navigation audit, текущая ветка, дерево репозитория и Actions.
+- Подтверждено: branch `abysside/exteragram-base`; текущий HEAD перед записью этой сессии — `42dedce4848bfe3d95fe54c1365fc10d0cd2f4fd`.
+- Исправление компиляции нижней панели уже было успешно собрано в run #188: [42862500897](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42862500897), commit `2ceb3c5018cfd748b1d1358e282975917f91b8ca`.
+- Run #188 успешно выполнил Gradle build, APK identity verification и upload. Artifact `abysside-debug-arm64-v8a`, ID `13785758507`, размер 105,025,182 bytes, expiry 2026-11-24. APK SHA-256 `09653697ad1efc34eb500c34a184f283dfa4d3ec3d3cc62d8e2f48ab5bb83821`.
+- `aapt dump badging` подтвердил package `com.abysside.messenger`, versionCode 1261, versionName 13.1.1 и default label `عيون الهاوية`. Также обнаружено, что локализованные labels для некоторых языков всё ещё содержали `Nagram X`.
+- В `.github/workflows/build-android.yml` добавлена обработка всех `values*/strings.xml`: ресурсы `AppName` и `NagramX` устанавливаются в `عيون الهاوية`. Проверка APK усилена требованием Arabic label и отсутствия `Nagram X` в badging output.
+- Workflow commits: `f34e679d28e047e4b9580a346a67c56ab15f571d` и исправленный regex commit `42dedce4848bfe3d95fe54c1365fc10d0cd2f4fd`.
+- Последний CI run на момент записи: [42865984996](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42865984996), pending. Не утверждать, что исправление уже прошло build, пока run не завершится.
+- Проверено состояние веток: `aurelia/chat-composer-foundation` является предком текущей ветки (304 commits behind, 0 ahead); слепой cherry-pick composer не нужен. `aurelia/development` также предок (99 commits behind). `aurelia/icons` diverged (26 ahead / 171 behind); переносить только отдельные проверенные изменения.
+- Текущая реализация нижней панели имеет native floating capsule и 3 quick-action toggles; полноценный выбор 6 действий/порядка/размера/hide-on-scroll ещё не готов.
+- `AbyssideHiddenVaultActivity` пока только наследует upstream `NekoPasscodeSettingsActivity` и меняет заголовок; отдельный Vault UX и полная безопасность не подтверждены.
+- В Library найден точный оригинал глаза `Готический глаз в треснувшем обсидиане.png`, 1,704,385 bytes, file ID `file_0000000062908212a06eb3fb4c1919cb`; материализован в рабочий контейнер `/mnt/data/files/Готический глаз в треснувшем обсидиане.png`. В бинарный GitHub blob пока не загружен. Не путать с уже существующим derived `abysside_obsidian_eye.webp`.
+- Исходный plugin CompactNavPlus и свежий скриншот приложения в Library не найдены отдельным точным совпадением; прежние изображения интерфейса найдены, но часть — концепт/сгенерированные референсы. Не считать их актуальным screenshot текущего приложения.
+- Следующий этап: проверить locale-label CI, затем реализовать полноценную конфигурацию 6 слотов нижней панели; продолжить Hidden Vault и реальное тестирование.
+
 ## 2026-11-10 — Новые пользовательские функции Abysside сохранены и исправлена ошибка ресурсов нижней панели
 
 Пользователь уточнил приоритеты проекта: сохранять все файлы в GitHub, главная цель — рабочий APK, а документацию/код/ресурсы вести параллельно по папкам и максимально подробно. Подтверждённые новые требования (исходные формулировки сохранены в отдельном файле):
