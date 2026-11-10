@@ -1,6 +1,6 @@
 # Abysside — persistent project state
 
-Last updated: 2026-11-10 19:25 UTC
+Last updated: 2026-11-10 19:32 UTC
 
 This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
 
@@ -289,3 +289,31 @@ GitHub compare reports the current development line is 224 commits ahead of `aur
 - Another earlier queued run `42851826799` targets `4bdfbb578fd5af879790dcfad2f32f97b08edcda`; workflow concurrency should cancel superseded same-branch runs. Do not call either a successful build until completed.
 
 No feature is marked complete from this patch attempt. Next verify that the Arabic resource guard now passes, then continue with the three-section settings hub and authenticated Hidden Vault.
+
+
+## Three client settings cards confirmed and Arabic branding pass — 2026-11-10
+
+The full main SettingsActivity source confirms that the three requested sections were already present as distinct cards; do not create duplicate settings pages or replace this architecture:
+- Card ID `102`: AyuGram → `OpenExteraAyuMomentsActivity`, which is the actual AyuGram settings page (Ghost Mode, deleted/edited message history, regex filters, database export/import and related controls).
+- Card ID `-1`: Extera → `OpenExteraSettingsActivity`.
+- Card ID `103`: Abysside → `AureliaSettingsActivity` (internal class name retained for compatibility).
+
+Corrected the visible card titles/descriptions:
+- AyuGram description is now Arabic: `وضع الشبح وسجل الرسائل المحذوفة والتعديلات والفلاتر`.
+- Extera card label is now `Extera`; its description resource `OpenExteraInfo` is Arabic in both default and Russian locale resource files.
+- Former visible title `Aurelia` is now `عيون الهاوية`, with an Arabic description.
+- Removed the final Russian error message found in the avatar gallery.
+
+Commits:
+- `44b3272b8a6514c736939025b07345ae333a48c0` — three settings cards localized and Abysside card renamed.
+- `e51488b6007e87abcd4b205d765e3ec2e8833511` — Arabic Extera description in default resources.
+- `e71c4f45fbad1398794615dd995386b5bea2e54e` — Arabic Extera description in Russian-locale resources.
+- `043abcf7157670248213f6967063c9cc3e14f9d1` — final avatar gallery Russian string removed; current source head at audit time.
+
+The three-section structure is source-confirmed, but build/runtime verification remains pending. Do not mark the sections fully tested until the active build passes and screens are exercised.
+
+### Latest build after resource corrections
+- Run `42852094746` is in progress for commit `043abcf7157670248213f6967063c9cc3e14f9d1`: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42852094746
+- Earlier runs for intermediate commits were cancelled by workflow concurrency. The previous patch failure was specifically the resource guard mismatch documented above.
+
+Next: verify patch application and build; then work on Hidden Vault UI/security, exact launcher eye artwork integration, and real-device behavior.
