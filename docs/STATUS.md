@@ -1,11 +1,11 @@
 # Abysside — STATUS
 
-Последнее обновление: 2026-11-10 21:25 +03:00
+Последнее обновление: 2026-11-10 (после проверки artifact 13789790888)
 
 ## Источник истины
 - Репозиторий: https://github.com/fanatzrya-hash/stoppedtg
 - Рабочая ветка: `abysside/exteragram-base`
-- Code commit checked by combined build: `36b77bad6a90f66ba9748dc7bd7438e301397683`; latest branch HEAD before this status refresh: `cedbaa0b1b67239893ce1c4be34fd9894794cd58`.
+- Code commit checked by combined build: `36b77bad6a90f66ba9748dc7bd7438e301397683`; latest confirmed branch HEAD before this documentation batch: `5a1a7bfcfdd7676bbb93860005030df2d7773368`.
 - Перед работой читать `docs/PROJECT.md`, этот файл, `docs/CHANGELOG.md`, `PROJECT_STATE.md`, затем проверять HEAD и Actions.
 - После каждого значимого этапа сохранять исходники, идеи, файлы, решение, тесты и CI в GitHub. Не начинать заново.
 
@@ -15,6 +15,19 @@
 - Все шаги CI завершились успешно: checkout pinned upstream, overlay, patch validation/application, Gradle Debug build, APK identity verification, artifact upload.
 - Artifact: `abysside-debug-arm64-v8a`, ID `13789790888`, 105,031,694 bytes; expires 2026-11-24 17:59:02 UTC.
 - APK is Debug ARM64. Successful CI does not prove physical-device installation, launcher icon rendering or navigation runtime behavior; those tests remain pending.
+
+## Проверка скачанного APK и точной иконки
+
+- Artifact `13789790888` скачан из GitHub Actions и проверен локально.
+- Архив: 105,031,694 bytes; SHA-256 `5fc4ec57ca1b9b0cc01cbbda2684bf0499c0a090e5fb0c6c3e43e8b8438c474b` — совпадает с digest GitHub.
+- APK внутри: `exteraless-v13.1.1(1261)-debug.apk`, 112,911,794 bytes; SHA-256 `7a77c8669556e3c5d4ee3824e732274442076b07af591736f6ea61c2c5126975`.
+- В APK присутствует только `lib/arm64-v8a/`; это ARM64 Debug, не универсальная и не Release-сборка.
+- Извлечённый `res/drawable-nodpi-v4/abysside_obsidian_eye.webp` имеет SHA-256 `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`, то есть полностью совпадает с выбранной иконкой в исходниках.
+- Проверка подтверждает включение выбранного файла в APK, но не визуальный результат adaptive icon на устройстве.
+- Binary manifest не был независимо декодирован; package/version подтверждаются успешными workflow assertions и предыдущей locale-проверкой.
+- Сырой поиск строк в APK всё ещё находит `Nagram X` в некоторых встроенных localized/channel-related строках. Это не доказывает ошибку launcher label; нужна отдельная точечная проверка реально отображаемых строк.
+- Физическая установка, запуск, вид иконки и поведение навигации на устройстве остаются НЕ ПРОВЕРЕНЫ.
+- Полный протокол и хеши: [BUILD_ARTIFACT_13789790888.md](../assets/references/BUILD_ARTIFACT_13789790888.md).
 
 ## Предыдущая успешная сборка и проверка арабского имени
 
@@ -72,10 +85,10 @@
 
 ## Next actions
 
-1. Download and inspect artifact `13789790888`; verify APK manifest, package, Arabic labels and launcher icon. Then install on a device and test navigation reorder.
-2. Inspect the resulting APK for the exact selected icon, package, labels, ABI and signature.
-3. Test six-tab reorder persistence and actual navigation on a device.
-4. Add action selection from the supported navigation pool and per-button size setting; verify hide-on-scroll.
+1. Провести точечный аудит оставшихся `Nagram X` строк в APK resources и определить, какие из них реально видимы пользователю.
+2. Установить ARM64 Debug APK на физическое устройство и проверить запуск, adaptive icon, порядок вкладок, сохранение настроек и реальные переходы.
+3. После device-проверки реализовать выбор шести действий из пула и настройку размера кнопок; отдельно проверить hide-on-scroll.
+4. Продолжить отдельный арабский Hidden Vault поверх проверенных upstream passcode API; не заявлять шифрование локальных данных.
 5. Complete Hidden Vault, per-account locks, global lock and recovery.
 6. Reconcile composer, three separate settings sections, theme controls and plugin profiles.
 7. Measure cold-start plugin delay; no claim of a five-second fix until measured on device.
