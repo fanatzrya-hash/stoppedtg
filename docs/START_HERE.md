@@ -21,6 +21,7 @@
 - `docs/features/` — реестр функций и дорожная карта.
 - `docs/UPSTREAM_AUDIT_2026-11-10.md` — проверенные пути исходников, Gradle-модули, package ID, signing и plugin lifecycle.
 - `docs/issues/` — отдельный реестр всех проблем, рисков, несоответствий и мелких замечаний.
+- `docs/design/ABYSSIDE_NAVIGATION_MODEL.md` — архитектура шести настраиваемых icon-only slots; пока это план, не готовая функция.
 - `docs/WORK_LOG.md` — пошаговый журнал работы и handoff между диалогами.
 - `PROJECT_STATE.md` — краткий handoff для восстановления работы.
 - `custom/overlay/` — собственные ресурсы и будущие исходники; сейчас в нём один WebP и README.
