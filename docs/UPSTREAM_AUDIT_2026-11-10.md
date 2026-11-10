@@ -75,6 +75,14 @@ MainTabsUiHelper управляет высотой панели, отступа�
 
 Вывод: есть конкретная точка для профилирования, но пока нет замеров, позволяющих заявить, что первый кадр блокируется именно плагинами. Не менять lifecycle на lazy/deferred до снятия baseline и проверки зависимостей.
 
+Дополнительная сверка точного call path в 12.10.6:
+- `ExteraConfig.init()` вызывает `PluginsController.init(getPluginsSafeMode(), callback)` после загрузки config.
+- `PluginsController.init()` проверяет поддержку/включение engine, поднимает watchdog и preferences, создаёт plugin directory и вызывает каждый engine через `pluginsQueue`.
+- `PythonPluginsEngine.init()` вызывает `getPython()` и `initSdk()`, затем при выключенном safe mode планирует `Updater.checkUpdates()` через `AndroidUtilities.runOnUIThread(..., 5000L)`. Это задержанный update check, а не доказанная пауза перед загрузкой плагинов.
+- После initSdk выполняется `plugin_settings.init(...)`, затем `PipController.cleanup()` и `loadPlugins(callback)`. `loadPlugins()` снова ставит задачу в `pluginsQueue`, перечисляет `.py`, валидирует и загружает каждый файл по очереди, затем callback возвращается на UI thread.
+- В исходнике уже есть `PYTHON_INIT` log messages, но они не содержат монотонных timestamp/duration и не измеряют первый кадр, каждый plugin validation/load или UI callback.
+- Профилирование должно поставить monotonic markers: app process start, ApplicationLoader init, ExteraConfig.init start/end, first Activity frame, plugins queue start, Python SDK ready, plugin directory scan start/end, per-plugin validate/load/on_load start/end, callback UI. Сравнить cold start с 0/1/5/10+ plugins и safe mode on/off. Не предполагать, что 5 секунд — это причина видимой задержки.
+
 ## 4. Signing и безопасность
 
 В upstream tree присутствует TMessagesProj/config/release.keystore. В gradle.properties закреплённого upstream также присутствуют открытые значения release signing password/alias. Standalone build.gradle ссылается на этот keystore в signingConfigs debug/release.
