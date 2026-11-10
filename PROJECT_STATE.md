@@ -39,7 +39,7 @@
 
 Активная ветка очищена до чистой основы ExteraGram, документов и пользовательских референсов. Старые несовместимые исходники, patcher и дополнительные workflows удалены. Сохранены изображения брендинга и оригинальный референс панели.
 
-Текущий `.github/workflows/build-android.yml` собирает только официальный ExteraGram baseline и не применяет Abysside overlay. Это не готовый Abysside APK. Собственные функции должны быть реализованы заново под актуальный ExteraGram API.
+Текущий `.github/workflows/build-android.yml` закреплён за компилируемым ExteraGram 12.10.6 и вызывает `custom/apply_abysside_patches.py`. Первый patcher меняет только launcher label/icon; функции Abysside и отдельный package ID ещё не реализованы. Это не готовый Abysside APK; CI-проверка нового patcher пока не подтверждена.
 
 ## Правила постоянной памяти
 
@@ -79,3 +79,11 @@
 - Постоянный журнал: `docs/issues/README.md` и `docs/issues/ISSUES.md` (22 зарегистрированные проблемы/риска).
 - ISSUE-0013 обновлена с P0 до P1 после успешной контрольной сборки 12.10.6; проблема 13.1.1 остаётся зафиксирована.
 - Последняя документационная синхронизация: реестр commit `25a98b8eea7d3ff268194389db813ac3961fa6ae`; STATUS `2b7e5dbec1be4c4c77966166b3be946c7551874e`; CHANGELOG `88af3014a477a2e26fec26f2966c2c49393e8fda`.
+
+## Последняя работа с patcher (2026-11-10)
+
+- `custom/apply_abysside_patches.py` создан: commit `e213e6b4fbe56c673478de3346cd75bc96d1ed52`; hardening debug signing: `a20e736a988f18fd2603881ece6e74d45ecf5cfb`.
+- Workflow integration: `b3fb3e62d3a523c09bb4f511a06c0a6e44185b34`; patcher runs before Gradle and `custom/**` is included in push paths.
+- Upstream source audit correction: `c9cd9178b491b76a8b492dc1f9dca9b023659ed9`.
+- Issue register: 23 records; latest update commit `27727a09999dd1d0562cb2ab1a80777cd2da8bb0`.
+- No CI run for the new patcher has been confirmed yet. Do not claim branding integration or APK is verified.
