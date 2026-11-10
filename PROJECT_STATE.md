@@ -66,11 +66,16 @@
 
 ## Последняя техническая проверка (2026-11-10)
 
-- Закреплённый upstream ExteraGram commit: `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480`; на момент проверки совпадает с upstream main.
-- Контрольная сборка run `42885319247` завершилась ошибкой: 721 Java errors в 17 файлах; APK не создан. См. `docs/issues/ISSUES.md` → ISSUE-0013.
-- Предыдущий официальный commit `1ef789d2b3098d35f361988b86286bdfa3299dab` (12.10.6) успешно собран в run `42888629423`; artifact `exteragram-arm64-baseline` загружен (150,130,503 bytes). Это временный рабочий baseline для дальнейшей интеграции, не готовый Abysside APK.
-- Пакет исходной baseline сборки пока `com.exteragram.messenger`, а не `com.abysside.messenger`; отдельная установка не подтверждена.
-- Обнаружены открытые риски по signing config и отсутствующему patcher/overlay integration. См. `docs/UPSTREAM_AUDIT_2026-11-10.md`.
-- Не продолжать функциональные патчи, пока не выбран и не проверен компилируемый upstream baseline.
+- Более новый официальный upstream commit `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` (13.1.1) не компилируется: run `42885319247` завершился failure с 721 Java errors в 17 файлах. См. ISSUE-0013.
+- Временная компилируемая база: официальный ExteraGram commit `1ef789d2b3098d35f361988b86286bdfa3299dab` (12.10.6), успешно собран run `42888629423`; все 9 основных шагов прошли, artifact `exteragram-arm64-baseline` ID `13798296287` загружен (150,130,503 bytes; SHA-256 `4bda9e8baaf23c3e50e38a3dc4d4d70f3d4354e1d6daa2a3e09f5fc252117835`).
+- Это только ExteraGram baseline: overlay Abysside не применяется, package ID остаётся `com.exteragram.messenger`, APK не проверен через aapt/apkanalyzer и не тестировался на устройстве.
+- Открыты риски signing config и отсутствующего patcher/overlay integration. См. `docs/UPSTREAM_AUDIT_2026-11-10.md` и `docs/issues/ISSUES.md`.
+- Следующий этап: проверить состав baseline APK и провести API/source audit версии 12.10.6; затем создать guarded patcher и подключить только проверенные изменения Abysside.
 
 - Дополнительный аудит CompactNavPlus reference: найден встроенный DEX/runtime loader; использовать только как статический источник поведения, не переносить DEX.
+
+## Журнал проблем и последний подтверждённый прогресс
+
+- Постоянный журнал: `docs/issues/README.md` и `docs/issues/ISSUES.md` (22 зарегистрированные проблемы/риска).
+- ISSUE-0013 обновлена с P0 до P1 после успешной контрольной сборки 12.10.6; проблема 13.1.1 остаётся зафиксирована.
+- Последняя документационная синхронизация: реестр commit `25a98b8eea7d3ff268194389db813ac3961fa6ae`; STATUS `2b7e5dbec1be4c4c77966166b3be946c7551874e`; CHANGELOG `88af3014a477a2e26fec26f2966c2c49393e8fda`.
