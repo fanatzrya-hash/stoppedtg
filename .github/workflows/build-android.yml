@@ -1,22 +1,23 @@
-name: Abysside — ExteraGram baseline
+name: Abysside — branded ExteraGram baseline
 
 on:
   push:
     branches: [abysside/exteragram-base]
     paths:
       - ".github/workflows/build-android.yml"
+      - "custom/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: abysside-exteragram-baseline-${{ github.ref }}
+  group: abysside-branded-baseline-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build official ExteraGram baseline
+    name: Build Abysside-branded ExteraGram baseline
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -33,6 +34,11 @@ jobs:
           git fetch --depth 1 origin 1ef789d2b3098d35f361988b86286bdfa3299dab
           git checkout --detach 1ef789d2b3098d35f361988b86286bdfa3299dab
           grep -E '^(APP_VERSION_NAME|APP_VERSION_CODE|APP_PACKAGE)=' gradle.properties
+
+      - name: Apply guarded Abysside branding overlay
+        run: |
+          set -euo pipefail
+          python3 custom/apply_abysside_patches.py --source exteragram
 
       - name: Remove duplicate upstream AnalyticsInfo resource
         working-directory: exteragram
@@ -72,7 +78,7 @@ jobs:
         working-directory: exteragram
         run: printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
 
-      - name: Build ExteraGram ARM64 baseline
+      - name: Build Abysside-branded ExteraGram ARM64 baseline
         working-directory: exteragram
         run: |
           set -euo pipefail
@@ -82,7 +88,7 @@ jobs:
       - name: Upload ExteraGram baseline APK
         uses: actions/upload-artifact@v4
         with:
-          name: exteragram-arm64-baseline
+          name: abysside-branded-arm64-debug
           path: exteragram/TMessagesProj_AppStandalone/build/outputs/apk/arm64/debug/app-arm64Debug.apk
           if-no-files-found: error
           retention-days: 7
