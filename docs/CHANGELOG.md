@@ -1,3 +1,12 @@
+## 2026-11-10 — Аудит архитектуры шести кнопок нижней панели
+
+- Повторно изучены `MainTabsUiHelper.java`, `AureliaSettingsActivity.java` и участок guarded-патчера, который меняет display order в `MainTabsActivity`.
+- Подтверждено, что текущая перестановка — это только permutation шести native вкладок Chats/Feed/Contacts/Settings/Calls/Profile.
+- Saved Messages, Archive и Plugins сейчас являются тремя отдельными плавающими quick-action bubbles над панелью, а не элементами шести слотов. Их click handlers используют native `ChatActivity`, `DialogsActivity(folderId=1)` и `PluginsActivity`.
+- Зафиксировано, почему нельзя просто добавить эти действия в старый массив `nav_tab_order`: он проверяет и использует индексы 0..5. Для безопасного расширения нужен стабильный action ID и общий item factory/dispatcher в `MainTabsActivity`.
+- Подготовлен подробный план: миграция старой настройки, выбор шести действий из пула, запрет/обработка дубликатов, скрытие отдельной quick bubble при переносе действия в слот, индивидуальный размер glyph при сохранении touch target не менее 48dp, тесты back stack и account/folder semantics.
+- Создан `docs/NAVIGATION_ACTIONS_AUDIT.md`; обновлены `docs/STATUS.md` и дальнейший handoff. Код приложения на этом этапе не менялся, функция произвольного выбора и размера не заявляется реализованной.
+
 ## 2026-11-10 — Скачан и проверен APK artifact 13789790888
 
 - Скачан GitHub Actions artifact `abysside-debug-arm64-v8a`, ID `13789790888`, run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335), source commit `36b77bad6a90f66ba9748dc7bd7438e301397683`.
