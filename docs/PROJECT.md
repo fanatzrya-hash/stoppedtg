@@ -83,7 +83,7 @@
 
 ## 5. Пользовательские файлы и референсы
 
-Подробности и идентификаторы вложений находятся в `docs/UPLOADED_REFERENCE_ASSETS_2026-11-10.md`.
+Подробности и идентификаторы вложений находятся в `docs/UPLOADED_REFERENCE_ASSETS_2026-11-10.md`; технические архивы и APK — в `assets/references/`; аудит безопасности — в `docs/SECURITY_AND_VAULT_AUDIT.md`.
 
 1. Точная выбранная иконка — плитка из `1000053938(2).png`, второй ряд, третья колонка (Library ID `file_0000000069b481f4bb756531402eb2fc`). Её Android WebP-производная сохранена в `custom/overlay/TMessagesProj/src/main/res/drawable-nodpi/abysside_obsidian_eye.webp`.
 2. Отдельное изображение `Готический глаз в треснувшем обсидиане.png`:
