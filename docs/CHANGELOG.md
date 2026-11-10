@@ -1,3 +1,11 @@
+## 2026-11-10 — Начата реализация icon-only API для навигации
+
+- Patcher расширен изменением GlassTabView: добавляет публичный `setIconOnly(boolean)` для скрытия подписи и центрирования иконки без reflection.
+- В TabAnimation добавлены статические icon types Saved, Archive и Plugins, использующие проверенные drawable resources.
+- Первая версия enum anchor имела double-escaped newline; ошибка обнаружена при проверке patcher и исправлена commit `98d5ddc5c1043cccef49bac4b6b297991543cbf9` до подтверждения CI.
+- Run `42895006190` связан с промежуточным commit; corrected run `42895042462` должен проверить исправленный patcher и компиляцию. Не считать navigation API готовым до success.
+
+---
 ## 2026-11-10 — Успешная сборка и инспекция Abysside-branded baseline
 
 - Run `42892227821` завершился success; checkout, guarded patcher, Java compile, DEX, signing validation, ARM64 APK packaging и upload artifact прошли.
