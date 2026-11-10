@@ -121,6 +121,7 @@ Run `42888338477` остановился до Gradle из-за слишком с
 - Standalone manifest использует `${applicationId}` для части permission/authority значений, однако основной `TMessagesProj/src/main/AndroidManifest.xml` содержит hardcoded package-bound permission names, taskAffinity и provider authorities под `com.exteragram.messenger`.
 - Некоторые `com.exteragram.messenger.*` строки в manifest являются именами реальных Java component classes и не должны механически переименовываться вместе с application ID.
 - Перед изменением package ID нужно разделить реальные class names и package-bound authorities/permissions, проверить merged manifest, provider authorities, deep links, Firebase/Google Services config и app-specific storage. Текущий patcher намеренно не меняет application ID.
+- Проверены `TMessagesProj/google-services.json` и `TMessagesProj_AppStandalone/google-services.json`: clients есть для `com.exteragram.messenger` и Telegram package IDs, но нет для `com.abysside.messenger`. Standalone module применяет Google Services и Crashlytics plugins. Без отдельной Firebase app registration/config или отдельно проверенного Firebase-disabled build package rename может сломать сборку, push и crash reporting.
 
 ## 8. Открытые вопросы
 
