@@ -1,102 +1,92 @@
 # Abysside — текущий статус
 
-Дата обновления: 2026-11-10  
-Репозиторий: `fanatzrya-hash/stoppedtg`  
-Ветка: `abysside/exteragram-base`
+Дата обновления: 2026-11-10
+Репозиторий: fanatzrya-hash/stoppedtg
+Ветка: abysside/exteragram-base
 
 ## Краткий статус
 
-<badge>Очистка завершена — чистая основа ExteraGram</badge>
+Первая branding-сборка Abysside-branded ExteraGram 12.10.6 успешно создана и проверена по содержимому APK. Это ещё не полноценный Abysside: package ID пока остаётся com.exteragram.messenger, пользовательские функции не реализованы, установка/запуск на физическом устройстве не проверены.
 
-Активное дерево очищено от несовместимой старой реализации. Оставлена только одна исходная платформа — ExteraGram, проектные требования и пользовательские референсы. Пользовательские функции не объявляются реализованными: их нужно заново внедрить на проверенных API ExteraGram.
+## Текущая исходная база
 
-## Что выполнено
+- Единственная платформа: официальный ExteraGram, upstream thebadinteger/exteraGram.
+- Временная компилируемая версия: 12.10.6, commit 1ef789d2b3098d35f361988b86286bdfa3299dab.
+- Более новый upstream 13.1.1, commit de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480, не компилируется: run 42885319247 завершился с 721 Java errors в 17 файлах. См. ISSUE-0013.
+- Workflow .github/workflows/build-android.yml закреплён за 12.10.6 и вызывает custom/apply_abysside_patches.py перед Gradle.
 
-- Основной `.github/workflows/build-android.yml` заменён на контрольную сборку официального `thebadinteger/exteraGram`.
-- Удалены дополнительные workflow; в активном дереве остался один основной workflow.
-- Удалён старый patch script, который модифицировал несовместимое дерево исходников.
-- Удалена старая Java/Kotlin overlay-реализация и прежние XML-ресурсы.
-- Целиком удалён старый package directory с пользовательскими helper/settings-классами, чтобы не сохранять чужой namespace.
-- В overlay сохранён один фирменный ресурс `abysside_obsidian_eye.webp`; он пока не подключён к baseline сборке.
-- Сохранён исходник технического референса нижней панели и каталоги архивных референсов.
-- Переписаны README, START_HERE, PROJECT, STATUS, CHANGELOG, PROJECT_STATE и технические аудиты без старых upstream-инструкций.
-- Сохранены требования к стеклянной теме, нижней панели, composer, аккаунтам, приватности и производительности плагинов.
+## Подтверждённые сборки
 
-## Текущее техническое состояние
+### Branding baseline — успешно
 
-- Единственная база: официальный ExteraGram, upstream `thebadinteger/exteraGram`.
-- Текущий временный компилируемый upstream commit: `1ef789d2b3098d35f361988b86286bdfa3299dab` (официальный ExteraGram 12.10.6). Более новый `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` не компилируется; см. ISSUE-0013.
-- `custom/apply_abysside_patches.py` создан и закреплён за точным commit 12.10.6; он накладывает первый branding слой (арабское имя `عيون الهاوية`, иконка), проверяет SHA-256 ресурса и guarded anchors.
-- `.github/workflows/build-android.yml` теперь вызывает patcher перед Gradle build и отслеживает `custom/**`. Новый Run `42892227821` завершился success: branding patcher, ARM64 Gradle build и upload artifact прошли.
-- Даже после успешной проверки этого этапа APK будет только ExteraGram с брендингом Abysside, а не полная реализация Abysside.
-- Собственные функции пока находятся в требованиях и roadmap, а не в активном приложенческом коде.
-- Новый upstream 13.1.1: run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) завершился failure на `:TMessagesProj:compileDebugJavaWithJavac` с 721 Java errors в 17 файлах. Предыдущий официальный upstream 12.10.6: run [42888629423](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42888629423) завершился success; все 9 основных шагов прошли, ARM64 baseline artifact загружен. Это не Abysside APK и не подтверждение установки на устройстве.
-- Установка и проверка на реальном устройстве не выполнены.
+- Run 42892227821 — success.
+- Artifact abysside-branded-arm64-debug, ID 13798768850.
+- ZIP size 150142090 bytes; ZIP SHA-256 7f31c7907351541515e6dcf8f18fee56d0ddd57b77182458b60320f525479326.
+- APK size 256225992 bytes; APK SHA-256 3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757.
+- Проверены binary manifest и resources.arsc: package ID com.exteragram.messenger; label exteraAppName разрешается в عيون الهاوية; icon resource 0x7f0800f5 разрешается в res/drawable-nodpi-v4/abysside_obsidian_eye.webp.
+- SHA-256 извлечённой иконки совпадает с оригиналом: 851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953.
+- ABI: arm64-v8a; 27 DEX files.
+- APK v2 certificate subject CN=Android Debug, O=Android, C=US; fingerprint DF:49:E4:52:47:69:65:B5:C6:0D:92:FF:D7:CB:62:47:25:F6:11:6D:ED:47:06:11:CB:B9:12:21:4C:70:40:3E. Debug variant больше не использует upstream release keystore.
+- Artifact expires 2026-11-17T20:17:43Z.
+- Не тестировались установка и запуск на физическом устройстве. Из-за package ID APK не предназначен для установки рядом с существующим ExteraGram.
 
-## Проверка очистки и CI
+### Icon-only navigation API — CI выполняется
 
-- Проверено полное дерево активной ветки: 36 entries; каталогов и файлов исходников других клиентов в активном дереве не найдено.
-- В ходе повторной проверки ранее найденные устаревшие упоминания в `docs/PROJECT.md`, `docs/features/FEATURES_AND_ROADMAP_2026-11-10.md`, `PROJECT_STATE.md`, `docs/STATUS.md` и `docs/CHANGELOG.md` исправлены и повторно проверены.
-- В `custom/overlay/` нет Java/Kotlin/XML-кода; сохранены один фирменный WebP-ресурс и README. Отдельный guarded patcher находится в `custom/apply_abysside_patches.py`.
-- В CompactNavPlus reference обнаружен встроенный DEX payload и reflection loader; файл оставлен только как статический reference, runtime loader не переносить.
-- Из Library извлечены и проверены пять архивов старой панели: все оригиналы сохранены в Library, перечислены с SHA-256 в LEGACY_PANEL_ARCHIVES.md.
-- Проведена инвентаризация Library: два исторических APK (SHA-256 записаны), три копии сетки иконок оказались побайтно идентичными; 1000053891.jpg проверен как UI-референс; снимки домашнего экрана не добавляются в Git из-за посторонних ярлыков/личных обоев. В v3 исходнике найден отсутствующий import Path; MainTabsActivity.patch не проходит git apply --check.
-- Найдено расхождение в записи позиции выбранной иконки (второй ряд, третья/четвёртая колонка); текущую производную не менял.
-- В `.github/workflows/` остался только `build-android.yml`, который отдельно клонирует и checkout-ит закреплённый commit официального ExteraGram.
-- GitHub Actions run `42885081677` отменён. Он не является успешной проверкой.
+- Новый patcher commit 98d5ddc5c1043cccef49bac4b6b297991543cbf9 добавляет GlassTabView.setIconOnly(boolean) и static TabAnimation icon types SAVED, ARCHIVE, PLUGINS.
+- Corrected run 42895042462: checkout, guarded patcher, resource guard, JDK и Android SDK setup прошли success; Gradle ARM64 build выполняется.
+- Intermediate run 42895006190 отменён concurrency до выполнения patcher. Ошибка double-escaped newline anchor исправлена до corrected run.
+- Не считать icon-only API готовым до успешного Gradle compile и artifact inspection.
 
-## Журнал проблем
+## Состояние кода и overlay
 
-- Реестр проблем и мелких замечаний: [docs/issues/ISSUES.md](issues/ISSUES.md).
-- Правила ведения реестра: [docs/issues/README.md](issues/README.md).
-- В реестре 25 проблем/рисков. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. ISSUE-0003 и ISSUE-0007 частично закрыты: branding layer успешно собран, feature overlay ещё не реализован. ISSUE-0010: debug signing проверен как Android Debug, release key отсутствует. ISSUE-0024 фиксирует отсутствие Firebase app config для `com.abysside.messenger`; ISSUE-0025 — non-blocking D8/R8 Kotlin metadata warnings.
+- custom/overlay/ содержит один фирменный WebP и README; Java/Kotlin/XML feature code ещё не добавлен.
+- custom/apply_abysside_patches.py существует. Сейчас он применяет branding, отключает upstream custom debug signing, добавляет icon-only API и статические иконки Saved/Archive/Plugins.
+- Workflow отслеживает custom/** и вызывает patcher до Gradle.
+- Полный action registry, шесть независимых destinations, editor порядка/действий и routing пока не реализованы.
+- Архитектура панели: docs/design/ABYSSIDE_NAVIGATION_MODEL.md.
+- В проектном реестре 25 проблем и рисков: docs/issues/ISSUES.md; правила: docs/issues/README.md.
 
-## Аудит исходной платформы
+## Открытые P1 блокеры
 
-- Закреплённый commit ExteraGram проверен: `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` совпадает с upstream main на момент проверки.
-- Проверены Gradle modules, package ID, нижняя навигация, plugin lifecycle и signing config; подробности — `docs/UPSTREAM_AUDIT_2026-11-10.md`.
-- Важно: baseline APK использует `com.exteragram.messenger`, а не `com.abysside.messenger`; отдельная установка Abysside ещё не реализована.
+1. ISSUE-0003 / ISSUE-0007: полноценный feature patcher и функциональный overlay ещё не реализованы.
+2. ISSUE-0009 / ISSUE-0024: целевой package ID com.abysside.messenger отсутствует в upstream Firebase/Google Services config. Для отдельного package нужна собственная Firebase app registration/config либо отдельно проверенный Firebase-disabled debug build; не подменять package_name в чужом JSON.
+3. ISSUE-0010: debug signing исправлен и проверен, но собственный release keystore и release signing ещё не настроены.
+4. ISSUE-0013: 13.1.1 не компилируется; 12.10.6 используется как временная контрольная база.
 
-## Ближайшие действия
+## Другие подтверждённые технические выводы
 
-1. Зафиксировать 12.10.6 как временную компилируемую контрольную базу; не объявлять её окончательной без сравнения API и функций.
-2. Проверить точный состав APK artifact (package ID, manifest, ABI) и, если возможно, установить на тестовое устройство.
-3. Аудировать исходники 12.10.6 для безопасного patcher/overlay: Gradle modules, package names, resources, навигацию и plugin lifecycle.
-4. Создать новый собственный overlay в namespace Abysside.
-5. Перенести функции по одной: branding, настройки, навигация, composer, приватность, аккаунты, плагины.
-6. После каждого небольшого этапа запускать CI и обновлять документацию.
-7. Проверить APK и основные сценарии на устройстве.
+- Нижняя навигация ExteraGram 12.10.6 создаёт шесть GlassTabView, но Contacts/Feed и Calls/Settings взаимоисключающие; обычно одновременно видны четыре варианта. Для шести независимых слотов нужен action registry и отдельный selected-state model.
+- Plugin lifecycle: ExteraConfig.init → PluginsController.init → PythonPluginsEngine.init → initSdk → plugin_settings.init → loadPlugins на pluginsQueue. Таймер 5000ms относится к отложенному update check, а не к доказанной задержке загрузки. Нужны monotonic profiling markers. См. ISSUE-0012.
+- D8/R8 выдал 2739 Kotlin metadata warnings в branded run; предыдущая успешная baseline сборка имела 2779. Оба build run успешны/неблокирующие; см. ISSUE-0025.
+- CompactNavPlus reference содержит DEX/reflection loader; использовать только как статический reference, не переносить runtime loader.
+- Есть неразрешённое расхождение в описании позиции исходной иконки (второй ряд, третья/четвёртая колонка); текущую проверенную производную не менять без подтверждения пользователя.
 
 ## Матрица функций
 
-| Функция | Требование | Реализация | Проверка |
-|---|---|---|---|
-| Брендинг и арабское имя | Зафиксировано | Иконка сохранена; интеграция ожидает реализации | Нет |
-| Стеклянная тема | Зафиксировано | Требует реализации на ExteraGram | Нет |
-| Нижняя панель на 6 кнопок | Зафиксировано | Требует реализации на ExteraGram | Нет |
-| Стеклянный composer | Зафиксировано | Требует реализации на ExteraGram | Нет |
-| Скрытие/замок аккаунтов | Зафиксировано | Требует реализации и security audit | Нет |
-| Ghost Mode | Зафиксировано | Требует проверки доступных API | Нет |
-| Сохранение удалённых/изменённых сообщений | Зафиксировано | Требует проверки доступных API | Нет |
-| Диагностика загрузки плагинов | Зафиксировано | Требует реализации на ExteraGram | Нет |
-| Профили и безопасный режим плагинов | Зафиксировано | План | Нет |
+| Функция | Реализация | Проверка |
+|---|---|---|
+| Арабское имя и launcher icon | Branding patcher; CI build success | APK resources проверены |
+| Icon-only tab API | Patcher добавляет метод и icon types | Gradle compile run 42895042462 pending |
+| Нижняя панель: шесть действий и редактор | Архитектура описана; routing/config ещё нет | Нет |
+| Стеклянная тема и composer | Требование/roadmap | Нет |
+| Скрытие и замок аккаунтов / Hidden Vault | Требование/roadmap; нужен security design | Нет |
+| Ghost Mode и журнал приватности | Требование/roadmap; нужен API audit | Нет |
+| Профили и безопасный режим плагинов | Требование/roadmap | Нет |
+| Диагностика старта плагинов | Lifecycle audit готов; instrumentation не добавлена | Нет |
+| Собственный package ID и release signing | Заблокировано Firebase config / keystore | Нет |
 
-## Правила обновления
+## Ближайшие действия
 
-- Не ставить «готово» без доказательства.
-- Сборка базовой платформы не равна сборке Abysside.
-- При каждой ошибке сохранять фактический лог и точную причину.
-- Перед каждым коммитом сверять открытые записи в docs/issues/ISSUES.md.
-- Не удалять пользовательские оригиналы и референсы.
-- После каждого значимого шага обновлять этот файл и CHANGELOG.
+1. Дождаться результата run 42895042462 и проверить compile/artifact.
+2. После успешной проверки реализовать action registry и шесть независимых destinations, не меняя штатный layout/insets/blur lifecycle.
+3. Не фиксировать default set из шести действий до выбора пользователя; список доступных действий включает Chats, Contacts, Feed, Calls, Settings, Profile, Saved, Archive, Plugins.
+4. Решить Firebase config для com.abysside.messenger и собственный release signing.
+5. Продолжить функции по приоритету; каждую ошибку, проверку и commit записывать в issue register/changelog.
 
-### Последний подтверждённый branded artifact
+## Правила
 
-- Run: `42892227821` — success.
-- Artifact: `abysside-branded-arm64-debug`, ID `13798768850`, expires `2026-11-17T20:17:43Z`.
-- ZIP SHA-256: `7f31c7907351541515e6dcf8f18fee56d0ddd57b77182458b60320f525479326`.
-- APK SHA-256: `3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757`; size 256,225,992 bytes.
-- APK inspection: label `عيون الهاوية`; selected icon resource present and hash verified; ABI `arm64-v8a`; package ID still `com.exteragram.messenger`; debug certificate is Android Debug.
-- No install/launch test on a physical device. This is a branded baseline, not a full Abysside build and not a side-by-side package.
-
-- Следующий кодовый этап: guarded patcher расширен API `GlassTabView.setIconOnly(boolean)` и статическими иконками Saved/Archive/Plugins. В corrected run `42895042462` patcher step уже прошёл success; Gradle build для проверки Java API ещё выполняется. Промежуточный run `42895006190` отменён concurrency до выполнения patcher.
+- Не объявлять функцию готовой без подтверждённого кода, CI, проверки APK и, где требуется, device test.
+- Baseline build не равен полной сборке Abysside.
+- Не переносить чужие Telegram-клиенты, DEX или runtime loaders.
+- Не переписывать Git history.
+- После каждого значимого шага обновлять STATUS, CHANGELOG, PROJECT_STATE и docs/issues/ISSUES.md.
