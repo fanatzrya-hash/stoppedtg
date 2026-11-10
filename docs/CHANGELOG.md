@@ -202,3 +202,11 @@
 - README теперь прямо указывает, что успешные runs `42865984996` и `42868731335` собраны на `exteraless/exteraless` и не доказывают сборку Abysside на ExteraGram.
 - `custom/README.md` переписан на основании фактического дерева overlay: реальные файлы/namespace перечислены без выдуманного переименования.
 - Файлы приложения и workflow в этом этапе не менялись.
+
+
+## 2026-11-10 — Найдены реальные Nagram X ссылки и зависимость NaConfig
+
+- Проверен `strings_nax.xml`: resource key `NagramX` уже содержит арабское имя Abysside, но `XChannel` всё ещё отображается как `Nagram X Channel`.
+- Проверен старый upstream `NekoAboutActivity.java`: About screen ведёт на `@NagramX`, `@nagram_channel`, `@NagramTips`, Crowdin `NagramX` и GitHub `risin42/NagramX`. Эти чужие ссылки не должны остаться в Abysside.
+- Проверен `AureliaSettingsActivity.java`: `xyz.nextalone.nagram.NaConfig` используется для трёх функций — сохранение удалённых сообщений, история правок и regex-фильтры. Это API dependency, требующая адаптации на ExteraGram/AyuGram, а не простая строка для переименования.
+- Информация внесена в `docs/IDENTITY_AUDIT.md` и `docs/STATUS.md`. Код пока не менялся, чтобы не маскировать несовместимость старой базы.
