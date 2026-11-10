@@ -1,3 +1,11 @@
+## 2026-11-10 20:55 UTC — Plugin startup pipeline audit
+
+- Inspected pinned upstream `PluginsController.init/rescanAndLoadEnabled/loadPluginInternal` and `PythonPluginsEngine.ensureStarted/loadPlugin`.
+- Confirmed Python interpreter and plugin loading run on a single-thread `plugins-engine` executor; the enabled plugin list is loaded synchronously one-by-one after the engine starts.
+- Confirmed the current Abysside patch already prioritizes UI/native plugins, respects declared dependencies and logs per-plugin/total startup durations. This is not parallel loading and is not yet a measured five-second improvement.
+- Added `docs/PLUGIN_STARTUP_AUDIT.md` with the verified startup path, why unsafe parallelization is rejected, and the next safe profiling/staged-loading plan.
+- Device cold-start logs from the user's actual plugin set are still required to identify slow plugins and prove any reduction.
+
 ## 2026-11-10 20:50 UTC — Audit of account locks and Hidden Vault
 
 - Inspected pinned upstream `PasscodeHelper.java` and `NekoPasscodeSettingsActivity.java`.
