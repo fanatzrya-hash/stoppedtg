@@ -605,3 +605,12 @@ This section supersedes earlier stale status statements in this file where they 
 - Physical-device install, first launch, adaptive icon display, tab order persistence/navigation and hide-on-scroll remain unverified. ZIP/APK remain in GitHub Actions artifact storage; not committed to Git due to size. Temporary local ZIP path is not durable.
 - Detailed report: `assets/references/BUILD_ARTIFACT_13789790888.md`. STATUS, CHANGELOG and asset inventory were updated in this documentation batch.
 - Immediate next steps: targeted legacy-string audit; install/test on a device; then implement arbitrary six-action selection and per-button sizing. Continue Hidden Vault only using audited upstream passcode APIs; never describe it as encrypted local storage.
+
+## Bottom navigation action-selection audit — 2026-11-10
+
+- Re-read current `MainTabsUiHelper.java`, `AureliaSettingsActivity.java` and the guarded patch that inserts saved order into upstream `MainTabsActivity`.
+- Confirmed current six-slot order is a permutation of six native tab constants only: Chats, Feed, Contacts, Settings, Calls, Profile. Preference key: `aurelia_ui/nav_tab_order`; validation only accepts six unique integers 0..5.
+- Saved Messages, Archive and Plugins are separate 42dp quick-action bubbles above the capsule, not native six-slot items. They open `ChatActivity` with the selected account's own user ID, `DialogsActivity(folderId=1)` and `PluginsActivity` respectively. They are currently shown only in the iOS/floating navigation path.
+- Therefore do not put action IDs 6..8 into `nav_tab_order`: the current validation and `displayOrder[tabSlot]` would reject or index outside the six native tabs. A mixed six-slot design requires stable action IDs, a native item factory/dispatcher in upstream `MainTabsActivity`, a migration from old six-index order, duplicate handling and hiding a matching floating quick bubble.
+- Detailed audit and staged plan: `docs/NAVIGATION_ACTIONS_AUDIT.md`. No navigation code was changed in this audit step; arbitrary action selection and per-button sizing remain unimplemented.
+- Suggested implementation constraints: preserve icon-only appearance, keep a minimum 48dp accessible hit target, scale icon glyph independently if possible, preserve account/folder/back-stack semantics, test rotation/recreation and persisted state.
