@@ -91,3 +91,5 @@
 
 - Navigation audit expanded: six `GlassTabView` instances are not six independent visible destinations; Contacts/Feed and Calls/Settings are mutually exclusive, and the custom six-slot design needs an action registry. See `docs/UPSTREAM_AUDIT_2026-11-10.md` and ISSUE-0011.
 - Latest issue register commit: `a9c657bf1747007ee4ea71b84c06da428db1bb14`; latest upstream audit commit: `ccb5a951b8d00c89d07e9cd2c2ba491ce45e10fb`.
+
+- Plugin startup audit updated: lifecycle runs through `pluginsQueue`; 5000ms is a delayed update check, not proven plugin-load delay. ISSUE-0012 now specifies monotonic profiling markers and cold-start matrix. Latest issue register commit: `cc4ae793976e140ee79a48175b4704993a779b2f`.
