@@ -93,7 +93,7 @@
 - Navigation audit expanded: six `GlassTabView` instances are not six independent visible destinations; Contacts/Feed and Calls/Settings are mutually exclusive, and the custom six-slot design needs an action registry. See `docs/UPSTREAM_AUDIT_2026-11-10.md` and ISSUE-0011.
 - Latest issue register commit: `bf95a81c59561c591dbea22a0f9faac47e2cbd2b`; latest upstream audit commit: `bf0a8781589841a5483bd3714a1b83d969117d8b`.
 
-- Plugin startup audit updated: lifecycle runs through `pluginsQueue`; 5000ms is a delayed update check, not proven plugin-load delay. ISSUE-0012 now specifies monotonic profiling markers and cold-start matrix. Latest issue register commit: `cc4ae793976e140ee79a48175b4704993a779b2f`.
+
 
 - Six-slot navigation architecture plan: `docs/design/ABYSSIDE_NAVIGATION_MODEL.md` (commit `c65766dd9689e632e359f663cd99e0a1c241f29b`); implementation not started. It defines nine candidate actions for six configurable slots and a separate action registry/selected-state model.
 
@@ -103,7 +103,7 @@
 - APK SHA-256 `3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757`, 256225992 bytes; ZIP SHA-256 `7f31c7907351541515e6dcf8f18fee56d0ddd57b77182458b60320f525479326`.
 - APK manifest package remains `com.exteragram.messenger`; Arabic app label and selected icon verified inside resources. APK uses standard Android Debug signing cert; no device install/launch test.
 - This proves the first branding patcher and baseline build work, not the full Abysside feature set. Next P1 blockers: separate package/Firebase registration, own release signing, and functional overlay.
-- Latest issue register commit: `bf95a81c59561c591dbea22a0f9faac47e2cbd2b`.
+
 - Navigation groundwork now in patcher: add GlassTabView.setIconOnly(boolean) and static Saved/Archive/Plugins icon types. First enum anchor escaping defect fixed in `98d5ddc5c1043cccef49bac4b6b297991543cbf9`; corrected CI run `42895042462` pending. No nav routing or six-slot panel implemented yet.
 
 - Latest current status doc: `docs/STATUS.md` commit `79bd104d743e3320d6360c25a77b111a3bf4cfd5`; latest issue register commit `9d6354431e84a8b25a1384370e56e3d778700802` (25 issues).
