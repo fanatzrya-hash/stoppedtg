@@ -49,6 +49,12 @@
 - Existing composer `AureliaChatSurface.java` and old composer branch are retained; current branch already contains the history, so do not cherry-pick blindly.
 - Upstream passcode APIs provide per-account passcodes, hide flags, panic code and app-wide passcode. Abysside `AbyssideHiddenVaultActivity` is currently only a titled wrapper; `hideAllAccounts()` requires passcode on every active account. See `docs/SECURITY_AND_VAULT_AUDIT.md`. The mechanism uses salted SHA-256 in SharedPreferences and does not encrypt account data/cache at rest. A bespoke Vault UX and device tests remain incomplete.
 
+## Plugin startup audit
+
+- Confirmed Python engine startup and plugin loads run on a single-thread executor; enabled plugins are loaded synchronously one-by-one after asynchronous engine startup. This explains why the normal UI can appear before all plugin effects are applied.
+- Existing Abysside patch already sorts UI/native plugins first with dependency ordering and records per-plugin and total startup timings. This is prioritization/diagnostics, not parallel loading or a proven 5-second fix.
+- Do not parallelize Python plugin imports; interpreter and hook registration are serialized. Need device cold-start logs to identify the actual slow plugins. Full audit: `docs/PLUGIN_STARTUP_AUDIT.md`.
+
 ## Next actions
 
 1. Wait for run `42868731335`; fix compile/patch failures before additional navigation changes.
