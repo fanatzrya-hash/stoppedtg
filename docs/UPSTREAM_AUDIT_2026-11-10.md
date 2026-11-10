@@ -2,8 +2,8 @@
 
 Дата проверки: 2026-11-10  
 Официальный upstream: https://github.com/thebadinteger/exteraGram  
-Закреплённый commit: de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480  
-Ветка upstream main на момент проверки указывает на тот же commit.  
+Последний upstream main на момент проверки: de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480.  
+Временный commit, закреплённый в workflow для контрольной сборки: 1ef789d2b3098d35f361988b86286bdfa3299dab.  
 Commit message: update to 13.1.1 beta 20261026.  
 Recursive tree: 37,680 entries; truncated=false.
 
@@ -25,9 +25,14 @@ Recursive tree: 37,680 entries; truncated=false.
 - Android build tools 35.0.0
 - NDK 27.2.12479018
 
-Значения закреплённого gradle.properties:
+Значения последнего upstream main (13.1.1 beta):
 - APP_VERSION_CODE=72379
 - APP_VERSION_NAME=13.1.1
+- APP_PACKAGE=com.exteragram.messenger
+
+Значения временного workflow baseline (12.10.6):
+- APP_VERSION_CODE=71129
+- APP_VERSION_NAME=12.10.6
 - APP_PACKAGE=com.exteragram.messenger
 
 Следствие: контрольный APK пока не является отдельным пакетом Abysside. Application ID должен быть безопасно изменён на com.abysside.messenger в рамках отдельного проверенного патча, включая связанные authorities, permissions, manifest, Firebase и другие package-bound настройки.
@@ -91,9 +96,9 @@ GitHub Actions run 42885319247 checkout-ил этот commit и прошёл set
 
 Предыдущий commit `1ef789d2b3098d35f361988b86286bdfa3299dab` — версия 12.10.6 от 2026-10-02. В нём присутствуют MainTabsActivity, MainTabsUiHelper и plugin engine, но отсутствуют некоторые новые файлы текущей версии. Предварительно проверенные ApiController и IconShapeHelper в предыдущем commit не содержат текущих `??`-placeholder ошибок. Это только кандидат для контрольной проверки, не утверждение об успешной сборке.
 
-Upstream main указывает на тот же commit, поэтому простая смена названия ветки не решает проблему. Родительский commit 1ef789d2b3098d35f361988b86286bdfa3299dab относится к версии 12.10.6; предварительная проверка двух файлов показала отсутствие части текущих placeholder-проблем, но этот commit ещё не собран. Не переключать проект на него без отдельного CI-доказательства и оценки регрессий.
+Upstream main указывает на тот же commit, поэтому простая смена названия ветки не решает проблему. Родительский commit 1ef789d2b3098d35f361988b86286bdfa3299dab относится к версии 12.10.6; предварительная проверка двух файлов показала отсутствие части текущих placeholder-проблем, но этот commit ещё не собран. Временный workflow baseline теперь использует этот commit, поскольку run 42888629423 подтвердил сборку. Перед окончательным выбором всё равно сравнить функции/регрессии относительно 13.1.1.
 
-Для проверки кандидата workflow временно закреплён на предыдущем официальном commit `1ef789d2b3098d35f361988b86286bdfa3299dab`. Первый run 42888338477 остановился до Gradle из-за слишком строгого guard для AnalyticsInfo; guard исправлен, повторный run 42888629423 queued. До результата это только диагностический эксперимент.
+Для проверки кандидата workflow временно закреплён на предыдущем официальном commit `1ef789d2b3098d35f361988b86286bdfa3299dab`. Первый run 42888338477 остановился до Gradle из-за слишком строгого guard для AnalyticsInfo; guard исправлен. Повторный run 42888629423 завершился success, собрал ARM64 debug APK и загрузил artifact exteragram-arm64-baseline (150,130,503 bytes; ID 13798296287; expiry 2026-11-17 19:58 UTC). Этот baseline можно использовать для дальнейшей интеграции, но не выдавать за Abysside.
 
 ## 7. Правила создания overlay/patcher
 
