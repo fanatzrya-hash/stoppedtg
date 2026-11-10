@@ -479,7 +479,7 @@ public final class MainTabsUiHelper {
                 animator.setDuration(5200L);
                 animator.setRepeatMode(ValueAnimator.REVERSE);
                 animator.setRepeatCount(ValueAnimator.INFINITE);
-                animator.setInterpolator(CubicBezierInterpolator.EASE_IN_OUT);
+                animator.setInterpolator(CubicBezierInterpolator.Emphasized);
                 animator.addUpdateListener(value -> background.setStroke(
                         Math.max(1, AndroidUtilities.dp(1)),
                         AureliaPerformance.shimmerStrokeColor((Integer) value.getAnimatedValue())));
