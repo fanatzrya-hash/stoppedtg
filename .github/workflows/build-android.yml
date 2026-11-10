@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [main, aurelia/development]
+    branches: [main, aurelia/development, abysside/exteragram-base]
     paths:
       - ".github/workflows/build-android.yml"
       - "custom/overlay/**"
