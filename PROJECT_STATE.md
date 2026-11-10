@@ -1,6 +1,6 @@
 # Abysside — persistent project state
 
-Last updated: 2026-11-10 19:15 UTC
+Last updated: 2026-11-10 19:20 UTC
 
 This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
 
@@ -237,3 +237,33 @@ Next: check whether the three source/workflow pushes triggered redundant builds 
 - Run 42592784821: completed/success; commit `6a56a251d71934772ec8697e841b841adfec9629`; https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42592784821
 
 Next: verify the newest build after the account-limit patch; inspect the full account add/switch UI and Neko passcode enforcement; design the Hidden Vault as a management layer over verified existing account security APIs rather than a cosmetic lock screen.
+
+
+## Full ten-account flow patch — 2026-11-10
+
+A wider audit showed that changing only `UserConfig.getMaxAccountCount()` was insufficient: several entry points separately enforced Premium-only account limits.
+
+The guarded upstream patch script now also:
+- Removes the Premium half-capacity subtraction from `DrawerAccountPickerView.freeAccountsForAdd()`.
+- Removes the Premium-only limit branch from the drawer account add flow.
+- Removes the Premium-only half-capacity subtraction and paywall branch from `LogoutActivity` account addition.
+- Removes the same Premium-only limit logic from `MainTabsActivity` account addition.
+- Removes the misleading Premium account upsell from `UserInfoActivity` account list while preserving its spacer.
+- Leaves Premium checks for unrelated features (e.g. premium app icons / Lite Mode capabilities) untouched.
+
+Commit: `1e2a1bacba5a6509089d0e945915162374cfd8a1`.
+
+The patch is intentionally applied to the pinned upstream source during CI, so the original upstream source remains unchanged. This remains unverified until the new workflow completes and the resulting app is exercised. Test specifically: adding accounts 1–10, switching between all ten, logout/login, drawer picker counts, hidden account exclusion, and app restart. The user requested ten slots; this patch removes account-count paywalls but does not unlock unrelated Premium entitlements.
+
+### Composer branch reconciliation result
+GitHub compare reports the current development line is 224 commits ahead of `aurelia/chat-composer-foundation` and 0 commits behind. Thus the prior composer foundation is already in the current branch's ancestry; do not cherry-pick it again. Current `AureliaChatSurface.java` is a later evolved version with blur-root selection, lifecycle-bound blur stroke, glass header and dialog outlines. The remaining task is source/build/runtime validation, not blindly porting the old composer branch.
+
+### Latest Actions snapshot
+- 42851609187: in_progress/pending — `1e2a1bacba5a6509089d0e945915162374cfd8a1` — https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42851609187
+- 42851352430: completed/failure — `e59c482d9aa74f5cae46bfa51c41aad91cbb307e` — https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42851352430
+- 42851163926: completed/cancelled — `569e3c70d65bf5e456a1dea1d448a903d5fc646b` — https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42851163926
+- 42851151531: completed/cancelled — `a2eb096d9f9e19497306a0a8569a9fd4235f28f1` — https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42851151531
+- 42851145268: completed/cancelled — `820610cce915504417cec216871169f308057326` — https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42851145268
+- 42850142203: completed/cancelled — `0d0d554135efc0d69b8713a96b670733efcccb83` — https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42850142203
+- 42844693913: completed/success — `d0b79fb5846cbaad049000a315098cf7dc21b33c` — https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42844693913
+- 42842753325: completed/failure — `4672f08c34ff8dca9e6efa68b3cd02cd24383d5c` — https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42842753325
