@@ -1,6 +1,6 @@
 # Abysside — persistent project state
 
-Last updated: 2026-11-10 20:45 UTC
+Last updated: 2026-11-10 20:55 UTC
 
 This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
 
@@ -294,13 +294,13 @@ No feature is marked complete from this patch attempt. Next verify that the Arab
 ## Three client settings cards confirmed and Arabic branding pass — 2026-11-10
 
 The full main SettingsActivity source confirms that the three requested sections were already present as distinct cards; do not create duplicate settings pages or replace this architecture:
-- Card ID `102`: AyuGram → `OpenExteraAyuMomentsActivity`, which is the actual AyuGram settings page (Ghost Mode, deleted/edited message history, regex filters, database export/import and related controls).
-- Card ID `-1`: Extera → `OpenExteraSettingsActivity`.
+- Card ID `102`: AyuGram (Arabic label `أيوغرام`) → `OpenExteraAyuMomentsActivity`, which is the actual AyuGram settings page (Ghost Mode, deleted/edited message history, regex filters, database export/import and related controls).
+- Card ID `-1`: Extera (Arabic label `إكستيرا`) → `OpenExteraSettingsActivity`.
 - Card ID `103`: Abysside → `AureliaSettingsActivity` (internal class name retained for compatibility).
 
 Corrected the visible card titles/descriptions:
 - AyuGram description is now Arabic: `وضع الشبح وسجل الرسائل المحذوفة والتعديلات والفلاتر`.
-- Extera card label is now `Extera`; its description resource `OpenExteraInfo` is Arabic in both default and Russian locale resource files.
+- Extera card label is now Arabic `إكستيرا`; its description resource `OpenExteraInfo` is Arabic in both default and Russian locale resource files.
 - Former visible title `Aurelia` is now `عيون الهاوية`, with an Arabic description.
 - Removed the final Russian error message found in the avatar gallery.
 
@@ -478,3 +478,18 @@ Corrective action:
 Fix commit: `0a3d5532ffa8a39b78b7e091149eef5d6b9488bb`.
 
 New run `42856269952` is in progress for this commit: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42856269952. It must pass Python patch validation before any Java/Gradle result can be assessed.
+
+
+## Arabic section branding corrected across all three settings areas — 2026-11-10
+
+A source audit found that some section labels were still English and the `OpenExtera` resource had previously been incorrectly set to the Abysside name. Corrected the distinction:
+- AyuGram section: `أيوغرام`.
+- Extera section: `إكستيرا` (also its settings-page title; it is not the app name).
+- Abysside section and launcher app name: `عيون الهاوية`.
+- Abysside settings card subtitle: `مركز التحكم في الواجهة`.
+- Translated the visible Extera settings category names and icon-picker names into Arabic in both default and Russian-locale resource files, so the RU locale no longer overrides those custom names with Russian/English.
+- Translated AyuGram section info and the custom app-icon labels/descriptions.
+
+Commits: `30d33287c1d1dc70e9503f7cab62ee4c93fd5e64` (default resources), `af778e88b725da6013d28256fd3c4118d604a8db` (Russian-locale resources), `2a95cb1dc6f8e55437200bd0187dd7f992d5a6f1` (patch script / Abysside card title).
+
+Current CI run `42856617648` is building commit `2a95cb1dc6f8e55437200bd0187dd7f992d5a6f1`: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42856617648. It is still in upstream checkout; resource merge and Java compile remain unverified.
