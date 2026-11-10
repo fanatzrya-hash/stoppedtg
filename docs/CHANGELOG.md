@@ -1,3 +1,11 @@
+## 2026-11-10 — Сохранена архитектура шести настраиваемых слотов
+
+- Создан `docs/design/ABYSSIDE_NAVIGATION_MODEL.md` (commit `c65766dd9689e632e359f663cd99e0a1c241f29b`).
+- Зафиксирован action registry из девяти возможных действий для шести пользовательских слотов; конкретный default preset не выбран без подтверждения.
+- Предложен безопасный icon-only API для GlassTabView без reflection; сохранение штатных анимаций, counters, selected indicator, blur и insets.
+- План отдельно фиксирует маршруты Saved/Archive/Plugins и проверки back stack/account switching/tablet layout. Реализация ещё не начата.
+
+---
 ## 2026-11-10 — Проверен lifecycle загрузки Python-плагинов
 
 - По ExteraGram 12.10.6 проверена цепочка `ExteraConfig.init()` → `PluginsController.init()` → `PythonPluginsEngine.init()` → `initSdk()` → `plugin_settings.init()` → `loadPlugins()`.
