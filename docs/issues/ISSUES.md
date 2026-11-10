@@ -30,6 +30,8 @@
 | ISSUE-0020 | P2 | Есть расхождение в записанной позиции выбранной иконки | Требуется подтверждение |
 | ISSUE-0021 | P2 | В LEGACY_PANEL_ARCHIVES.md указано, что панель уже есть в активном коде | Исправлено — требуется повторная проверка |
 | ISSUE-0022 | P2 | Behavioral reference plugin содержит встроенный DEX и reflection loader | Обнаружено; изолировать как reference only |
+| ISSUE-0023 | P2 | Upstream audit содержал противоречивый статус контрольной сборки | Исправлено — требуется повторная проверка |
+| ISSUE-0024 | P1 | Для отдельного package ID отсутствует Firebase app config Abysside | Обнаружено |
 
 ---
 
@@ -64,7 +66,7 @@
 - Наблюдение: старый patcher отсутствует. 2026-11-10 создан `custom/apply_abysside_patches.py` (commit `e213e6b4fbe56c673478de3346cd75bc96d1ed52`), затем добавлена защита от использования upstream keystore в debug signing (commit `a20e736a988f18fd2603881ece6e74d45ecf5cfb`). Patcher закреплён за upstream commit 12.10.6 и пока реализует только первый слой брендинга: Arabic launcher label и выбранную иконку.
 - Влияние: пока нет механизма, который накладывает собственные изменения Abysside на исходники ExteraGram; контрольный workflow не интегрирует пользовательские функции.
 - Решение: продолжить guarded patcher по этапам. Первый branding patch проверяет upstream commit и SHA-256 иконки, затем обновляет две строки и launcher icon; перед расширением patcher требуется CI-проверка.
-- Статус: В работе. Patcher создан, но ещё не прошёл CI; функциональные патчи и отдельный package ID не реализованы.
+- Статус: В работе. В run `42892227821` step `Apply guarded Abysside branding overlay` завершился success; Gradle build ещё выполняется. Функциональные патчи и отдельный package ID не реализованы.
 - Последние связанные коммиты: `e213e6b4fbe56c673478de3346cd75bc96d1ed52`, `a20e736a988f18fd2603881ece6e74d45ecf5cfb`.
 
 ## ISSUE-0004 — Исходное дерево Android-платформы не хранится в активном репозитории
@@ -106,7 +108,7 @@
 - Наблюдение: изначально workflow собирал только официальный baseline. Теперь добавлен вызов `custom/apply_abysside_patches.py` перед resource guard и Gradle build; он применяет брендинг-слой, а не все пользовательские функции.
 - Влияние: успешный APK этого workflow будет только контрольной сборкой ExteraGram, а не Abysside.
 - Решение: получить CI run после интеграции, проверить patcher output, APK artifact и package metadata. Затем расширять overlay по одному функциональному этапу.
-- Статус: В работе. Workflow step добавлен в commit `b3fb3e62d3a523c09bb4f511a06c0a6e44185b34`; новый CI run с patcher пока не подтверждён.
+- Статус: В работе. Workflow step успешно выполнен в run `42892227821`; Gradle build и upload artifact ещё не завершены.
 
 ## ISSUE-0008 — Push-trigger не отслеживает изменения custom/**
 
@@ -116,7 +118,7 @@
 - Наблюдение: path filter для push содержит только файл workflow. Изменения overlay/patcher не запускают контрольную сборку автоматически.
 - Влияние: можно внести изменение кода и не получить CI-проверку, если workflow не менялся.
 - Решение: добавлен `custom/**` в push path filter workflow.
-- Статус: Исправлено в workflow — требуется проверка CI. Коммит `b3fb3e62d3a523c09bb4f511a06c0a6e44185b34`.
+- Статус: Закрыто — push по изменению `custom/**` подтвердил запуск run `42892227821`.
 
 ---
 
