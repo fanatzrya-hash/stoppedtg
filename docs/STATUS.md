@@ -1,5 +1,9 @@
 # Abysside — STATUS
 
+## Важное правило восстановления контекста
+При новом/очищенном диалоге первым читать `docs/START_HERE.md`; он объясняет, что это репозиторий проекта Abysside на ExteraGram, где искать требования и как продолжать. Затем сверять PROJECT, STATUS, CHANGELOG, HEAD и CI. Не воспринимать эти папки как случайные файлы и не создавать проект заново.
+
+
 ## Блокирующее расхождение основы — подтверждение пользователя 2026-11-10
 
 - Пользователь подтвердил: Abysside должен быть основан на **ExteraGram**.
@@ -130,3 +134,15 @@
 - A successful build is not device/runtime verification; Debug is not Release.
 - Do not commit secrets, signing keys or private Firebase credentials.
 - End every user-facing message with an explicit status: can continue, or exact blocker. A running build does not prevent independent safe work.
+
+
+## Аудит названий и восстановление после очистки чата — 2026-11-10
+
+- Добавлена обязательная точка входа `docs/START_HERE.md`: при каждом новом/очищенном диалоге первым читать её, затем PROJECT/STATUS/CHANGELOG, проверять HEAD и CI.
+- Создан `docs/IDENTITY_AUDIT.md` с инвентарём NagramX/Nagram X, Aurelia, exteraless, старых веток и workflow, плюс безопасным планом очистки.
+- Единственный продукт — Abysside / `عيون الهاوية`; единственная допустимая исходная платформа — ExteraGram.
+- Основной workflow `build-android.yml` пока клонирует `exteraless/exteraless`; это реальный блокер соответствия, не просто текстовое упоминание.
+- Отдельный `build-exteragram-base.yml` клонирует ExteraGram commit `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480`, но не применяет overlay и исторически давал сотни Java ошибок. Успешная ExteraGram-сборка Abysside не подтверждена.
+- `NagramX` — технический resource key; прежний APK scan обнаруживал старые `Nagram X` строки в localized/channel-related ресурсах. Требуется точечная проверка реального UI, не только launcher label.
+- `Aurelia` — историческое внутреннее кодовое имя. Старый UI spec помечен архивным; путь patcher оставлен неизменным по требованию пользователя. Классы и ресурсы пока не переименовывались, чтобы не сломать ссылки.
+- Следующий этап: проверить актуальный ExteraGram upstream, адаптировать overlay/patcher, перевести основной workflow; затем провести resource audit и безопасное переименование внутренних символов.
