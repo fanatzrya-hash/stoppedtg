@@ -1,3 +1,15 @@
+## 2026-11-10 — Успешная сборка и инспекция Abysside-branded baseline
+
+- Run `42892227821` завершился success; checkout, guarded patcher, Java compile, DEX, signing validation, ARM64 APK packaging и upload artifact прошли.
+- Artifact `abysside-branded-arm64-debug`, ID `13798768850`, ZIP size `150142090` bytes, SHA-256 `7f31c7907351541515e6dcf8f18fee56d0ddd57b77182458b60320f525479326`, expiry `2026-11-17T20:17:43Z`.
+- APK извлечён и проверен: 256225992 bytes, SHA-256 `3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757`; 27 DEX; ABI `arm64-v8a`.
+- Binary manifest подтверждает package ID `com.exteragram.messenger`, label resource `exteraAppName`, icon resource `0x7f0800f5`. Resource table подтверждает label `عيون الهاوية` и icon path `res/drawable-nodpi-v4/abysside_obsidian_eye.webp`; extracted icon SHA-256 совпадает с исходником `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`.
+- APK v2 signing certificate subject `CN=Android Debug, O=Android, C=US`, fingerprint `DF:49:E4:52:47:69:65:B5:C6:0D:92:FF:D7:CB:62:47:25:F6:11:6D:ED:47:06:11:CB:B9:12:21:4C:70:40:3E` — confirms the debug build no longer uses upstream release keystore.
+- No physical-device install/launch test. Because package ID is unchanged, this is not a separate installable Abysside package and may conflict with an existing ExteraGram install.
+- D8/R8 emitted 2739 Kotlin metadata warnings; the previous successful baseline had 2779. ISSUE-0025 retained as a non-blocking upstream warning.
+- Updated ISSUE-0003, ISSUE-0007, ISSUE-0010, ISSUE-0013 and ISSUE-0025 with actual CI/artifact evidence.
+
+---
 ## 2026-11-10 — Зафиксирован повторяющийся D8/R8 warning flood
 
 - Текущий branded run `42892227821` выдал не менее 2,739 `WARNING: D8: Unexpected error during rewriting of Kotlin metadata` до последней доступной части лога.
