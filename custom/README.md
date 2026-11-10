@@ -1,24 +1,26 @@
-# Custom source overlay
+# Abysside — custom source overlay
 
-Каталог `overlay/` хранит собственные Java/Kotlin-изменения Abysside по тем же путям, что и закреплённый upstream ExteraGram. ExteraGram — единственная допустимая исходная платформа Abysside. Перед сборкой содержимое overlay должно копироваться поверх upstream-дерева.
+Каталог `overlay/` хранит собственные Java/Kotlin-изменения и Android-ресурсы Abysside. Целевая upstream-платформа — **только ExteraGram** (`thebadinteger/exteraGram`). Перед сборкой overlay накладывается на проверенный ExteraGram checkout.
 
-## Что находится здесь
+## Текущая структура overlay
 
-- `overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AbyssideStyle.java` — общие цвета, типографика и базовые поверхности.
-- `AureliaPerformance.java` — политика blur/shimmer с отключением тяжёлых эффектов на старых, low-RAM устройствах и при энергосбережении.
-- `AureliaChatSurface.java` — оболочка композера и стилизация его контролов.
-- `ActionBar/AureliaTheme.java` — привязка базовой палитры Telegram к палитре Aurelia.
-- `app/exteraless/settings/AureliaSettingsActivity.java` — центр управления Aurelia и интеграция доступных переключателей AyuGram.
-- `AureliaConfigConflicts.java` — диагностический просмотр пересекающихся ключей конфигурации без автоматического изменения значений.
-- `custom/apply_aurelia_patches.py` — точечные изменения upstream-файлов: вход в центр Aurelia, композер, основная навигация, имя приложения и палитра.
+- `overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/` — общие UI-компоненты. Часть файлов пока имеет исторический префикс `Aurelia` (например, `AureliaStyle.java`, `AureliaChatSurface.java`, `AureliaPerformance.java`); это старые внутренние имена, не бренд продукта.
+- `overlay/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AureliaTheme.java` — существующая реализация палитры; название файла историческое.
+- `overlay/TMessagesProj/src/main/java/app/exteraless/appearance/` — текущие helper-классы навигации и заголовка. Путь namespace исторически унаследован от прежнего upstream и должен быть проверен/адаптирован при переносе на ExteraGram.
+- `overlay/TMessagesProj/src/main/java/app/exteraless/settings/` — настройки Abysside и вспомогательные экраны; несколько классов пока имеют исторический префикс `Aurelia`.
+- `overlay/TMessagesProj/src/main/res/` — drawable, strings и launcher resources. Часть drawable/resource names также исторические.
+- `apply_aurelia_patches.py` — guarded-патчер. Путь сохранён по прямому требованию пользователя; имя не означает Aurelia как название продукта.
 
-## Важные правила
+## Важное состояние совместимости
 
-1. Upstream фиксируется отдельным SHA; не редактируй его вручную и не меняй пакет приложения без отдельного решения.
-2. Патчи должны иметь проверяемые якоря и завершаться ошибкой, если ожидаемый участок исходника изменился.
-3. Новые настройки нельзя считать рабочими только потому, что переключатель отображается: проверяй сохранение значения и фактическое поведение.
-4. Не запускай release/final build до проверки overlay и patch script на закреплённом upstream.
-5. Не добавляй сюда API HASH, токены, keystore или другие секреты.
+Текущая версия overlay/patcher была ранее интегрирована с другим upstream и **ещё не подтверждена как совместимая с ExteraGram**. Не копировать её поверх ExteraGram вслепую. Сначала сверить package paths, classes, resources, Gradle modules, plugin APIs и guarded patch anchors; затем адаптировать небольшими проверяемыми шагами и запускать CI.
 
+## Правила
 
-> Исторические внутренние имена файлов/классов могут содержать `Aurelia`; это старый кодовый идентификатор, не название продукта. Не переименовывать массово без аудита ссылок и успешной сборки. Единственный продукт — Abysside.
+1. ExteraGram — единственная допустимая основа Abysside.
+2. Не добавлять исходники другого Telegram-клиента как альтернативный upstream.
+3. Не выполнять глобальный rename `Aurelia` / `exteraless`: часть совпадений — текущие symbol/package references, часть — техническая история.
+4. Переименовывать классы/ресурсы только после полного поиска ссылок в overlay, patcher, workflow и upstream; после каждого этапа запускать сборку.
+5. Новые user-visible строки — только утверждённое имя/арабская локализация; старые бренды не должны отображаться.
+6. Не добавлять API credentials, tokens, keystores, passwords или private keys.
+7. Переключатели и экраны не считать работающими без проверки persistence и фактического поведения.
