@@ -98,3 +98,5 @@
 - APK SHA-256: `3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757`; size 256,225,992 bytes.
 - APK inspection: label `عيون الهاوية`; selected icon resource present and hash verified; ABI `arm64-v8a`; package ID still `com.exteragram.messenger`; debug certificate is Android Debug.
 - No install/launch test on a physical device. This is a branded baseline, not a full Abysside build and not a side-by-side package.
+
+- Следующий кодовый этап: guarded patcher расширен API `GlassTabView.setIconOnly(boolean)` и статическими иконками Saved/Archive/Plugins. Проверка CI для этого изменения ожидается: run `42895006190` от промежуточного commit и corrected run `42895042462`.
