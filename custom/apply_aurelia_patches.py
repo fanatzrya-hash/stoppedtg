@@ -896,6 +896,15 @@ main_tabs_text = main_tabs_text.replace(
     1
 )
 
+old_display_order = """        final int[] displayOrder = {INDEX_CHATS, INDEX_FEED, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
+        for (int index : displayOrder) {"""
+new_display_order = """        final int[] displayOrder = {INDEX_CHATS, INDEX_FEED, INDEX_CONTACTS, INDEX_SETTINGS, INDEX_CALLS, INDEX_PROFILE};
+        for (int tabSlot : MainTabsUiHelper.getAureliaTabOrder()) {
+            final int index = displayOrder[tabSlot];"""
+if main_tabs_text.count(old_display_order) != 1:
+    raise SystemExit("Aurelia patch stopped: six-tab display order anchor changed")
+main_tabs_text = main_tabs_text.replace(old_display_order, new_display_order, 1)
+
 replace_tabs_once = "        final boolean compact = MainTabsHelper.isMainTabsHideTitleStyle();"
 if main_tabs_text.count(replace_tabs_once) != 1:
     raise SystemExit("Aurelia patch stopped: bottom navigation compact-mode anchor changed")
