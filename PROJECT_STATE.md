@@ -568,3 +568,11 @@ This section supersedes earlier stale status statements in this file where they 
 - `AbyssideHiddenVaultActivity` is currently only an Arabic-title wrapper around upstream passcode settings, not a custom Vault UI.
 - Per-account passcode hash construction is salted SHA-256 in SharedPreferences; it is not memory-hard and does not encrypt account DB/cache/backups at rest. Do not claim an encrypted vault.
 - Detailed audit and implementation checklist: `docs/SECURITY_AND_VAULT_AUDIT.md`.
+
+
+## Plugin startup audit — 2026-11-10 20:55 UTC
+
+- Confirmed pinned upstream `PluginsController.init/rescanAndLoadEnabled/loadPluginInternal` and `PythonPluginsEngine.ensureStarted/loadPlugin` flow. Python engine uses a single-thread `plugins-engine` executor and loads enabled plugins synchronously one-by-one after startup.
+- Existing Abysside patch already prioritizes UI/native plugins, preserves declared dependency order and logs per-plugin plus total startup duration. This is not parallel loading and not yet a proven 5-second fix.
+- Do not parallelize Python module imports/hook registration without a thread-safety audit. Need cold-start device logs from the user's actual plugin set to identify slow plugins.
+- Full audit: `docs/PLUGIN_STARTUP_AUDIT.md`.
