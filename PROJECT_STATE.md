@@ -576,3 +576,13 @@ This section supersedes earlier stale status statements in this file where they 
 - Existing Abysside patch already prioritizes UI/native plugins, preserves declared dependency order and logs per-plugin plus total startup duration. This is not parallel loading and not yet a proven 5-second fix.
 - Do not parallelize Python module imports/hook registration without a thread-safety audit. Need cold-start device logs from the user's actual plugin set to identify slow plugins.
 - Full audit: `docs/PLUGIN_STARTUP_AUDIT.md`.
+
+
+## Session handoff — 2026-11-10 21:20 +03:00
+
+- User restated the canonical layout: repository `fanatzrya-hash/stoppedtg`, branch `abysside/exteragram-base`; documents under `docs/`; implementation under `custom/overlay/`; guarded patcher `custom/apply_aurelia_patches.py`; Android build `.github/workflows/build-android.yml`; visual assets in `assets/branding/` and `assets/references/`.
+- User requires every project-relevant photo/file/archive/APK and each meaningful implementation step to be catalogued and saved in GitHub. Preserve original uploads unchanged; inventory their IDs, names, sizes/dimensions, hashes where available, purpose, derived outputs and locations. Do not invent a sandbox/GitHub file path or claim a binary is committed if it only remains in Library.
+- Read all canonical project docs and audits. Current branch HEAD before this handoff update: `bc468dcde68fe930b46b891ec92170cef36d39e8`.
+- Newly confirmed CI result: run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335) is **SUCCESS**; build, APK identity verification and artifact upload all passed. Artifact `abysside-debug-arm64-v8a`, ID `13789790888`, size 105,031,694 bytes, expiry 2026-11-24 17:59:02 UTC. It is Debug ARM64, not Release. No real-device installation/runtime test has been confirmed.
+- Continue from the current code; do not recreate it. Next: inspect the produced APK's exact icon/resources and manifest if downloadable, then validate tab reorder on device when possible; implement arbitrary bottom-bar action selection and per-button sizing; build the custom Arabic Hidden Vault UI on verified upstream passcode APIs; profile cold-start plugin timing with actual device logs.
+- For every significant step append to `docs/CHANGELOG.md`, refresh `docs/STATUS.md`, and append this handoff. Update `docs/PROJECT.md` only when requirements/architecture change. Update README's links/status when needed.
