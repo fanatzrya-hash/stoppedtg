@@ -559,3 +559,12 @@ This section supersedes earlier stale status statements in this file where they 
 - Exact CompactNavPlus source has been committed at `assets/references/CompactNavPlus_Standalone_1.0.7.plugin` (commit `7190fb757de7a90c6f00f8068cb623fd930a8084`). Five historical seven-action panel ZIPs and two previous APKs were recovered from Library and catalogued in `assets/references/LEGACY_PANEL_ARCHIVES.md` and `assets/references/PRIOR_APK_ARTIFACTS.md`. Previous APKs have different signing certificates; binaries remain in Library.
 - User-facing UI must be Arabic. The current navigation and settings remain native; do not add CompactNavPlus dynamic DEX loading. Hidden Vault and full account-lock UX are not yet complete.
 - Continue by checking run `42868731335`, then implement six-action selection and per-button size, verify hide-on-scroll, Hidden Vault, and device runtime. Save every meaningful change/idea/file/build/test/blocker in GitHub; at the end of every response state whether work can continue or the exact blocker.
+
+
+## Security/Vault audit — 2026-11-10 20:50 UTC
+
+- Inspected pinned upstream `PasscodeHelper.java` and `NekoPasscodeSettingsActivity.java`. Upstream supports per-account passcode setup/edit/remove, hide toggle, panic-code option and app-wide passcode prerequisite.
+- `AureliaSettingsActivity.hideAllAccounts()` checks that every activated account has its own passcode, then hides all and calls `switchToVisibleAccount`; `showAllAccounts()` clears hide flags. Device behavior is not yet verified.
+- `AbyssideHiddenVaultActivity` is currently only an Arabic-title wrapper around upstream passcode settings, not a custom Vault UI.
+- Per-account passcode hash construction is salted SHA-256 in SharedPreferences; it is not memory-hard and does not encrypt account DB/cache/backups at rest. Do not claim an encrypted vault.
+- Detailed audit and implementation checklist: `docs/SECURITY_AND_VAULT_AUDIT.md`.
