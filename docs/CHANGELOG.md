@@ -1,3 +1,11 @@
+## 2026-11-10 — Успешная контрольная сборка fallback baseline
+
+- Run 42888629423 завершился success на официальном ExteraGram commit 1ef789d2b3098d35f361988b86286bdfa3299dab (12.10.6).
+- Все шаги workflow, Gradle build и upload artifact завершились успешно.
+- Artifact: exteragram-arm64-baseline, ID 13798296287, 150,130,503 bytes, expires 2026-11-17 19:58 UTC.
+- Это только чистый ExteraGram baseline: overlay Abysside не применяется, package ID остаётся com.exteragram.messenger, поэтому artifact не является готовым Abysside APK.
+- ISSUE-0014 закрыта после повторной проверки; ISSUE-0013 остаётся открытой для более нового 13.1.1 upstream.
+
 ## 2026-11-10 — Аудит plugin reference
 
 - Проверен 822-строчный CompactNavPlus reference.
