@@ -152,3 +152,10 @@
 - Исправлено неверное обобщение: не весь текущий overlay можно считать ExteraGram-based. Часть наработок была создана на несовпадающем upstream и требует портирования.
 - В README явно указано, что успешные runs `42865984996` и `42868731335` были собраны с `exteraless/exteraless`, поэтому они не подтверждают ExteraGram-сборку.
 - `custom/README.md` переписан по фактическому дереву overlay; старые имена и namespace не маскируются под уже переименованные.
+
+
+### Уточнение Nagram X / Nagram API — 2026-11-10
+- В overlay найдено явное user-visible значение `XChannel = Nagram X Channel` в `strings_nax.xml`.
+- В исходном `NekoAboutActivity` старого upstream экран About содержит переходы на `@NagramX`, `@nagram_channel`, `@NagramTips`, Crowdin `NagramX` и GitHub `risin42/NagramX`. Это не ресурсы Abysside; удалить/заменить при переносе About на ExteraGram, не оставлять чужие ссылки.
+- В `AureliaSettingsActivity.java` есть compile-time import `xyz.nextalone.nagram.NaConfig`, используемый для deleted messages, edit history и regex filters. При портировании заменить на ExteraGram/AyuGram config API, сохранив функции.
+- Эти кодовые изменения пока не внесены: текущая основа build workflow уже признана неверной, поэтому сначала портировать соответствующие экраны/настройки на настоящий ExteraGram, а не чинить старый upstream.
