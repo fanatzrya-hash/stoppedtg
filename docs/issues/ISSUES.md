@@ -33,6 +33,7 @@
 | ISSUE-0023 | P2 | Upstream audit содержал противоречивый статус контрольной сборки | Исправлено — требуется повторная проверка |
 | ISSUE-0024 | P1 | Для отдельного package ID отсутствует Firebase app config Abysside | Обнаружено |
 | ISSUE-0025 | P2 | D8/R8 выдаёт массовые предупреждения Kotlin metadata | Подтверждено non-blocking: run 42892227821 success |
+| ISSUE-0026 | P3 | Название upload step не соответствует branded artifact | Обнаружено; исправить в следующем workflow update |
 
 ---
 
@@ -321,3 +322,13 @@
 - Влияние: очень большой build log затрудняет поиск реальных ошибок; вероятно несовпадение версии Kotlin metadata и R8 8.6.27. Это предупреждения, не Java compile errors. Run `42892227821` завершился success, поэтому на данном baseline они non-blocking.
 - Решение: дождаться итогового результата; если сборка успешна, зафиксировать как non-blocking upstream warning. Затем сверить Kotlin/AGP/R8 versions и проверить безопасное обновление без изменения runtime.
 - Статус: Наблюдается как non-blocking upstream warning; не блокирует ARM64 debug build.
+
+## ISSUE-0026 — Название upload step не соответствует branded artifact
+
+- Дата: 2026-11-10
+- Приоритет: P3
+- Область: .github/workflows/build-android.yml
+- Наблюдение: artifact name уже изменён на `abysside-branded-arm64-debug`, но display name upload step всё ещё `Upload ExteraGram baseline APK`.
+- Влияние: вводит в заблуждение в GitHub Actions UI; на содержимое APK не влияет.
+- Решение: переименовать step в `Upload Abysside-branded baseline APK` при следующем изменении workflow, чтобы не отменять текущую сборку.
+- Статус: Обнаружено; косметическое несоответствие.
