@@ -1,6 +1,6 @@
 # Abysside — persistent project state
 
-Last updated: 2026-11-10 20:55 UTC
+Last updated: 2026-11-10 21:05 UTC
 
 This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
 
@@ -493,3 +493,15 @@ A source audit found that some section labels were still English and the `OpenEx
 Commits: `30d33287c1d1dc70e9503f7cab62ee4c93fd5e64` (default resources), `af778e88b725da6013d28256fd3c4118d604a8db` (Russian-locale resources), `2a95cb1dc6f8e55437200bd0187dd7f992d5a6f1` (patch script / Abysside card title).
 
 Current CI run `42856617648` is building commit `2a95cb1dc6f8e55437200bd0187dd7f992d5a6f1`: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42856617648. It is still in upstream checkout; resource merge and Java compile remain unverified.
+
+
+## Final Arabic pass for visible AyuGram controls — 2026-11-10
+
+Translated the remaining visible AyuGram-specific actions in `strings_nax.xml`:
+- Deleted-message forwarding restriction.
+- Export database, import database, and import confirmation/restart warning.
+
+The custom brand/section labels are now Arabic in both default and Russian locale resources: `أيوغرام`, `إكستيرا`, `عيون الهاوية`. The Extera settings title is `إكستيرا`; the app and Abysside settings title remain `عيون الهاوية`.
+
+Commit: `9376bbde33c971924d2bf6dc9f3fcf70ad2cfb1b`.
+Latest build run `42856816387` is pending for this commit: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42856816387. Previous run `42856617648` is superseded by the newer same-branch run.
