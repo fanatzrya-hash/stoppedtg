@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Apply the first guarded Abysside branding layer to the pinned ExteraGram checkout."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import subprocess
+import sys
+from pathlib import Path
+
+EXPECTED_UPSTREAM_COMMIT = "1ef789d2b3098d35f361988b86286bdfa3299dab"
+EXPECTED_ICON_SHA256 = "851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953"
+APP_LABEL = "عيون الهاوية"
+
+
+def fail(message: str) -> None:
+    raise SystemExit("Abysside patcher: " + message)
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def replace_once(path: Path, old: str, new: str, description: str) -> bool:
+    if not path.is_file():
+        fail("required upstream file is missing: " + str(path))
+    content = path.read_text(encoding="utf-8")
+    old_count = content.count(old)
+    new_count = content.count(new)
+    if old_count == 1 and new_count == 0:
+        path.write_text(content.replace(old, new, 1), encoding="utf-8")
+        print("PATCHED " + description)
+        return True
+    if old_count == 0 and new_count == 1:
+        print("OK (already patched) " + description)
+        return False
+    fail(
+        "unexpected anchor count for "
+        + description
+        + ": old="
+        + str(old_count)
+        + ", new="
+        + str(new_count)
+        + "; refusing to guess"
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", required=True, type=Path, help="path to the checked-out ExteraGram source tree")
+    args = parser.parse_args()
+
+    project_root = Path(__file__).resolve().parent.parent
+    source_root = args.source.resolve()
+    if not (source_root / ".git").exists():
+        fail("source directory is not a Git checkout: " + str(source_root))
+
+    actual_commit = subprocess.check_output(
+        ["git", "-C", str(source_root), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if actual_commit != EXPECTED_UPSTREAM_COMMIT:
+        fail(
+            "wrong upstream commit: expected "
+            + EXPECTED_UPSTREAM_COMMIT
+            + ", got "
+            + actual_commit
+        )
+
+    icon_source = (
+        project_root
+        / "custom/overlay/TMessagesProj/src/main/res/drawable-nodpi/abysside_obsidian_eye.webp"
+    )
+    if not icon_source.is_file():
+        fail("Abysside icon source is missing: " + str(icon_source))
+    icon_hash = sha256(icon_source)
+    if icon_hash != EXPECTED_ICON_SHA256:
+        fail("Abysside icon SHA-256 mismatch: " + icon_hash)
+
+    resource_root = source_root / "TMessagesProj/src/main/res"
+    icon_target = resource_root / "drawable-nodpi/abysside_obsidian_eye.webp"
+    icon_target.parent.mkdir(parents=True, exist_ok=True)
+    icon_target.write_bytes(icon_source.read_bytes())
+    if sha256(icon_target) != EXPECTED_ICON_SHA256:
+        fail("copied icon verification failed")
+
+    strings_main = resource_root / "values/strings.xml"
+    strings_extera = resource_root / "values/strings_extera.xml"
+    replace_once(
+        strings_main,
+        '<string name="AppName">exteraGram</string>',
+        '<string name="AppName">' + APP_LABEL + '</string>',
+        "base app name",
+    )
+    replace_once(
+        strings_extera,
+        '<string name="exteraAppName">exteraGram</string>',
+        '<string name="exteraAppName">' + APP_LABEL + '</string>',
+        "standalone launcher label",
+    )
+
+    standalone_manifest = (
+        source_root / "TMessagesProj/config/release/AndroidManifest_standalone.xml"
+    )
+    replace_once(
+        standalone_manifest,
+        'android:icon="@mipmap/ic_launcher"',
+        'android:icon="@drawable/abysside_obsidian_eye"',
+        "standalone launcher icon",
+    )
+    replace_once(
+        standalone_manifest,
+        'android:roundIcon="@mipmap/ic_launcher"',
+        'android:roundIcon="@drawable/abysside_obsidian_eye"',
+        "standalone round launcher icon",
+    )
+
+    if APP_LABEL not in strings_extera.read_text(encoding="utf-8"):
+        fail("launcher label verification failed")
+    if "drawable/abysside_obsidian_eye" not in standalone_manifest.read_text(encoding="utf-8"):
+        fail("launcher icon manifest verification failed")
+    print("Abysside branding overlay applied.")
+    print("Upstream commit: " + actual_commit)
+    print("Icon SHA-256: " + EXPECTED_ICON_SHA256)
+    print("Scope: app label and launcher icon only; no feature code or package ID changes.")
+
+
+if __name__ == "__main__":
+    main()
