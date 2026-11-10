@@ -505,3 +505,20 @@ The custom brand/section labels are now Arabic in both default and Russian local
 
 Commit: `9376bbde33c971924d2bf6dc9f3fcf70ad2cfb1b`.
 Latest build run `42856816387` is pending for this commit: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42856816387. Previous run `42856617648` is superseded by the newer same-branch run.
+
+
+## Canonical docs/ handoff files (2026-11-10)
+
+The user explicitly requires three canonical files and that every future chat reads them first:
+- `docs/PROJECT.md` — product goal, structure, confirmed requirements, decisions, source references and working rules.
+- `docs/STATUS.md` — verified completed/in-progress/blocked work, latest CI failure and next actions.
+- `docs/CHANGELOG.md` — chronological project decisions, code changes, user requests, failures, fixes, builds and tests.
+
+Read order for every new chat: these three files first, then this `PROJECT_STATE.md`, README, referenced docs/assets and current branch/Actions. After each milestone update STATUS and CHANGELOG; update PROJECT and this file when requirements/architecture/handoff rules change. Preserve user ideas, corrections, prohibitions, exact important wording, uploaded file references and image metadata. When a file changes, provide the complete updated file content and repository path/link to the user.
+
+Initial docs commits:
+- `docs/PROJECT.md`: `45881b15bc9b234c9b963002922c0923bbcdcae9`
+- `docs/STATUS.md`: `1380b7f59c2cd08760fca96f1ddd36cd0efbb936`
+- `docs/CHANGELOG.md`: `84a18dd958b3ebef7190668ed8bb4a38d91416e7`
+
+Latest CI remains failed on three unresolved `R.drawable` references in `MainTabsUiHelper.java`; see `docs/STATUS.md`. Do not claim a current APK artifact exists.
