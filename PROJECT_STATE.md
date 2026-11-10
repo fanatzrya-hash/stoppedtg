@@ -68,6 +68,7 @@
 
 - Закреплённый upstream ExteraGram commit: `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480`; на момент проверки совпадает с upstream main.
 - Контрольная сборка run `42885319247` завершилась ошибкой: 721 Java errors в 17 файлах; APK не создан. См. `docs/issues/ISSUES.md` → ISSUE-0013.
+- Диагностическая сборка предыдущего официального commit `1ef789d2b3098d35f361988b86286bdfa3299dab` запущена: run `42888338477` (на последней проверке queued). Это кандидат, а не утверждённая новая база.
 - Пакет исходной baseline сборки пока `com.exteragram.messenger`, а не `com.abysside.messenger`; отдельная установка не подтверждена.
 - Обнаружены открытые риски по signing config и отсутствующему patcher/overlay integration. См. `docs/UPSTREAM_AUDIT_2026-11-10.md`.
 - Не продолжать функциональные патчи, пока не выбран и не проверен компилируемый upstream baseline.
