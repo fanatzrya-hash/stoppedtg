@@ -31,6 +31,25 @@ jobs:
           git checkout --detach de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480
           grep -E '^(APP_VERSION_NAME|APP_VERSION_CODE|APP_PACKAGE)=' gradle.properties
 
+      - name: Remove duplicate upstream AnalyticsInfo resource
+        working-directory: exteragram
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("TMessagesProj/src/main/res/values/strings_extera.xml")
+          lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+          matches = [i for i, line in enumerate(lines) if '<string name="AnalyticsInfo">' in line]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected exactly one duplicate AnalyticsInfo in strings_extera.xml, found {len(matches)}")
+          lines.pop(matches[0])
+          path.write_text("".join(lines), encoding="utf-8")
+          base = Path("TMessagesProj/src/main/res/values/strings.xml").read_text(encoding="utf-8")
+          if base.count('<string name="AnalyticsInfo">') != 1:
+              raise SystemExit("Base AnalyticsInfo resource is missing or duplicated")
+          print("Removed only the duplicate Extera-specific AnalyticsInfo; retained the base resource.")
+          PY
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
