@@ -105,3 +105,7 @@
 - This proves the first branding patcher and baseline build work, not the full Abysside feature set. Next P1 blockers: separate package/Firebase registration, own release signing, and functional overlay.
 - Latest issue register commit: `bf95a81c59561c591dbea22a0f9faac47e2cbd2b`.
 - Navigation groundwork now in patcher: add GlassTabView.setIconOnly(boolean) and static Saved/Archive/Plugins icon types. First enum anchor escaping defect fixed in `98d5ddc5c1043cccef49bac4b6b297991543cbf9`; corrected CI run `42895042462` pending. No nav routing or six-slot panel implemented yet.
+
+- Latest current status doc: `docs/STATUS.md` commit `79bd104d743e3320d6360c25a77b111a3bf4cfd5`; latest issue register commit `9d6354431e84a8b25a1384370e56e3d778700802` (25 issues).
+- Navigation visual/behavior constraints updated in `docs/design/ABYSSIDE_NAVIGATION_MODEL.md` commit `37c0b839e701de111750a273810d5e6e509bddbc`; exact default six actions/order intentionally unresolved.
+- Corrected navigation API run `42895042462`: patcher step passed, Gradle compile still in progress at last check.
