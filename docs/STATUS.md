@@ -34,7 +34,7 @@
 - Resource SHA-256: `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`; 10,286 bytes.
 - Adaptive foreground XML references this resource.
 - Commit: `36b77bad6a90f66ba9748dc7bd7438e301397683`.
-- CI run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335), same commit, in progress at last check. Wait for result and inspect APK icon resources before claiming final runtime verification.
+- CI run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335) succeeded. Inspect the uploaded APK's launcher icon/resources and test tab ordering on a device before claiming runtime verification.
 - Separate cracked-obsidian PNG is a different asset and remains in Library; do not substitute it for the selected grid tile.
 
 ### Six-button navigation
@@ -72,7 +72,7 @@
 
 ## Next actions
 
-1. Wait for run `42868731335`; fix compile/patch failures before additional navigation changes.
+1. Download and inspect artifact `13789790888`; verify APK manifest, package, Arabic labels and launcher icon. Then install on a device and test navigation reorder.
 2. Inspect the resulting APK for the exact selected icon, package, labels, ABI and signature.
 3. Test six-tab reorder persistence and actual navigation on a device.
 4. Add action selection from the supported navigation pool and per-button size setting; verify hide-on-scroll.
