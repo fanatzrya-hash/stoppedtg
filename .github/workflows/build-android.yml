@@ -5,9 +5,6 @@ on:
     branches: [abysside/exteragram-base]
     paths:
       - ".github/workflows/build-android.yml"
-      - "custom/overlay/**"
-      - "docs/PROJECT.md"
-      - "docs/STATUS.md"
   workflow_dispatch:
 
 permissions:
