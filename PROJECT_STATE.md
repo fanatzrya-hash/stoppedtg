@@ -37,9 +37,9 @@
 
 ## Состояние активного дерева
 
-Активная ветка очищена до чистой основы ExteraGram, документов и пользовательских референсов. Старые несовместимые исходники, patcher и дополнительные workflows удалены. Сохранены изображения брендинга и оригинальный референс панели.
+Активная ветка содержит официальную базу ExteraGram, документы, пользовательские референсы, один WebP брендинга и guarded patcher. Старые несовместимые исходники и дополнительные workflows удалены. В `custom/overlay/` пока нет Java/Kotlin/XML функций — только WebP и README; patcher находится в `custom/apply_abysside_patches.py`.
 
-Текущий `.github/workflows/build-android.yml` закреплён за компилируемым ExteraGram 12.10.6 и вызывает `custom/apply_abysside_patches.py`. Первый patcher меняет только launcher label/icon; функции Abysside и отдельный package ID ещё не реализованы. Это не готовый Abysside APK; CI-проверка нового patcher пока не подтверждена.
+Текущий `.github/workflows/build-android.yml` закреплён за ExteraGram 12.10.6 и вызывает guarded patcher. Run `42892227821` успешно собрал и загрузил ARM64 debug APK с арабским названием и выбранной иконкой. Это только branding layer: package ID пока `com.exteragram.messenger`, функции Abysside не реализованы, установка/запуск на устройстве не проверены.
 
 ## Правила постоянной памяти
 
@@ -67,30 +67,31 @@
 ## Последняя техническая проверка (2026-11-10)
 
 - Более новый официальный upstream commit `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` (13.1.1) не компилируется: run `42885319247` завершился failure с 721 Java errors в 17 файлах. См. ISSUE-0013.
-- Временная компилируемая база: официальный ExteraGram commit `1ef789d2b3098d35f361988b86286bdfa3299dab` (12.10.6), успешно собран run `42888629423`; все 9 основных шагов прошли, artifact `exteragram-arm64-baseline` ID `13798296287` загружен (150,130,503 bytes; SHA-256 `4bda9e8baaf23c3e50e38a3dc4d4d70f3d4354e1d6daa2a3e09f5fc252117835`).
-- Это только ExteraGram baseline: overlay Abysside не применяется, package ID остаётся `com.exteragram.messenger`, APK не проверен через aapt/apkanalyzer и не тестировался на устройстве.
-- Открыты риски signing config и отсутствующего patcher/overlay integration. См. `docs/UPSTREAM_AUDIT_2026-11-10.md` и `docs/issues/ISSUES.md`.
-- Следующий этап: проверить состав baseline APK и провести API/source audit версии 12.10.6; затем создать guarded patcher и подключить только проверенные изменения Abysside.
+- Временная компилируемая база — официальный ExteraGram 12.10.6 commit `1ef789d2b3098d35f361988b86286bdfa3299dab`; baseline run `42888629423` прошёл.
+- Branded run `42892227821` завершился success. Artifact `abysside-branded-arm64-debug`, ID `13798768850`, ZIP size 150142090 bytes, ZIP SHA-256 `7f31c7907351541515e6dcf8f18fee56d0ddd57b77182458b60320f525479326`.
+- APK: 256225992 bytes, SHA-256 `3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757`; package `com.exteragram.messenger`; label `عيون الهاوية`; icon resource and SHA verified; ABI `arm64-v8a`; standard Android Debug signing certificate.
+- APK metadata inspected; physical-device installation/launch not tested. Because package ID is still ExteraGram's, it is not a separate side-by-side Abysside install.
+- Open P1 blockers: Firebase app config for `com.abysside.messenger`, own release keystore/signing, and functional overlay. See ISSUE-0009, ISSUE-0010, ISSUE-0024.
 
 - Дополнительный аудит CompactNavPlus reference: найден встроенный DEX/runtime loader; использовать только как статический источник поведения, не переносить DEX.
 
 ## Журнал проблем и последний подтверждённый прогресс
 
-- Постоянный журнал: `docs/issues/README.md` и `docs/issues/ISSUES.md` (22 зарегистрированные проблемы/риска).
+- Постоянный журнал: `docs/issues/README.md` и `docs/issues/ISSUES.md` (25 зарегистрированных проблем/рисков).
 - ISSUE-0013 обновлена с P0 до P1 после успешной контрольной сборки 12.10.6; проблема 13.1.1 остаётся зафиксирована.
-- Последняя документационная синхронизация: реестр commit `25a98b8eea7d3ff268194389db813ac3961fa6ae`; STATUS `2b7e5dbec1be4c4c77966166b3be946c7551874e`; CHANGELOG `88af3014a477a2e26fec26f2966c2c49393e8fda`.
+- Последняя документационная синхронизация: реестр commit `bf95a81c59561c591dbea22a0f9faac47e2cbd2b`; STATUS `e33642a46e5a5ce7fa3d5d39805e0d8984d64e08`; CHANGELOG `789e5dadca00e784035a6c14b8e1f6de059ac7c7`.
 
 ## Последняя работа с patcher (2026-11-10)
 
 - `custom/apply_abysside_patches.py` создан: commit `e213e6b4fbe56c673478de3346cd75bc96d1ed52`; hardening debug signing: `a20e736a988f18fd2603881ece6e74d45ecf5cfb`.
 - Workflow integration: `b3fb3e62d3a523c09bb4f511a06c0a6e44185b34`; patcher runs before Gradle and `custom/**` is included in push paths.
 - Upstream source audit correction: `c9cd9178b491b76a8b492dc1f9dca9b023659ed9`.
-- Issue register: 23 records; latest update commit `27727a09999dd1d0562cb2ab1a80777cd2da8bb0`.
-- Run `42892227821` is active: checkout, pinned-source check, branding patcher, resource guard, JDK and SDK steps passed; Gradle build is still running. No artifact from this run is confirmed yet.
+- Issue register: 25 records; latest update commit `bf95a81c59561c591dbea22a0f9faac47e2cbd2b`.
+- Run `42892227821` completed successfully; APK and artifact were downloaded and inspected. See section “Branded baseline artifact verification”.
 - Additional blocker: upstream Firebase/Google Services config has no client for `com.abysside.messenger`; see ISSUE-0024. Do not change applicationId until separate Firebase config is available or a Firebase-disabled debug build is explicitly chosen and validated.
 
 - Navigation audit expanded: six `GlassTabView` instances are not six independent visible destinations; Contacts/Feed and Calls/Settings are mutually exclusive, and the custom six-slot design needs an action registry. See `docs/UPSTREAM_AUDIT_2026-11-10.md` and ISSUE-0011.
-- Latest issue register commit: `a9c657bf1747007ee4ea71b84c06da428db1bb14`; latest upstream audit commit: `ccb5a951b8d00c89d07e9cd2c2ba491ce45e10fb`.
+- Latest issue register commit: `bf95a81c59561c591dbea22a0f9faac47e2cbd2b`; latest upstream audit commit: `bf0a8781589841a5483bd3714a1b83d969117d8b`.
 
 - Plugin startup audit updated: lifecycle runs through `pluginsQueue`; 5000ms is a delayed update check, not proven plugin-load delay. ISSUE-0012 now specifies monotonic profiling markers and cold-start matrix. Latest issue register commit: `cc4ae793976e140ee79a48175b4704993a779b2f`.
 
