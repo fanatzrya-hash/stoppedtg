@@ -13,6 +13,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.ChatActivity;
 import org.telegram.ui.DialogsActivity;
@@ -327,9 +328,9 @@ public final class MainTabsUiHelper {
                 removeAll();
                 return;
             }
-            ensure("saved", prefs.getBoolean(KEY_QUICK_SAVED, true), R.drawable.msg_saved);
-            ensure("archive", prefs.getBoolean(KEY_QUICK_ARCHIVE, false), R.drawable.msg_archive);
-            ensure("plugins", prefs.getBoolean(KEY_QUICK_PLUGINS, true), R.drawable.msg_plugins);
+            ensure("saved", prefs.getBoolean(KEY_QUICK_SAVED, true), R.drawable.msg_saved_solar);
+            ensure("archive", prefs.getBoolean(KEY_QUICK_ARCHIVE, false), R.drawable.msg_archive_solar);
+            ensure("plugins", prefs.getBoolean(KEY_QUICK_PLUGINS, true), R.drawable.msg_plugins_solar);
             boolean shimmer = prefs.getBoolean(KEY_QUICK_SHIMMER, true);
             for (QuickButton button : buttons.values()) {
                 button.setShimmer(shimmer);
