@@ -586,3 +586,10 @@ This section supersedes earlier stale status statements in this file where they 
 - Newly confirmed CI result: run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335) is **SUCCESS**; build, APK identity verification and artifact upload all passed. Artifact `abysside-debug-arm64-v8a`, ID `13789790888`, size 105,031,694 bytes, expiry 2026-11-24 17:59:02 UTC. It is Debug ARM64, not Release. No real-device installation/runtime test has been confirmed.
 - Continue from the current code; do not recreate it. Next: inspect the produced APK's exact icon/resources and manifest if downloadable, then validate tab reorder on device when possible; implement arbitrary bottom-bar action selection and per-button sizing; build the custom Arabic Hidden Vault UI on verified upstream passcode APIs; profile cold-start plugin timing with actual device logs.
 - For every significant step append to `docs/CHANGELOG.md`, refresh `docs/STATUS.md`, and append this handoff. Update `docs/PROJECT.md` only when requirements/architecture change. Update README's links/status when needed.
+
+
+## CI completion and persistence reminder — 2026-11-10 21:25 +03:00
+
+- Run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335) is confirmed **SUCCESS**. Build, APK identity check and artifact upload all passed. Artifact `abysside-debug-arm64-v8a`, ID `13789790888`, 105,031,694 bytes, expires 2026-11-24 17:59:02 UTC. Debug ARM64 only; device install/runtime remains unverified.
+- Corrected stale STATUS statement that had left the combined build marked in progress.
+- Mandatory reminder: GitHub is the project memory. Catalog every new photo/file/archive/APK/reference and meaningful code change; preserve originals; record IDs, dimensions/size, SHA-256 where possible, purpose, derived relationship, storage location, commit, CI and verification. Before future work read all canonical docs and inspect branch/Actions. Never recreate the app because chat context was lost.
