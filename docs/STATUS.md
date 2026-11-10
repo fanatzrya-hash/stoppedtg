@@ -16,6 +16,14 @@
 - Artifact: `abysside-debug-arm64-v8a`, ID `13789790888`, 105,031,694 bytes; expires 2026-11-24 17:59:02 UTC.
 - APK is Debug ARM64. Successful CI does not prove physical-device installation, launcher icon rendering or navigation runtime behavior; those tests remain pending.
 
+## Аудит расширения шести кнопок
+
+- Создан [NAVIGATION_ACTIONS_AUDIT.md](NAVIGATION_ACTIONS_AUDIT.md) после повторного чтения `MainTabsUiHelper.java`, `AureliaSettingsActivity.java` и guarded-патча `MainTabsActivity`.
+- Зафиксировано важное различие: шесть native-вкладок и три отдельные плавающие кнопки Saved/Archive/Plugins — сейчас это два разных механизма.
+- Нельзя просто добавить ID быстрых действий в `nav_tab_order`: текущий код трактует значения как индексы массива из шести native-вкладок (0..5).
+- Для объединения нужен общий стабильный ID действия, native item factory/dispatcher в `MainTabsActivity`, миграция старой настройки, устранение дубликатов быстрых кнопок и тестирование back stack/account/folder semantics.
+- Выбор произвольных действий и индивидуальный размер кнопок пока НЕ реализованы; аудит — подготовительный этап, не готовая функция.
+
 ## Проверка скачанного APK и точной иконки
 
 - Artifact `13789790888` скачан из GitHub Actions и проверен локально.
@@ -87,7 +95,8 @@
 
 1. Провести точечный аудит оставшихся `Nagram X` строк в APK resources и определить, какие из них реально видимы пользователю.
 2. Установить ARM64 Debug APK на физическое устройство и проверить запуск, adaptive icon, порядок вкладок, сохранение настроек и реальные переходы.
-3. После device-проверки реализовать выбор шести действий из пула и настройку размера кнопок; отдельно проверить hide-on-scroll.
+3. Реализовать смешанную модель шести слотов по плану `NAVIGATION_ACTIONS_AUDIT.md`: IDs действий, миграция старого порядка, выбор действий, размер и защита от дубликатов.
+4. Отдельно проверить hide-on-scroll и продолжить арабский Hidden Vault на существующих upstream API.
 4. Продолжить отдельный арабский Hidden Vault поверх проверенных upstream passcode API; не заявлять шифрование локальных данных.
 5. Complete Hidden Vault, per-account locks, global lock and recovery.
 6. Reconcile composer, three separate settings sections, theme controls and plugin profiles.
