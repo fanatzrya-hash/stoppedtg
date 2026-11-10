@@ -1,3 +1,12 @@
+## 2026-11-10 — CI branding patcher started; package identity audit expanded
+
+- Run `42892227821` (commit `a20e736a988f18fd2603881ece6e74d45ecf5cfb`) started for the branded ExteraGram baseline.
+- Checkout, pinned-source verification, guarded branding patcher, resource guard, JDK and Android SDK setup all passed. Gradle ARM64 build is still in progress; no artifact from this run is confirmed yet.
+- The `custom/**` push path was verified by the run trigger; ISSUE-0008 closed.
+- Package audit found no Firebase app client for `com.abysside.messenger` in the upstream standalone Google Services config. Changing applicationId now would require a new Firebase config or a separately validated Firebase-disabled build; ISSUE-0024 added.
+- Issue register now contains 24 records. ISSUE-0003 and ISSUE-0007 remain in progress until Gradle and artifact checks complete.
+
+---
 ## 2026-11-10 — Первый guarded branding patcher Abysside
 
 - Добавлен `custom/apply_abysside_patches.py`, закреплённый за точным upstream commit `1ef789d2b3098d35f361988b86286bdfa3299dab`.
