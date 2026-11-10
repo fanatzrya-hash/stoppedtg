@@ -1,3 +1,9 @@
+## 2026-11-10 — Добавлено мелкое замечание workflow
+
+- ISSUE-0026 P3: display name upload step пока говорит `Upload ExteraGram baseline APK`, тогда как artifact уже называется `abysside-branded-arm64-debug`.
+- Исправить подпись в следующем workflow update, не отменяя текущую сборку.
+
+---
 ## 2026-11-10 — Полная синхронизация STATUS и handoff
 
 - `docs/STATUS.md` переписан по фактическому состоянию: successful branded run 42892227821, artifact metadata, package ID, debug certificate, открытые P1 blockers и current navigation API run 42895042462.
