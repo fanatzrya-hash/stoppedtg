@@ -1,3 +1,9 @@
+# ОБЯЗАТЕЛЬНАЯ ИНСТРУКЦИЯ ДЛЯ НОВОГО ЧАТА
+
+При любом новом диалоге или после очистки истории первым открыть и полностью прочитать `docs/START_HERE.md`. Это handoff проекта Abysside на ExteraGram, а не случайные документы. Затем сверить `docs/PROJECT.md`, `docs/STATUS.md`, `docs/CHANGELOG.md`, текущий HEAD и GitHub Actions. Не начинать проект заново и не использовать память чата вместо репозитория.
+
+---
+
 # Abysside — persistent project state
 
 Last updated: 2026-11-10 21:05 UTC
