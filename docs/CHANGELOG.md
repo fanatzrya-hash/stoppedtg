@@ -1,3 +1,11 @@
+## 2026-11-10 — Проверен lifecycle загрузки Python-плагинов
+
+- По ExteraGram 12.10.6 проверена цепочка `ExteraConfig.init()` → `PluginsController.init()` → `PythonPluginsEngine.init()` → `initSdk()` → `plugin_settings.init()` → `loadPlugins()`.
+- Сканирование, validation и load `.py` выполняются на `pluginsQueue`; completion callback возвращается на UI thread.
+- Таймер 5000ms относится к запланированному update check, а не к доказанной паузе загрузки плагинов. Имеющиеся `PYTHON_INIT` сообщения не дают длительности этапов.
+- Обновлены upstream audit и ISSUE-0012: следующий корректный шаг — добавить monotonic timing и сравнить холодный старт с 0/1/5/10+ плагинами, не менять lifecycle без измерений.
+
+---
 ## 2026-11-10 — Навигация ExteraGram: точная модель шести визуальных вкладок
 
 - По commit `1ef789d2b3098d35f361988b86286bdfa3299dab` проверены `MainTabsActivity`, `MainTabsLayout` и `MainTabsUiHelper`.
