@@ -72,3 +72,5 @@
 - Пакет исходной baseline сборки пока `com.exteragram.messenger`, а не `com.abysside.messenger`; отдельная установка не подтверждена.
 - Обнаружены открытые риски по signing config и отсутствующему patcher/overlay integration. См. `docs/UPSTREAM_AUDIT_2026-11-10.md`.
 - Не продолжать функциональные патчи, пока не выбран и не проверен компилируемый upstream baseline.
+
+- Дополнительный аудит CompactNavPlus reference: найден встроенный DEX/runtime loader; использовать только как статический источник поведения, не переносить DEX.
