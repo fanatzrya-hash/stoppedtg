@@ -1,3 +1,14 @@
+## 2026-11-10 — Сверка реестра и успешной контрольной сборки
+
+- Проверены workflow и реальные метаданные GitHub Actions: текущий workflow собирает официальный ExteraGram commit `1ef789d2b3098d35f361988b86286bdfa3299dab` (12.10.6).
+- Run `42888629423` завершился `success`; checkout, resource guard, JDK, Android SDK, Gradle ARM64 build и upload artifact прошли.
+- Artifact `exteragram-arm64-baseline`, ID `13798296287`, 150130503 bytes, SHA-256 `4bda9e8baaf23c3e50e38a3dc4d4d70f3d4354e1d6daa2a3e09f5fc252117835`; expires `2026-11-17T19:58:20Z`.
+- Это ExteraGram baseline, не Abysside: overlay не применяется, package ID не изменён, установка/запуск на устройстве не проверены.
+- Более новый commit `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` остаётся failing: run `42885319247`, 721 Java errors в 17 файлах.
+- ISSUE-0013 обновлена: P0 → P1, так как компилируемая контрольная база существует, но обновление upstream и собственная интеграция остаются незавершёнными.
+- Реестр проблем уже содержит 22 записи; сохранён без дублирования и потери истории.
+
+---
 ## 2026-11-10 — Успешная контрольная сборка fallback baseline
 
 - Run 42888629423 завершился success на официальном ExteraGram commit 1ef789d2b3098d35f361988b86286bdfa3299dab (12.10.6).
