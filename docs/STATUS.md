@@ -29,7 +29,7 @@
 - `.github/workflows/build-android.yml` собирает только ExteraGram ARM64 baseline. Overlay не применяется.
 - Это контрольная сборка исходной платформы, не готовый Abysside APK.
 - Собственные функции пока находятся в требованиях и roadmap, а не в активном приложенческом коде.
-- После очистки запущен GitHub Actions run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) на актуальном commit workflow. На последней проверке checkout официального upstream выполнялся; Gradle build ещё не начался. Успешная сборка ExteraGram baseline пока не подтверждена.
+- GitHub Actions run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) завершился с ошибкой на `:TMessagesProj:compileDebugJavaWithJavac`: 721 Java errors в 17 файлах; APK не создан. Подробная запись ISSUE-0013.
 - Установка и проверка на реальном устройстве не выполнены.
 
 ## Проверка очистки и CI
@@ -38,13 +38,13 @@
 - В ходе повторной проверки найдены устаревшие упоминания в `docs/PROJECT.md`, `docs/features/FEATURES_AND_ROADMAP_2026-11-10.md`, `PROJECT_STATE.md`, `docs/STATUS.md` и `docs/CHANGELOG.md`; они исправляются в текущем аудите.
 - В `custom/overlay/` нет Java/Kotlin/XML-кода; сохранены один фирменный WebP-ресурс и README.
 - В `.github/workflows/` остался только `build-android.yml`, который отдельно клонирует и checkout-ит закреплённый commit официального ExteraGram.
-- GitHub Actions run `42885081677`: baseline build запущен после очистки; на момент записи выполняется checkout upstream, Gradle ещё не запускался.
+- GitHub Actions run `42885081677` отменён. Он не является успешной проверкой.
 
 ## Журнал проблем
 
 - Реестр проблем и мелких замечаний: [docs/issues/ISSUES.md](issues/ISSUES.md).
 - Правила ведения реестра: [docs/issues/README.md](issues/README.md).
-- При первичной сверке зарегистрировано 12 проблем/рисков; исправления не считаются закрытыми до повторной проверки.
+- При первичной сверке зарегистрировано 13 проблем/рисков; ISSUE-0013 блокирует создание APK. Исправления не считаются закрытыми до повторной проверки.
 
 ## Аудит исходной платформы
 
