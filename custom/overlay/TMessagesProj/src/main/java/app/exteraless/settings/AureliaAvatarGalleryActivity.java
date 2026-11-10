@@ -157,7 +157,7 @@ public final class AureliaAvatarGalleryActivity extends BaseFragment {
             }
             output.flush();
         } catch (IOException error) {
-            showError("Не удалось сохранить изображение аватара.");
+            showError("تعذر حفظ الصورة الرمزية.");
             return;
         }
         MediaController.PhotoEntry entry = new MediaController.PhotoEntry(
