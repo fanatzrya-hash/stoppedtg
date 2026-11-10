@@ -369,7 +369,9 @@ plugin_startup_new = """    public void rescanAndLoadEnabled() {
         String identity = ((plugin.id == null ? "" : plugin.id) + " "
                 + (plugin.name == null ? "" : plugin.name) + " "
                 + (plugin.description == null ? "" : plugin.description)).toLowerCase(Locale.ROOT);
-        if (identity.matches("(?s).*\\b(theme|appearance|navigation|bottom|tabs|glass|style|animation|ui)\\b.*")) {
+        if (identity.contains("theme") || identity.contains("appearance") || identity.contains("navigation")
+                || identity.contains("bottom") || identity.contains("tabs") || identity.contains("glass")
+                || identity.contains("style") || identity.contains("animation") || identity.contains("ui")) {
             priority += 20;
         }
         return priority;
