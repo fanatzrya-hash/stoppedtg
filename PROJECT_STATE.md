@@ -1,6 +1,6 @@
 # Abysside — persistent project state
 
-Last updated: 2026-11-10 20:05 UTC
+Last updated: 2026-11-10 20:15 UTC
 
 This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
 
@@ -402,3 +402,27 @@ Safety note: if every account is hidden, the currently selected account remains 
 ### Current CI
 - Run `42854358059` is in progress for `df99ad90d6876e1b587e9ff9aa7cf6bcd11c3b05`: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42854358059
 - It is currently in checkout; patch validation and Java compilation have not yet run.
+
+
+## Plugin startup delay investigation and first optimization — 2026-11-10
+
+Recovered user-reported performance issue: with many installed Extragram plugins, the normal interface appears first and plugin effects apply roughly five seconds later. This must be improved; it is not a cosmetic request.
+
+### Verified upstream cause
+- `PluginsController.init()` starts Chaquopy/Python asynchronously from `ApplicationLoader.onCreate`, then calls `rescanAndLoadEnabled()` after the interpreter starts.
+- `rescanAndLoadEnabled()` rescans plugin metadata and synchronously invokes `loadPluginInternal()` for every enabled plugin in one sequential loop on the plugin-engine executor. Each plugin import and `on_plugin_load` can add latency.
+- The Python engine already logs interpreter startup time; plugin loading previously had no per-plugin startup timing, so there was no way to identify the slow plugins.
+- Metadata has a persisted cache keyed by path/size/mtime; do not remove it. The user-visible delay is primarily after Python startup while enabled plugins initialize.
+
+### Implemented in guarded build patch
+- Replaced arbitrary startup iteration with a deterministic UI-first order: plugins declaring `ui` or `native` permissions, or whose identity indicates theme/appearance/navigation/bottom/tabs/glass/style/animation/UI, are prioritized.
+- Preserved dependency ordering by walking each plugin's declared `requires` dependencies before the dependent plugin.
+- Added per-plugin startup timing and aggregate scan/load/total timing to FileLog. No enabled plugin is disabled or skipped.
+- This is an optimization and diagnostic first pass. It does not yet prove that the five-second delay is eliminated; timing logs must be checked after a real cold launch.
+- Source patch is in `custom/apply_aurelia_patches.py`, commit `eb2b1a76dd4fe2cb3b1409ce9a17ec349fa08396`.
+
+### Current CI
+- Run `42854832654` is in progress for commit `eb2b1a76dd4fe2cb3b1409ce9a17ec349fa08396`: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42854832654
+- At the time of this entry it is still checking out pinned source; patch validation and Gradle have not run.
+
+Next: verify patch applies and compiles; then capture plugin startup timings on a cold launch. If UI plugins still take too long, move Abysside's own appearance/navigation effects fully native (already underway) and consider an explicit user-configurable critical-plugin list rather than blindly loading everything first.
