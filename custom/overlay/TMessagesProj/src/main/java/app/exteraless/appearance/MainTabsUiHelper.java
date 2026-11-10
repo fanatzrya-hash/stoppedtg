@@ -261,6 +261,51 @@ public final class MainTabsUiHelper {
     private static final String KEY_QUICK_ARCHIVE = "nav_quick_archive";
     private static final String KEY_QUICK_PLUGINS = "nav_quick_plugins";
     private static final String KEY_QUICK_SHIMMER = "nav_quick_shimmer";
+    private static final String KEY_TAB_ORDER = "nav_tab_order";
+
+    /** Returns a validated permutation of the six existing native tab slots. */
+    public static int[] getAureliaTabOrder() {
+        final int[] defaults = {0, 1, 2, 3, 4, 5};
+        final SharedPreferences prefs = quickPreferences();
+        if (prefs == null) return defaults;
+        final String raw = prefs.getString(KEY_TAB_ORDER, "");
+        if (raw == null || raw.trim().isEmpty()) return defaults;
+        final String[] parts = raw.split(",");
+        if (parts.length != defaults.length) return defaults;
+        final int[] order = new int[defaults.length];
+        final boolean[] seen = new boolean[defaults.length];
+        try {
+            for (int i = 0; i < parts.length; i++) {
+                final int value = Integer.parseInt(parts[i].trim());
+                if (value < 0 || value >= defaults.length || seen[value]) return defaults;
+                seen[value] = true;
+                order[i] = value;
+            }
+            return order;
+        } catch (NumberFormatException ignored) {
+            return defaults;
+        }
+    }
+
+    public static void setAureliaTabOrder(int[] order) {
+        if (order == null || order.length != 6) return;
+        final boolean[] seen = new boolean[6];
+        final StringBuilder value = new StringBuilder();
+        for (int i = 0; i < order.length; i++) {
+            final int slot = order[i];
+            if (slot < 0 || slot >= 6 || seen[slot]) return;
+            seen[slot] = true;
+            if (i > 0) value.append(',');
+            value.append(slot);
+        }
+        final SharedPreferences prefs = quickPreferences();
+        if (prefs != null) prefs.edit().putString(KEY_TAB_ORDER, value.toString()).apply();
+    }
+
+    public static void resetAureliaTabOrder() {
+        final SharedPreferences prefs = quickPreferences();
+        if (prefs != null) prefs.edit().remove(KEY_TAB_ORDER).apply();
+    }
     private static WeakReference<QuickActionController> activeQuickActions = new WeakReference<>(null);
 
     private static SharedPreferences quickPreferences() {
