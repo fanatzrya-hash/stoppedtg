@@ -2,24 +2,29 @@
 
 ## Explicitly selected icon
 
-The user's confirmed selection is the **second row, third column** in the 5×5 grid image:
-- Source: `1000053938(2).png`
+The user's confirmed selection is the **second row, third column** in the 5×5 grid:
+- Source image: `1000053938(2).png`
 - Library file ID: `file_0000000069b481f4bb756531402eb2fc`
 - Dimensions: 1536 × 1536; 257,112 bytes.
-- Selected design: a black rounded-square tile with a pale thorn-like eye emblem.
-- The original grid remains preserved in the user's Library. Its exact binary is not yet committed to GitHub.
+- Selected design: black rounded-square tile with a pale thorn-like eye emblem.
+- Crop used for Android derivative: source pixels `x=630..935, y=330..615`; the complete rounded tile is preserved and padded to square (no replacement artwork generated).
 
-## Separate obsidian-eye reference (not the confirmed grid selection)
+## Android launcher derivative (now corrected)
+
+- Resource: `custom/overlay/TMessagesProj/src/main/res/drawable-nodpi/abysside_obsidian_eye.webp`
+- 512 × 512 WebP; 10,286 bytes.
+- SHA-256: `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`.
+- Source: exact second-row/third-column grid tile above.
+- Commit: `36b77bad6a90f66ba9748dc7bd7438e301397683`.
+- Adaptive foreground `drawable/aurelia_eye_foreground.xml` references `@drawable/abysside_obsidian_eye`.
+- CI run for this icon and the six-tab order changes: [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335), in progress at last check. Build/runtime verification is still pending.
+
+## Separate obsidian-eye reference (not the selected grid tile)
 
 - File: `Готический глаз в треснувшем обсидиане.png`
 - Library file ID: `file_0000000062908212a06eb3fb4c1919cb`
 - Dimensions: 1229 × 1280; 1,704,385 bytes.
 - SHA-256: `222b5d95a7fe0df7d836d5b07d33e2abb41582df2f7ae8cdeb8550b8e1490368`.
-- This is a distinct cracked-obsidian eye design; preserve it as an additional user asset, not a substitute for the explicit grid selection.
+- Preserve as an additional user-provided reference. It is not the exact chosen grid tile and must not replace it without explicit approval.
 
-## Existing Android derivative requiring audit
-
-- File: `custom/overlay/TMessagesProj/src/main/res/drawable-nodpi/abysside_obsidian_eye.webp`
-- 512 × 512 WebP, 22,456 bytes, SHA-256 `b19a7ea8b7bcc0675d710ecb03727456ac84d98a21f12923157767bb4d69a7bb`.
-- Previous documentation says this was center-cropped from the separate obsidian PNG. It therefore must not be considered the final selected icon until replaced with a derivative from the second-row/third-column grid tile.
-- Keep the original source images unchanged. Record each derivative's source file ID, crop and SHA-256.
+The original grid and separate PNG remain preserved in the user's Library. The corrected 512×512 derivative is committed in GitHub.
