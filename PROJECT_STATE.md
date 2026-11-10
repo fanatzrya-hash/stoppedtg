@@ -522,3 +522,12 @@ Initial docs commits:
 - `docs/CHANGELOG.md`: `84a18dd958b3ebef7190668ed8bb4a38d91416e7`
 
 Latest CI remains failed on three unresolved `R.drawable` references in `MainTabsUiHelper.java`; see `docs/STATUS.md`. Do not claim a current APK artifact exists.
+
+
+## User-approved feature roadmap and documentation sync — 2026-11-10
+
+The user clarified that GitHub file persistence is the most important workflow requirement; the primary product goal is a working APK, while source code, resources, current technical information and detailed project records must be maintained in parallel in organized folders. The user's wording and all eight new feature directions are preserved in docs/features/FEATURES_AND_ROADMAP_2026-11-10.md.
+
+New requirements: selectable launcher disguise (example: calculator icon/name); own Abysside theme/interface; privacy journal for hidden/saved-deleted/read-without-receipt events; one-tap plugin profiles (Work/Privacy/Minimum/custom); dedicated Abysside plugin recommendations section from the user's channel; per-chat privacy rules (Ghost vs normal); glass transparency/glow/outline color controls (silver/blue/purple); customizable six-button bottom navigation (selection/order/size/hide-on-scroll). None of these are claimed complete. Privacy journal must distinguish verified client events from estimates/unknown server-side facts; launcher disguise must not claim system-wide invisibility.
+
+Compile fix: commit 2ceb3c5018cfd748b1d1358e282975917f91b8ca updated custom/overlay/TMessagesProj/src/main/java/app/exteraless/appearance/MainTabsUiHelper.java with org.telegram.messenger.R import and verified upstream drawable IDs msg_saved_solar, msg_archive_solar, msg_plugins_solar. CI run 42862500897 is in progress; no APK is confirmed yet.
