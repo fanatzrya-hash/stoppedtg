@@ -10,17 +10,17 @@
 |---|---|---|---|
 | ISSUE-0001 | P2 | Устаревшая документация о ресурсах и overlay | Закрыто — проверка пройдена |
 | ISSUE-0002 | P2 | Посторонние названия в проектных требованиях | Закрыто — проверка пройдена |
-| ISSUE-0003 | P1 | Отсутствует рабочий patcher Abysside | Обнаружено |
+| ISSUE-0003 | P1 | Отсутствует рабочий patcher Abysside | В работе — создан, CI не подтверждён |
 | ISSUE-0004 | P1 | В репозитории нет исходного дерева Android-платформы | Подтверждено как текущая архитектура; контроль overlay не выполнен |
 | ISSUE-0005 | P1 | Устаревший статус нижней панели и старый CI run | Закрыто — проверка пройдена |
 | ISSUE-0006 | P2 | Оригиналы части изображений находятся только в Library | Обнаружено |
-| ISSUE-0007 | P1 | CI workflow не применяет overlay | Обнаружено |
-| ISSUE-0008 | P3 | CI push-trigger не отслеживает изменения custom/** | Обнаружено |
+| ISSUE-0007 | P1 | CI workflow не применяет overlay | В работе — вызов patcher добавлен, CI не подтверждён |
+| ISSUE-0008 | P3 | CI push-trigger не отслеживает изменения custom/** | Исправлено — требуется проверка CI |
 | ISSUE-0009 | P1 | APK baseline использует package ID исходной платформы | Обнаружено |
 | ISSUE-0010 | P1 | Upstream содержит общий signing key/password | Обнаружено |
 | ISSUE-0011 | P2 | Шесть tab views не равны шести независимым страницам/действиям | Обнаружено |
 | ISSUE-0012 | P2 | Нужен измеряемый аудит последовательной загрузки Python-плагинов | В работе |
-| ISSUE-0013 | P0 | Закреплённый upstream не компилируется: 721 Java errors | Обнаружено |
+| ISSUE-0013 | P1 | Новый upstream не компилируется: 721 Java errors; fallback 12.10.6 собирается | Частично разблокировано |
 | ISSUE-0014 | P2 | CI resource guard был слишком строгим для старого upstream | Закрыто — проверка пройдена |
 | ISSUE-0015 | P1 | V3 navigation view не импортирует android.graphics.Path | Обнаружено |
 | ISSUE-0016 | P1 | MainTabsActivity.patch имеет некорректные unified-diff hunks | Обнаружено |
@@ -61,10 +61,11 @@
 - Дата: 2026-11-10
 - Приоритет: P1
 - Область: custom/
-- Наблюдение: ранее ожидавшийся путь старого patcher отсутствует (GitHub Contents API вернул 404). Путь custom/apply_abysside_patches.py упоминается в инструкции как будущий, но файла пока нет.
+- Наблюдение: старый patcher отсутствует. 2026-11-10 создан `custom/apply_abysside_patches.py` (commit `e213e6b4fbe56c673478de3346cd75bc96d1ed52`), затем добавлена защита от использования upstream keystore в debug signing (commit `a20e736a988f18fd2603881ece6e74d45ecf5cfb`). Patcher закреплён за upstream commit 12.10.6 и пока реализует только первый слой брендинга: Arabic launcher label и выбранную иконку.
 - Влияние: пока нет механизма, который накладывает собственные изменения Abysside на исходники ExteraGram; контрольный workflow не интегрирует пользовательские функции.
-- Решение: не создавать патчер наугад. Сначала проверить закреплённый upstream commit, дерево исходников, Gradle-модули, ресурсы и точные точки интеграции; затем написать guarded patcher с проверками ожидаемого контекста.
-- Статус: Обнаружено.
+- Решение: продолжить guarded patcher по этапам. Первый branding patch проверяет upstream commit и SHA-256 иконки, затем обновляет две строки и launcher icon; перед расширением patcher требуется CI-проверка.
+- Статус: В работе. Patcher создан, но ещё не прошёл CI; функциональные патчи и отдельный package ID не реализованы.
+- Последние связанные коммиты: `e213e6b4fbe56c673478de3346cd75bc96d1ed52`, `a20e736a988f18fd2603881ece6e74d45ecf5cfb`.
 
 ## ISSUE-0004 — Исходное дерево Android-платформы не хранится в активном репозитории
 
@@ -102,10 +103,10 @@
 - Дата: 2026-11-10
 - Приоритет: P1
 - Область: .github/workflows/build-android.yml
-- Наблюдение: workflow клонирует и собирает официальный ExteraGram baseline, но не копирует custom/overlay/ и не запускает patcher.
+- Наблюдение: изначально workflow собирал только официальный baseline. Теперь добавлен вызов `custom/apply_abysside_patches.py` перед resource guard и Gradle build; он применяет брендинг-слой, а не все пользовательские функции.
 - Влияние: успешный APK этого workflow будет только контрольной сборкой ExteraGram, а не Abysside.
-- Решение: после появления проверенного overlay добавить этап применения overlay и проверки ожидаемых файлов/патчей; назвать artifact так, чтобы не путать baseline и Abysside.
-- Статус: Обнаружено.
+- Решение: получить CI run после интеграции, проверить patcher output, APK artifact и package metadata. Затем расширять overlay по одному функциональному этапу.
+- Статус: В работе. Workflow step добавлен в commit `b3fb3e62d3a523c09bb4f511a06c0a6e44185b34`; новый CI run с patcher пока не подтверждён.
 
 ## ISSUE-0008 — Push-trigger не отслеживает изменения custom/**
 
@@ -114,8 +115,8 @@
 - Область: .github/workflows/build-android.yml
 - Наблюдение: path filter для push содержит только файл workflow. Изменения overlay/patcher не запускают контрольную сборку автоматически.
 - Влияние: можно внести изменение кода и не получить CI-проверку, если workflow не менялся.
-- Решение: при переводе workflow с baseline на реальную сборку Abysside добавить custom/** и необходимые файлы в paths. Не расширять триггер преждевременно, пока workflow всё равно не применяет overlay.
-- Статус: Обнаружено.
+- Решение: добавлен `custom/**` в push path filter workflow.
+- Статус: Исправлено в workflow — требуется проверка CI. Коммит `b3fb3e62d3a523c09bb4f511a06c0a6e44185b34`.
 
 ---
 
@@ -129,6 +130,7 @@
 - Приоритет: P1
 - Область: upstream gradle.properties, TMessagesProj_AppStandalone/build.gradle, build workflow
 - Наблюдение: закреплённый upstream задаёт APP_PACKAGE=com.exteragram.messenger. Standalone build.gradle напрямую использует APP_PACKAGE как applicationId. Наше требование Abysside — отдельный пакет com.abysside.messenger — пока не внедрено.
+- Дополнительная проверка 2026-11-10: `APP_PACKAGE` используется как `applicationId`, но основной manifest содержит package-bound permissions, taskAffinity и authorities с `com.exteragram.messenger`. Часть `com.exteragram.messenger.*` значений — имена Java component classes, их нельзя механически заменять. Требуется раздельный аудит и проверка merged manifest.
 - Влияние: baseline APK будет иметь идентификатор исходного приложения и может конфликтовать с установленным оригинальным клиентом; отдельная установка Abysside не подтверждена.
 - Решение: при создании патчера переопределить package/applicationId и проверить все provider authorities, permissions, deep links, manifest placeholders, Firebase конфигурацию и app-specific paths. После этого проверить APK package через aapt/apkanalyzer и установку рядом с оригиналом.
 - Статус: Обнаружено.
@@ -139,6 +141,7 @@
 - Приоритет: P1
 - Область: upstream gradle.properties, TMessagesProj/config/release.keystore, TMessagesProj_AppStandalone/build.gradle
 - Наблюдение: публичный закреплённый upstream содержит release.keystore и открытые значения signing password/alias. Standalone debug/release signing config ссылается на этот keystore.
+- Дополнительная проверка 2026-11-10: standalone Gradle config явно привязывал debug и release к `TMessagesProj/config/release.keystore`. Patcher удаляет custom debug signing block и explicit debug signing assignment, чтобы debug variant использовал стандартный debug key Android Gradle Plugin. Release/standalone variants пока требуют отдельного собственного keystore; upstream signing config не использовать для релиза.
 - Влияние: подпись APK этим ключом не обеспечивает уникальную идентичность Abysside и не должна использоваться для собственного релиза. Ключ не должен копироваться в наш репозиторий.
 - Решение: для Abysside создать собственный keystore вне Git и подключать его только через защищённые GitHub Secrets/локальные секреты. Для CI debug использовать отдельную безопасную debug signing config. Никогда не коммитить keystore или пароли.
 - Статус: Обнаружено.
@@ -166,7 +169,7 @@
 ## ISSUE-0013 — Закреплённый upstream не компилируется
 
 - Дата: 2026-11-10
-- Приоритет: P0
+- Приоритет: P1
 - Область: официальный ExteraGram commit de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480; задача :TMessagesProj:compileDebugJavaWithJavac
 - Наблюдение: GitHub Actions run 42885319247 завершился failure. Checkout upstream, удаление дублирующего AnalyticsInfo, установка JDK и Android SDK прошли успешно. Gradle завершился на compileDebugJavaWithJavac с 721 ошибкой в 17 Java-файлах. Наиболее крупные группы: FormattedTranslation.java — 410; ApiController.java — 204; PluginAnalyzer.java — 27; ReplaceIconBottomSheet.java — 22. В логах и исходниках видны невалидные токены вида ?? r18, ?? r1, а также некорректные выражения/типовые заглушки.
 - Влияние: baseline APK не создан, overlay ещё не применялся. Нельзя считать выбранный commit рабочей базой для дальнейшей разработки.
@@ -270,3 +273,15 @@
 - Влияние: прямой перенос DEX/runtime injection создаёт ненужный риск совместимости, безопасности и диагностики; это не должно стать зависимостью Abysside.
 - Решение: оставить файл только как статический behavioral reference. Переносить лишь понятную логику действий и настройки, переписав её нативно на Java/Kotlin в overlay; DEX_B64, runtime loader и чужой plugin lifecycle не переносить.
 - Статус: Обнаружено; reference изолирован документацией.
+
+
+## ISSUE-0023 — Upstream audit содержал противоречивый статус контрольной сборки
+
+- Дата: 2026-11-10
+- Приоритет: P2
+- Область: docs/UPSTREAM_AUDIT_2026-11-10.md
+- Наблюдение: после успешного run `42888629423` отдельные абзацы продолжали утверждать, что fallback commit 12.10.6 ещё не собран.
+- Влияние: неверная handoff-информация могла блокировать дальнейшую разработку и вызывать повторные проверки.
+- Решение: раздел 6 синхронизирован с реальными run metadata и artifact; добавлены сведения о первом branding patcher и package-bound manifest references.
+- Коммит исправления: `c9cd9178b491b76a8b492dc1f9dca9b023659ed9`.
+- Статус: Исправлено — требуется повторная проверка.
