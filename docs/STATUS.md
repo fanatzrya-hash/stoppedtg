@@ -1,0 +1,67 @@
+# Abysside — STATUS
+
+Последнее обновление: 2026-11-10 UTC
+Репозиторий: [fanatzrya-hash/stoppedtg](https://github.com/fanatzrya-hash/stoppedtg)
+Ветка: `abysside/exteragram-base`
+
+## Кратко
+
+Проект существует и развивается в текущей ветке на базе закреплённого ExteraGram/exteraless. Не начинать заново. Последняя попытка CI прошла проверку workflow, применение патчей и подготовку окружения, но упала на Java-компиляции трёх ссылок на `R.drawable` в `MainTabsUiHelper.java`. APK для этого коммита не создан.
+
+## Сделано в исходниках (не означает runtime-проверку)
+
+- Настроено отдельное имя приложения `عيون الهاوية` и Application ID `com.abysside.messenger` в workflow.
+- В workflow мигрируются package-scoped ресурсы аккаунтов/контактов/shortcuts; companion media bridge остаётся `com.exteraless.app.mediabridge`.
+- Добавлена проверка итогового APK через `aapt dump badging` на package ID и арабский label.
+- Добавлены отдельные карточки/переходы настроек AyuGram, Extera и Abysside; арабские подписи: `أيوغرام`, `إكستيرا`, `عيون الهاوية`.
+- Переведены видимые custom labels Extera и часть AyuGram на арабский в default и ru-RU ресурсах.
+- Существуют нативная плавающая навигация `MainTabsUiHelper`, стеклянная поверхность composer, экран управления Abysside, контроллер иконок, стили и вспомогательные эффекты.
+- Добавлены быстрые настройки нижней панели (Saved / Archive / Plugins) и связанные preference controls; CI выявила ошибки ресурсов для этих трёх иконок.
+- Добавлены начальные действия Hidden Vault: глобальная блокировка, скрыть все аккаунты при условии индивидуального пароля для каждого, показать все аккаунты. Используются upstream `PasscodeHelper` API и `NotificationCenter.mainUserInfoChanged`.
+- В guarded patch исправлен лимит видимых слотов аккаунтов до 10; проверить все UI-пути добавления/переключения.
+- Добавлены UI-first приоритет загрузки плагинов, dependency-first обход и диагностические тайминги; пятисекундное улучшение ещё не доказано.
+
+## В процессе / требует проверки
+
+- Исправить ошибки ресурсов в `MainTabsUiHelper.java`: текущие компиляторные ошибки:
+  - строка 330: `R.drawable.msg_saved`;
+  - строка 331: `R.drawable.msg_archive`;
+  - строка 332: `R.drawable.msg_plugins`.
+  Компилятор сообщает `package R does not exist`. Проверить правильный пакет R/import и наличие ресурсов в pinned upstream. Использовать существующие подтверждённые ресурсы либо корректный импорт `org.telegram.messenger.R`; не подставлять случайные ресурсы.
+- После исправления запустить CI, проверить сборку и APK identity assertions.
+- Получить APK artifact, изучить manifest/package/label/icon/ABI/signature.
+- Проверить точную пользовательскую иконку и адаптивные launcher assets.
+- Сверить нижнюю панель с последними пользовательскими изображениями и исходником CompactNavPlus.
+- Восстановить и выборочно интегрировать composer-коммиты из исторических веток.
+- Довести Hidden Vault: отдельный UX, индивидуальные/общий замки, защита от потери доступа, реальные проверки аутентификации и тестирование account switching.
+- Проверить Firebase/FCM для нового package ID: google-services.json унаследован от upstream; простая замена package_name не подтверждает push.
+- Сохранить точные оригиналы пользовательского изображения глаза, CompactNavPlus и скриншотов в GitHub; пока attachment binaries остаются в исходном чате.
+- Убрать оставшиеся пользовательские строки Aurelia/Exteraless и полностью проверить арабский UI.
+- Проверить холодный запуск и тайминги плагинов.
+- Настроить стабильную release signing только через защищённые секреты, не коммитить keystore.
+
+## Последняя сборка
+
+- GitHub Actions run: [42856816387](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42856816387)
+- Commit: `9376bbde33c971924d2bf6dc9f3fcf70ad2cfb1b`
+- Result: **FAILURE**.
+- Успешно: checkout upstream, package/Arabic overrides, Python syntax validation, source patch application, установка JDK/Python/SDK/NDK.
+- Упало: `:TMessagesProj:compileDebugJavaWithJavac`.
+- Причина: три ссылки `R.drawable.msg_saved/msg_archive/msg_plugins` в `MainTabsUiHelper.java` не разрешаются.
+- APK identity verification и upload пропущены; artifact для этого запуска отсутствует.
+- Не путать с более ранней успешной baseline-сборкой [42844693913](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42844693913) (commit `d0b79fb5846cbaad049000a315098cf7dc21b33c`, ARM64 Debug artifact `aurelia-debug-arm64-v8a`, artifact ID `13778926676`, 105,008,813 bytes). Это старый baseline, он не подтверждает последние изменения и package identity.
+- Предыдущий APK `Abysside-13.1.1.apk` (~125 MB, universal, package `com.abysside.messenger`) упоминался в истории предыдущего чата, но файл не найден в текущем Library search. Не считать его текущим CI artifact.
+
+## Следующие шаги (порядок)
+
+1. Исправить R resource references в `MainTabsUiHelper.java`, сверив upstream resource package и imports.
+2. Повторно запустить CI; убедиться, что Java compilation проходит.
+3. Получить APK, проверить package ID, Arabic app label, icon resources, ABI и certificate.
+4. Продолжить аудит нижней панели и composer, сверяя с файлами пользователя.
+5. Завершить Hidden Vault с корректными recovery/safety сценариями.
+6. Проверить плагины на холодном запуске по логам.
+7. После каждого этапа обновлять STATUS и CHANGELOG; PROJECT/PROJECT_STATE обновлять при изменении решений.
+
+## Протокол сессии
+
+В новом чате сначала прочитать `docs/PROJECT.md`, этот файл и `docs/CHANGELOG.md`, затем `PROJECT_STATE.md` и referenced docs. Сообщить пользователю краткий handoff. Каждый значимый этап сохранять в GitHub. В конце каждого ответа указывать, можно ли продолжать работу, или конкретный блокер.
