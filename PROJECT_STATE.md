@@ -126,3 +126,14 @@ Not yet verified / not complete:
 - Preserved the existing settings behavior, preference keys, click handlers, and Telegram/AyuGram integrations; this milestone is localization only, not a claim that the three settings areas or hidden vault are complete.
 - Not yet built or runtime-verified after this change. Next: add the distinct Extera and Abysside settings destinations, implement secure account vault/locks, reconcile composer work, integrate the exact uploaded eye artwork and run CI.
 - User reiterates: implement the previously approved ideas and persist every meaningful step in GitHub. Never restart; update this file in the same milestone as source changes.
+
+
+## User-requested session status protocol (2026-11-10)
+
+At the end of every assistant update to the user, explicitly state one of:
+1. **Можно продолжать работу** — no blocking operation; continue immediately.
+2. **Пока нельзя продолжать изменения** — name the concrete blocker (for example, an active APK build or missing required input) and say what can still be done safely.
+
+Do not use status 2 merely because a build is running if independent work is safe. A GitHub Actions build checks out a fixed commit, so later commits do not mutate the already-running build; however, avoid claiming that the running APK contains later commits. When a build is active, report its run URL and exact commit SHA. Once complete, record conclusion and artifact details. Continue safe independent audit/implementation work where possible.
+
+Persistence rule reaffirmed: after every meaningful code, design, build, test, or decision milestone, update this file and relevant docs in GitHub. Include exact commit SHA, workflow run, artifact ID/link, and test outcome where available. Every future session must read this protocol before work.
