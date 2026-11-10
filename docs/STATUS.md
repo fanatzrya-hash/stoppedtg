@@ -1,6 +1,13 @@
 # Abysside — STATUS
 
 Последнее обновление: 2026-11-10 UTC
+
+## Документация проекта
+- [PROJECT.md](PROJECT.md) — создан, commit `45881b15bc9b234c9b963002922c0923bbcdcae9`.
+- [STATUS.md](STATUS.md) — создан, commit `1380b7f59c2cd08760fca96f1ddd36cd0efbb936`.
+- [CHANGELOG.md](CHANGELOG.md) — создан, commit `84a18dd958b3ebef7190668ed8bb4a38d91416e7`; позднее дополнен точными SHA.
+- Handoff-ссылки добавлены в `PROJECT_STATE.md` (commit `035a55d1f1948213ce76d5112d6f52353e65e1b0`) и `README.md` (commit `c20b04986d0cce466132dba9059bda1957e6af7b`).
+- Последнее обновление журнала: commit `4ab998f860c5c7b2f9af0cd26c11447dd80dfeda`.
 Репозиторий: [fanatzrya-hash/stoppedtg](https://github.com/fanatzrya-hash/stoppedtg)
 Ветка: `abysside/exteragram-base`
 
