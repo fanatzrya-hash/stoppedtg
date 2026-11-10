@@ -1,6 +1,6 @@
 # Abysside — persistent project state
 
-Last updated: 2026-11-10 (UTC)
+Last updated: 2026-11-10 19:04 UTC
 
 This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
 
@@ -137,3 +137,46 @@ At the end of every assistant update to the user, explicitly state one of:
 Do not use status 2 merely because a build is running if independent work is safe. A GitHub Actions build checks out a fixed commit, so later commits do not mutate the already-running build; however, avoid claiming that the running APK contains later commits. When a build is active, report its run URL and exact commit SHA. Once complete, record conclusion and artifact details. Continue safe independent audit/implementation work where possible.
 
 Persistence rule reaffirmed: after every meaningful code, design, build, test, or decision milestone, update this file and relevant docs in GitHub. Include exact commit SHA, workflow run, artifact ID/link, and test outcome where available. Every future session must read this protocol before work.
+
+
+## Full-context recovery audit — 2026-11-10 19:04 UTC
+
+This section was added after a full GitHub branch/history review. It supersedes older contradictory README/status notes where they disagree with verified current state.
+
+### Verified repository state
+- Active branch: `abysside/exteragram-base`, head at audit time: `a5109670dd6808b994491bda284d41743f9148d4`.
+- Other preserved branches: `aurelia/development` (head `6a56a251d71934772ec8697e841b841adfec9629`), `aurelia/chat-composer-foundation` (head `c1e75be0d2876d4ec7c2ef64a2457b85b5592927`), `aurelia/icons` (head `1367b207f607d6e970f9c08a3285c2e2dce0c88d`), `aurelia/quality` (head `843183235e2a5c3ee8c51a44aee9fc93aa769daa`), and `main` (head `d7add922dfb3806817432c85220708cb52759bfb`). Do not delete or overwrite these branches.
+- Existing custom overlay files include `MainTabsUiHelper.java`, `AureliaChatSurface.java`, `AureliaSettingsActivity.java`, `AureliaAvatarGalleryActivity.java`, `LauncherIconController.java`, `AureliaStyle.java`, `AureliaPerformance.java`, and related drawable resources.
+- Prior composer branch contains commits for a black-glass composer, guarded source patch, controls, compact layout, settings integration and performance policy. The current build applies `custom/apply_aurelia_patches.py`; reconcile branch changes and patch output before porting to avoid duplicate/conflicting edits.
+- `aurelia/development` contains a substantial series of visual/settings commits, including graphite palette, shimmer, dialog outlines, eye style and settings rows. These are historical source work and need selective comparison; do not assume they are all present in current branch.
+
+### Current workflow status at audit time
+- Run `42850142203` is still `in_progress`, building commit `0d0d554135efc0d69b8713a96b670733efcccb83`: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42850142203
+- It does NOT include documentation commits made after `0d0d554`.
+- Previous run `42844693913` completed successfully for commit `d0b79fb5846cbaad049000a315098cf7dc21b33c`; it produced the debug artifact recorded earlier. This is not proof that the latest localization commit built.
+
+### Important inconsistency found and correction required
+- The current README still contains legacy Aurelia branding and states that the app package remains `com.exteraless.app`; it also describes the app label as Aurelia. These statements conflict with the user's desired Abysside identity and with earlier conversation claims about a repackaged `com.abysside.messenger` APK.
+- The actual current APK manifest/package/application label have not yet been inspected. Do not claim the active workflow artifact has package ID `com.abysside.messenger` until verified. Decide package ID only after inspecting actual manifest, Firebase/push implications and install/update requirements.
+- README must be corrected to distinguish the desired identity from what has actually been built and verified.
+
+### User requirements recovered from prior conversations
+- A usable installable result is the priority; user accepts a new signing key and clean install if the previous key cannot be recovered. Do not let update-signature continuity block delivery, but clearly warn that a new key means the APK cannot update an install signed by a different key.
+- The user wants a standalone Abysside Telegram-derived client, based on ExteraGram 13.1.1 / compatible exteraless source, with AyuGram features including Ghost Mode, Account Cloak and original Abysside features. Presence of upstream code is not enough; audit and test feature behavior.
+- Preserve the 10-account capacity found in upstream unless the user later changes that requirement.
+- Separate app data/cache from the original client. Do not overwrite or mutate the original app.
+- Three separate settings sections remain approved: AyuGram, Extera, Abysside.
+- Hidden-account design: select one or multiple accounts to hide, hide all if desired, per-account lock and global lock, plus a dedicated Hidden Vault management experience with real authentication/credential handling.
+- The user explicitly wants every meaningful code/design/build/test/decision/error/result saved in GitHub and wants this instruction itself preserved for future chats. This applies to each milestone, not just occasional summaries.
+- Every assistant progress message must end with a clear status: either "Можно продолжать работу" or "Пока нельзя продолжать изменения" plus the concrete blocker. A running build alone does not block independent source work.
+
+### Immediate next actions
+1. Correct README's stale Aurelia/package statements; record the current package ID as unverified until APK manifest inspection.
+2. Inspect and compare composer branch commits and current patch script; selectively port missing behavior without duplicating or destabilizing the current source.
+3. Inspect the current Actions artifact (manifest, app label, package, ABIs, icon and signature) after the run completes.
+4. Audit the existing settings activity and wire three separate settings destinations rather than simply translating one mixed settings page.
+5. Audit account controller, login slot selection and existing AyuGram Ghost Mode APIs before implementing Hidden Vault.
+6. Recover exact user-uploaded eye artwork and CompactNavPlus source from the originating chat attachments and commit immutable copies under `assets/branding/` and `assets/references/` when bytes are available.
+
+### Session protocol reminder
+At the beginning of every new chat, read `PROJECT_STATE.md`, README, `docs/UPLOADED_REFERENCE_ASSETS_2026-11-10.md`, `docs/NAVIGATION_AND_BRANDING_AUDIT_2026-11-10.md`, latest session log, branch heads and latest Actions runs. Then continue from the newest committed state. Never restart or infer missing implementation.
