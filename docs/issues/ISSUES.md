@@ -32,6 +32,7 @@
 | ISSUE-0022 | P2 | Behavioral reference plugin содержит встроенный DEX и reflection loader | Обнаружено; изолировать как reference only |
 | ISSUE-0023 | P2 | Upstream audit содержал противоречивый статус контрольной сборки | Исправлено — требуется повторная проверка |
 | ISSUE-0024 | P1 | Для отдельного package ID отсутствует Firebase app config Abysside | Обнаружено |
+| ISSUE-0025 | P2 | D8/R8 выдаёт массовые предупреждения Kotlin metadata | Наблюдается в upstream baseline; не блокирует compile пока |
 
 ---
 
@@ -300,3 +301,14 @@
 - Влияние: простая замена `APP_PACKAGE` может остановить Gradle на Google Services task либо нарушить Firebase initialization, push notifications и crash reporting. Нельзя подменять package_name в JSON без регистрации приложения в Firebase.
 - Решение: получить отдельный Firebase Android app config для `com.abysside.messenger` либо отдельно спроектировать и проверить debug build без Firebase/Crashlytics. Не переносить ключи/конфиги upstream как будто они принадлежат Abysside.
 - Статус: Обнаружено; package ID не менялся.
+
+
+## ISSUE-0025 — D8/R8 выдаёт массовые предупреждения Kotlin metadata
+
+- Дата: 2026-11-10
+- Приоритет: P2
+- Область: Android Gradle build, D8/R8 Kotlin metadata rewriting
+- Наблюдение: в текущем run `42892227821` зафиксировано не менее 2,739 строк `WARNING: D8: Unexpected error during rewriting of Kotlin metadata`; в предыдущем успешном baseline run `42888629423` — 2,779 таких предупреждений.
+- Влияние: очень большой build log затрудняет поиск реальных ошибок; вероятно несовпадение версии Kotlin metadata и R8 8.6.27. Это предупреждения, не Java compile errors. Текущий branded build ещё не завершён.
+- Решение: дождаться итогового результата; если сборка успешна, зафиксировать как non-blocking upstream warning. Затем сверить Kotlin/AGP/R8 versions и проверить безопасное обновление без изменения runtime.
+- Статус: Наблюдается; не считать причиной сбоя без итогового failure evidence.
