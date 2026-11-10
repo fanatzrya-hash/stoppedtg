@@ -1,3 +1,12 @@
+## 2026-11-10 — Диагностика неудачной контрольной сборки
+
+- Проверен GitHub Actions run 42885319247 и скачан полный job log.
+- Checkout закреплённого ExteraGram commit, настройка JDK 17 и Android SDK прошли успешно.
+- Сборка упала на :TMessagesProj:compileDebugJavaWithJavac: 721 ошибки в 17 Java-файлах; основные группы — FormattedTranslation.java (410) и ApiController.java (204).
+- В исходниках найдены невалидные decompiler placeholders вида ?? r18; это требует отдельного разбора upstream, а не массовой замены.
+- APK artifact не создан. Baseline build не считается успешным, Abysside overlay не применялся.
+- Создана запись ISSUE-0013 в docs/issues/ISSUES.md.
+
 # Abysside — журнал изменений
 
 ## 2026-11-10 — Очистка активного дерева и переход к чистой основе ExteraGram
