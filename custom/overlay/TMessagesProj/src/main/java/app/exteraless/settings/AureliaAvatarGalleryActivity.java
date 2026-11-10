@@ -56,7 +56,7 @@ public final class AureliaAvatarGalleryActivity extends BaseFragment {
 
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setAllowOverlayTitle(true);
-        actionBar.setTitle("Образы Aurelia");
+        actionBar.setTitle("معرض الصور الرمزية");
         actionBar.setCastShadows(false);
         actionBar.setAddToContainer(false);
         actionBar.setBackgroundColor(AureliaStyle.BACKGROUND);
@@ -134,10 +134,10 @@ public final class AureliaAvatarGalleryActivity extends BaseFragment {
     private void confirmApply(int index) {
         if (index < 0 || index >= AVATAR_COUNT) return;
         new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
-                .setTitle("Установить образ?")
-                .setMessage("Выбранное изображение станет фотографией профиля Telegram.")
-                .setNegativeButton("Отмена", null)
-                .setPositiveButton("Установить", (dialog, which) -> applyAvatar(index))
+                .setTitle("تعيين الصورة؟")
+                .setMessage("ستصبح الصورة المختارة صورة ملفك الشخصي على تيليجرام.")
+                .setNegativeButton("إلغاء", null)
+                .setPositiveButton("تعيين", (dialog, which) -> applyAvatar(index))
                 .show();
     }
 
@@ -146,13 +146,13 @@ public final class AureliaAvatarGalleryActivity extends BaseFragment {
         if (bitmap == null) return;
         File directory = new File(ApplicationLoader.applicationContext.getCacheDir(), "aurelia_avatars");
         if (!directory.exists() && !directory.mkdirs()) {
-            showError("Не удалось подготовить файл аватара.");
+            showError("تعذر تجهيز ملف الصورة الرمزية.");
             return;
         }
         File file = new File(directory, "aurelia_avatar_" + (index + 1) + ".jpg");
         try (FileOutputStream output = new FileOutputStream(file)) {
             if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 96, output)) {
-                showError("Не удалось сохранить изображение аватара.");
+                showError("تعذر حفظ الصورة الرمزية.");
                 return;
             }
             output.flush();
@@ -167,9 +167,9 @@ public final class AureliaAvatarGalleryActivity extends BaseFragment {
 
     private void showError(String message) {
         new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
-                .setTitle("Aurelia")
+                .setTitle("عيون الهاوية")
                 .setMessage(message)
-                .setPositiveButton("Закрыть", null)
+                .setPositiveButton("إغلاق", null)
                 .show();
     }
 
