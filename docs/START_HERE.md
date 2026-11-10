@@ -23,8 +23,8 @@
 - `docs/issues/` — отдельный реестр всех проблем, рисков, несоответствий и мелких замечаний.
 - `docs/WORK_LOG.md` — пошаговый журнал работы и handoff между диалогами.
 - `PROJECT_STATE.md` — краткий handoff для восстановления работы.
-- `custom/overlay/` — только собственный код и ресурсы, совместимость которых подтверждена на ExteraGram.
-- `custom/apply_abysside_patches.py` — будущий guarded-патчер; файла пока нет, его можно создавать только после проверки актуальных исходников.
+- `custom/overlay/` — собственные ресурсы и будущие исходники; сейчас в нём один WebP и README.
+- `custom/apply_abysside_patches.py` — существующий guarded-patcher для первого branding layer: Arabic label и launcher icon. Он закреплён за ExteraGram 12.10.6 commit `1ef789d2b3098d35f361988b86286bdfa3299dab`.
 - `.github/workflows/build-android.yml` — единственная основная сборка.
 - `assets/branding/` и `assets/references/` — изображения, оригиналы и технические референсы.
 
@@ -54,9 +54,9 @@
 
 ## 5. Фактический статус на 2026-11-10
 
-Репозиторий очищается от несовместимой старой реализации. Текущая контрольная сборка предназначена только для проверки чистого ExteraGram baseline. Собранный таким workflow APK, если он появится, не является готовым Abysside: overlay и функции должны быть заново адаптированы к ExteraGram и проверены отдельно.
+Первый branded baseline успешно собран: GitHub Actions run `42892227821`, artifact `abysside-branded-arm64-debug` ID `13798768850`. В APK подтверждены арабское название и выбранная иконка; debug signing использует стандартный Android Debug key. Это не готовый Abysside: package ID остаётся `com.exteragram.messenger`, функциональный overlay не реализован, установка/запуск на устройстве не проверены.
 
-Следующий этап после очистки: проверить сборку ExteraGram, затем создавать собственный overlay небольшими проверяемыми шагами.
+Компилируемая временная база — ExteraGram 12.10.6 commit `1ef789d2b3098d35f361988b86286bdfa3299dab`. Более новый commit 13.1.1 (`de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480`) не компилируется: 721 Java errors. Следующие P1 шаги: решить Firebase app registration для отдельного package ID, подготовить собственный release signing и начать функциональный overlay по одному проверяемому этапу.
 
 ## Правило состава проекта
 
