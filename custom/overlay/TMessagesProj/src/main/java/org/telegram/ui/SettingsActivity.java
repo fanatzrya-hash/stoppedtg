@@ -799,13 +799,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         // Three distinct client cards: keep each client's original mark and visual identity.
         items.add(SettingCell.Factory.of(102, 0xFF34383A, 0xFF171A1C, R.drawable.ayu_icon_foreground,
-                "AyuGram", "Режим призрака, удалённые сообщения, история правок и фильтры"));
+                "AyuGram", "وضع الشبح وسجل الرسائل المحذوفة والتعديلات والفلاتر"));
         items.add(UItem.asShadow(null));
         items.add(SettingCell.Factory.of(-1, 0xFF993C38, 0xFF993C38, R.drawable.exteraless_icon_tile,
-                "ExteraGram", getString(R.string.OpenExteraInfo)));
+                "Extera", getString(R.string.OpenExteraInfo)));
         items.add(UItem.asShadow(null));
         items.add(SettingCell.Factory.of(103, 0xFF2B2926, 0xFF171717, R.drawable.aurelia_eye_foreground,
-                "Aurelia", "Тёмный интерфейс, чат, аватары и эффекты"));
+                "عيون الهاوية", "واجهة داكنة ومحادثات وصور رمزية وتأثيرات"));
         items.add(UItem.asShadow(null));
         final boolean walletAbove = getConnectionsManager().getCurrentTime() - 1791538462 < 4 * 7 * 24 * 60 * 60;
         if (walletAbove && getMessagesController().config.walletAvailable.get()) {
