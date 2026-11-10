@@ -43,14 +43,18 @@ jobs:
           path = Path("TMessagesProj/src/main/res/values/strings_extera.xml")
           lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
           matches = [i for i, line in enumerate(lines) if '<string name="AnalyticsInfo">' in line]
-          if len(matches) != 1:
-              raise SystemExit(f"Expected exactly one duplicate AnalyticsInfo in strings_extera.xml, found {len(matches)}")
-          lines.pop(matches[0])
-          path.write_text("".join(lines), encoding="utf-8")
+          if len(matches) > 1:
+              raise SystemExit(f"Unexpected multiple AnalyticsInfo entries in strings_extera.xml: {len(matches)}")
+          if len(matches) == 1:
+              lines.pop(matches[0])
+              path.write_text("".join(lines), encoding="utf-8")
+              print("Removed one duplicate Extera-specific AnalyticsInfo entry.")
+          else:
+              print("No Extera-specific AnalyticsInfo duplicate exists; no change needed.")
           base = Path("TMessagesProj/src/main/res/values/strings.xml").read_text(encoding="utf-8")
           if base.count('<string name="AnalyticsInfo">') != 1:
               raise SystemExit("Base AnalyticsInfo resource is missing or duplicated")
-          print("Removed only the duplicate Extera-specific AnalyticsInfo; retained the base resource.")
+          print("Verified exactly one base AnalyticsInfo resource.")
           PY
 
       - name: Set up JDK 17
