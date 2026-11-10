@@ -27,7 +27,7 @@
 - Единственная база: официальный ExteraGram, upstream `thebadinteger/exteraGram`.
 - Текущий временный компилируемый upstream commit: `1ef789d2b3098d35f361988b86286bdfa3299dab` (официальный ExteraGram 12.10.6). Более новый `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` не компилируется; см. ISSUE-0013.
 - `custom/apply_abysside_patches.py` создан и закреплён за точным commit 12.10.6; он накладывает первый branding слой (арабское имя `عيون الهاوية`, иконка), проверяет SHA-256 ресурса и guarded anchors.
-- `.github/workflows/build-android.yml` теперь вызывает patcher перед Gradle build и отслеживает `custom/**`. Новый Run `42892227821` подтвердил выполнение branding patcher; Gradle ARM64 build ещё выполняется.
+- `.github/workflows/build-android.yml` теперь вызывает patcher перед Gradle build и отслеживает `custom/**`. Новый Run `42892227821` завершился success: branding patcher, ARM64 Gradle build и upload artifact прошли.
 - Даже после успешной проверки этого этапа APK будет только ExteraGram с брендингом Abysside, а не полная реализация Abysside.
 - Собственные функции пока находятся в требованиях и roadmap, а не в активном приложенческом коде.
 - Новый upstream 13.1.1: run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) завершился failure на `:TMessagesProj:compileDebugJavaWithJavac` с 721 Java errors в 17 файлах. Предыдущий официальный upstream 12.10.6: run [42888629423](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42888629423) завершился success; все 9 основных шагов прошли, ARM64 baseline artifact загружен. Это не Abysside APK и не подтверждение установки на устройстве.
@@ -49,7 +49,7 @@
 
 - Реестр проблем и мелких замечаний: [docs/issues/ISSUES.md](issues/ISSUES.md).
 - Правила ведения реестра: [docs/issues/README.md](issues/README.md).
-- В реестре 25 проблем/рисков. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. ISSUE-0003 и ISSUE-0007 находятся в работе: branding patcher прошёл CI step, Gradle ещё не завершён. ISSUE-0024 фиксирует отсутствие Firebase app config для `com.abysside.messenger`; ISSUE-0025 — массовые, пока non-blocking D8/R8 Kotlin metadata warnings.
+- В реестре 25 проблем/рисков. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. ISSUE-0003 и ISSUE-0007 частично закрыты: branding layer успешно собран, feature overlay ещё не реализован. ISSUE-0010: debug signing проверен как Android Debug, release key отсутствует. ISSUE-0024 фиксирует отсутствие Firebase app config для `com.abysside.messenger`; ISSUE-0025 — non-blocking D8/R8 Kotlin metadata warnings.
 
 ## Аудит исходной платформы
 
@@ -89,3 +89,12 @@
 - Перед каждым коммитом сверять открытые записи в docs/issues/ISSUES.md.
 - Не удалять пользовательские оригиналы и референсы.
 - После каждого значимого шага обновлять этот файл и CHANGELOG.
+
+### Последний подтверждённый branded artifact
+
+- Run: `42892227821` — success.
+- Artifact: `abysside-branded-arm64-debug`, ID `13798768850`, expires `2026-11-17T20:17:43Z`.
+- ZIP SHA-256: `7f31c7907351541515e6dcf8f18fee56d0ddd57b77182458b60320f525479326`.
+- APK SHA-256: `3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757`; size 256,225,992 bytes.
+- APK inspection: label `عيون الهاوية`; selected icon resource present and hash verified; ABI `arm64-v8a`; package ID still `com.exteragram.messenger`; debug certificate is Android Debug.
+- No install/launch test on a physical device. This is a branded baseline, not a full Abysside build and not a side-by-side package.
