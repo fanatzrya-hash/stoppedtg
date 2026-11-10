@@ -1,3 +1,12 @@
+## 2026-11-10 — Полная синхронизация STATUS и handoff
+
+- `docs/STATUS.md` переписан по фактическому состоянию: successful branded run 42892227821, artifact metadata, package ID, debug certificate, открытые P1 blockers и current navigation API run 42895042462.
+- Удалены устаревшие утверждения о том, что patcher отсутствует, и старые ссылки на baseline-only состояние как единственный текущий результат.
+- Зафиксировано, что overlay пока не содержит Java/Kotlin feature code; icon-only API проходит patcher step, но Gradle compile ещё ожидается.
+- В навигационном плане уточнены подтверждённые требования: icon-only, стеклянная панель с blur/depth, холодная серебристо-голубая окантовка, active highlight, синхронизация hide/show и hide-on-scroll. Точный default set из шести действий не придумывать.
+- Последние commits: STATUS `79bd104d743e3320d6360c25a77b111a3bf4cfd5`; issue register `9d6354431e84a8b25a1384370e56e3d778700802`; navigation model `37c0b839e701de111750a273810d5e6e509bddbc`.
+
+---
 ## 2026-11-10 — Icon-only API patcher step прошёл
 
 - Corrected run `42895042462` успешно выполнил checkout, guarded patcher, resource guard и setup JDK; patcher добавил `GlassTabView.setIconOnly(boolean)` и Saved/Archive/Plugins static icon types.
