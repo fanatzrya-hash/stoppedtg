@@ -1,15 +1,22 @@
 # Abysside — STATUS
 
-Последнее обновление: 2026-11-10 21:20 +03:00
+Последнее обновление: 2026-11-10 21:25 +03:00
 
 ## Источник истины
 - Репозиторий: https://github.com/fanatzrya-hash/stoppedtg
 - Рабочая ветка: `abysside/exteragram-base`
-- Code commit checked by latest build: `36b77bad6a90f66ba9748dc7bd7438e301397683`; current branch HEAD before this documentation update: `bc468dcde68fe930b46b891ec92170cef36d39e8`.
+- Code commit checked by combined build: `36b77bad6a90f66ba9748dc7bd7438e301397683`; latest branch HEAD before this status refresh: `cedbaa0b1b67239893ce1c4be34fd9894794cd58`.
 - Перед работой читать `docs/PROJECT.md`, этот файл, `docs/CHANGELOG.md`, `PROJECT_STATE.md`, затем проверять HEAD и Actions.
 - После каждого значимого этапа сохранять исходники, идеи, файлы, решение, тесты и CI в GitHub. Не начинать заново.
 
-## Последняя успешная сборка и проверка арабского имени
+## Последняя успешная сборка (иконка + перестановка вкладок)
+
+- Run: [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335), commit `36b77bad6a90f66ba9748dc7bd7438e301397683` — **SUCCESS**.
+- Все шаги CI завершились успешно: checkout pinned upstream, overlay, patch validation/application, Gradle Debug build, APK identity verification, artifact upload.
+- Artifact: `abysside-debug-arm64-v8a`, ID `13789790888`, 105,031,694 bytes; expires 2026-11-24 17:59:02 UTC.
+- APK is Debug ARM64. Successful CI does not prove physical-device installation, launcher icon rendering or navigation runtime behavior; those tests remain pending.
+
+## Предыдущая успешная сборка и проверка арабского имени
 
 - Run: [42865984996](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42865984996), commit `42dedce4848bfe3d95fe54c1365fc10d0cd2f4fd`.
 - Result: **SUCCESS**, Gradle build `BUILD SUCCESSFUL in 7m 46s`, APK identity assertions and upload passed.
