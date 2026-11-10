@@ -1,5 +1,8 @@
 # Abysside — عيون الهاوية
 
+> **Identity rule:** This project is based exclusively on ExteraGram. The product name is exclusively **Abysside (عيون الهاوية)**. Historical internal identifiers are technical debt only and must not be reused for new user-facing text, source filenames, classes, settings, or documentation.
+
+
 A standalone Telegram-derived Android client. The product identity selected by the user is **Abysside (عيون الهاوية)**.
 
 > **Required before every new work session:** read [docs/PROJECT.md](docs/PROJECT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/CHANGELOG.md](docs/CHANGELOG.md) first; then read [PROJECT_STATE.md](PROJECT_STATE.md), referenced docs/assets, current branch head and GitHub Actions status. Continue from the latest committed state; never recreate prior work because chat memory changed. After every meaningful step, inventory every photo/file and update STATUS, CHANGELOG and PROJECT_STATE; keep originals intact and record IDs, hashes, paths and verification. The user has explicitly required this persistence protocol.
