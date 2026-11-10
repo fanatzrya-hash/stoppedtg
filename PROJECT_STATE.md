@@ -117,3 +117,12 @@ Not yet verified / not complete:
 - The supplied CompactNavPlus plugin is a reference only. Prefer native Java UI, keep Telegram's native tab handlers, avoid dynamic DEX loading and repeated reflection scans.
 - The existing launcher controller currently points to old Aurelia/Exteraless eye resources. Integrate the exact newly uploaded image before changing the default icon.
 - Latest documentation commits on this branch: `53f9b6304a3cc19691554c9a0148804aaec3a9ca` (uploaded reference asset notes), `28a111064781d758ee9dd32672d4fe0451f6f787` (persistent state update), `1bc76afd29b31b8ba92b5f2702ec02e80f17a41b` (navigation/branding audit).
+
+
+## Arabic control-center localization milestone (2026-11-10)
+
+- Commit: `0d0d554135efc0d69b8713a96b670733efcccb83`.
+- Updated `AureliaSettingsActivity.java`: visible title/search prefix now use the Arabic product name `عيون الهاوية`; existing control-center labels, appearance options, dialogs, privacy toggles, AyuGram rows, animation labels and explanatory copy were translated to Arabic.
+- Preserved the existing settings behavior, preference keys, click handlers, and Telegram/AyuGram integrations; this milestone is localization only, not a claim that the three settings areas or hidden vault are complete.
+- Not yet built or runtime-verified after this change. Next: add the distinct Extera and Abysside settings destinations, implement secure account vault/locks, reconcile composer work, integrate the exact uploaded eye artwork and run CI.
+- User reiterates: implement the previously approved ideas and persist every meaningful step in GitHub. Never restart; update this file in the same milestone as source changes.
