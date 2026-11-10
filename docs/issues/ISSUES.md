@@ -154,7 +154,7 @@
 - Дата: 2026-11-10
 - Приоритет: P2
 - Область: upstream MainTabsActivity.java, MainTabsLayout.java
-- Наблюдение: MainTabsActivity создаёт массив из шести GlassTabView и добавляет шесть контролов в нижний layout, но getTabsCount() возвращает 3 или 4 страницы в зависимости от видимости Contacts/Feed. indexToPosition() сопоставляет несколько контролов одним позициям ViewPager.
+- Наблюдение: MainTabsActivity создаёт шесть GlassTabView и добавляет их в порядке [0, 5, 1, 2, 3, 4], но Contacts/Feed взаимоисключающие, Calls/Settings тоже взаимоисключающие. Одновременно показывается четыре варианта/слота. getTabsCount() возвращает 3 или 4 страницы; indexToPosition() связывает Contacts с Feed и Calls с Settings через общие ViewPager positions. onTabClicked() просто переводит индекс в позицию и не маршрутизирует независимые действия.
 - Влияние: нельзя считать, что простая перестановка шести view автоматически меняет маршрутизацию шести независимых действий. Нужен отдельный контракт для Saved/Archive/Plugins и штатных вкладок.
 - Решение: изучить полный click/navigation path и модель MainTabsLayout; спроектировать шесть пользовательских слотов с явным типом действия и callback, сохранив native account/folder semantics.
 - Статус: Обнаружено.
