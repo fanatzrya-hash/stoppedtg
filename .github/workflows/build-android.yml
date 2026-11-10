@@ -55,6 +55,73 @@ jobs:
 
       - name: Apply project overrides
         run: |
+          sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=com.abysside.messenger/' upstream/gradle.properties
+          grep -q '^APP_PACKAGE=com.abysside.messenger
+            cp -a custom/overlay/. upstream/
+          fi
+          sed -i 's#<string name="AppName">exteraless</string>#<string name="AppName">عيون الهاوية</string>#' upstream/TMessagesProj/src/main/res/values/strings.xml
+          sed -i 's#android:label="@string/NagramX"#android:label="@string/AppName"#' upstream/TMessagesProj/src/main/AndroidManifest.xml
+
+      - name: Validate Aurelia patch script
+        run: python3 -m py_compile custom/apply_aurelia_patches.py
+
+      - name: Apply Aurelia chat UI patches
+        run: python3 custom/apply_aurelia_patches.py
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python for Chaquopy
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Configure Chaquopy Python
+        run: echo "CHAQUOPY_BUILD_PYTHON=$(which python3.11)" >> "$GITHUB_ENV"
+
+      - name: Set up Ccache
+        uses: hendrikmuhs/ccache-action@v1.2.23
+        with:
+          key: stoppedtg-android-ndk
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "build-tools;36.0.0 ndk;27.2.12479018 platforms;android-37.0"
+
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes nasm
+
+      - name: Configure Android SDK
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME"
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+          echo "Using the pinned upstream Telegram API defaults for this test build; no custom API credentials are required."
+
+      - name: Build debug APK
+        working-directory: upstream
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :TMessagesProj:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurelia-debug-${{ env.NATIVE_TARGET }}
+          path: upstream/TMessagesProj/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+ upstream/gradle.properties
           if [ -d custom/overlay ]; then
             cp -a custom/overlay/. upstream/
           fi
