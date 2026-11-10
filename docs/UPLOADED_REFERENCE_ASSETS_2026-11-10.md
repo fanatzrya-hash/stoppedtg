@@ -28,7 +28,7 @@
 - Plugin ID: `CompactNavPlus`, version 1.0.7.
 - Исходник сохранён в `assets/references/CompactNavPlus_Standalone_1.0.7.plugin`.
 - SHA-256: `8d33b5c953d614ff5809d69c36d0942b3c531f80dab23b4952dfd543e184c82c`.
-- Использовать только для изучения поведения, геометрии и lifecycle. Не включать как runtime dependency и не переносить динамическую DEX-загрузку без отдельного обоснования.
+- Использовать только для изучения поведения, геометрии и списка действий. Внутри есть base64 DEX payload, reflection/dynamic proxy и runtime patching; не запускать как runtime dependency и не переносить DEX loader. Переписывать нужные действия нативно в Abysside.
 
 ## 4. Архивы прежних экспериментов панели
 
