@@ -46,6 +46,7 @@ The current build workflow checks out pinned exteraless source commit `c83765c41
 - [Plugin startup/performance audit](docs/PLUGIN_STARTUP_AUDIT.md)
 - [Uploaded asset inventory](docs/UPLOADED_REFERENCE_ASSETS_2026-11-10.md)
 - [Navigation and branding audit](docs/NAVIGATION_AND_BRANDING_AUDIT_2026-11-10.md)
+- [Inspected current CI APK artifact, hashes and verification limits](assets/references/BUILD_ARTIFACT_13789790888.md)
 - [Previous APK metadata and signing fingerprints](assets/references/PRIOR_APK_ARTIFACTS.md)
 - [Legacy glass-panel archive inventory](assets/references/LEGACY_PANEL_ARCHIVES.md)
 - [Original CompactNavPlus source reference](assets/references/CompactNavPlus_Standalone_1.0.7.plugin)
