@@ -104,3 +104,4 @@
 - APK manifest package remains `com.exteragram.messenger`; Arabic app label and selected icon verified inside resources. APK uses standard Android Debug signing cert; no device install/launch test.
 - This proves the first branding patcher and baseline build work, not the full Abysside feature set. Next P1 blockers: separate package/Firebase registration, own release signing, and functional overlay.
 - Latest issue register commit: `bf95a81c59561c591dbea22a0f9faac47e2cbd2b`.
+- Navigation groundwork now in patcher: add GlassTabView.setIconOnly(boolean) and static Saved/Archive/Plugins icon types. First enum anchor escaping defect fixed in `98d5ddc5c1043cccef49bac4b6b297991543cbf9`; corrected CI run `42895042462` pending. No nav routing or six-slot panel implemented yet.
