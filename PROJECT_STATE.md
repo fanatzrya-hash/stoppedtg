@@ -97,3 +97,13 @@ Not yet verified / not complete:
 - Do not call a feature complete merely because the APK compiles.
 - Do not claim an APK is installed/tested without actual device evidence.
 - Keep user updates concise and factual; prioritize doing work over progress narration.
+
+
+## New user uploads and Arabic-only UI rule (2026-11-10)
+
+- Read `docs/UPLOADED_REFERENCE_ASSETS_2026-11-10.md` before implementing branding or the lower navigation.
+- User supplied the exact gothic obsidian eye artwork (1229×1280 RGB, 1,704,385 bytes; attachment ID `file_0000000062908212a06eb3fb4c1919cb`). It is the current visual identity reference. Preserve the original binary and prepare adaptive launcher icon assets from it; do not substitute a generated image. The binary is still in the originating chat attachment and has not yet been committed to GitHub.
+- User supplied `CompactNavPlus` v1.0.7 plugin source (82,583 bytes, 822 lines; attachment ID `file_00000000b4ac824384646f0840bd22fb`). Use it as a technical reference for the lower navigation only. It is not a drop-in implementation and must not be copied blindly. See the detailed source map and cautions in the reference-assets document. The exact source binary is not yet committed to GitHub.
+- **All user-visible app text must be Arabic**: app name, settings categories, bottom navigation, buttons, dialogs, labels, notifications and other UI copy. Internal Java/Kotlin/Python identifiers may remain English.
+- Preserve the original uploaded image and plugin source as immutable references. If a later session cannot access their attachments, recover them from the user's Library or ask for the exact files again; do not recreate approximations.
+- User's persistence instruction: save every meaningful development step to GitHub. This includes code changes, design decisions, source references, errors, fixes, build results, artifact IDs/links, and test outcomes. Update this file and relevant docs in the same milestone commit. Before any future work, read this file and the referenced docs/history first. Never restart work merely because chat memory changed.
