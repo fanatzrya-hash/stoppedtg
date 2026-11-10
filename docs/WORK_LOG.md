@@ -1,0 +1,89 @@
+# Abysside — рабочий журнал
+
+Этот журнал дополняет CHANGELOG: здесь фиксируются конкретные действия, проверки, промежуточные результаты и следующие шаги. Записи не удалять; добавлять новые разделы по датам.
+
+## 2026-11-10 — Полная повторная сверка репозитория и исходников
+
+### Состояние ветки до аудита
+
+- Repository: fanatzrya-hash/stoppedtg
+- Branch: abysside/exteragram-base
+- Начальный commit tree: 47117e6175da3f33da697d5cbdeb1b6e38230384
+- Рабочая схема: конфигурация и overlay Abysside хранятся в этом репозитории; workflow отдельно скачивает закреплённый официальный ExteraGram.
+
+### Очистка и проверка состава
+
+1. Проверено recursive Git tree активной ветки.
+2. Удалён один лишний брендовый бинарный ресурс, не относящийся к Abysside; фирменный WebP Abysside оставлен.
+3. Исправлены устаревшие записи в PROJECT_STATE.md, README.md, docs/PROJECT.md, docs/STATUS.md, docs/CHANGELOG.md и docs/features/FEATURES_AND_ROADMAP_2026-11-10.md.
+4. Убраны посторонние названия из требований и описаний настроек; штатная платформа обозначается как ExteraGram, собственный слой — Abysside.
+5. Повторно проверено текущее дерево: 39 entries, truncated=false. В активной ветке нет исходников или каталогов других Telegram-клиентов.
+6. Проверены все 22 текстовых файла активного дерева, включая workflow и plugin reference; совпадений по запрещённым названиям/путям нет.
+7. Проверены содержимое пяти архивов старой панели и их извлечённые текстовые файлы; совпадений по запрещённым названиям нет.
+8. ISSUE-0001, ISSUE-0002 и ISSUE-0005 закрыты после повторной проверки.
+
+### Журнал проблем
+
+- Создан каталог docs/issues/.
+- Созданы правила ведения реестра в docs/issues/README.md.
+- Создан docs/issues/ISSUES.md.
+- По итогам аудита зарегистрированы ISSUE-0001…ISSUE-0021. Открытые проблемы и риски остаются в реестре; не закрывать их без повторной проверки.
+- Все новые ошибки и даже мелкие несоответствия добавлять с постоянным ID, приоритетом, доказательством, решением и commit SHA.
+
+### Upstream ExteraGram
+
+- Проверен официальный репозиторий thebadinteger/exteraGram.
+- Новый commit de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480 (13.1.1 beta) совпадал с upstream main на момент аудита.
+- Проверены Gradle modules, MainTabsActivity, MainTabsLayout, MainTabsUiHelper, plugin lifecycle, APP_PACKAGE и signing config.
+- Обнаружено: APP_PACKAGE исходной платформы равен com.exteragram.messenger; отдельный package ID Abysside не внедрён.
+- Обнаружено: upstream содержит общий signing keystore и открытые signing values; не копировать их в проект и не использовать для релизной подписи Abysside.
+- В MainTabsActivity есть шесть визуальных GlassTabView, но только 3/4 страницы ViewPager; это не шесть независимых action slots.
+- Plugin lifecycle проходит через ExteraConfig.init → PluginsController.init → PythonPluginsEngine.init/loadPlugins. Причину задержки первого кадра нельзя утверждать без профилировочных замеров.
+
+### Сборки
+
+- Run 42885319247 на commit de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480 завершился failure.
+- Job 130072138901: 721 Java errors в 17 файлах; самые крупные группы — FormattedTranslation.java (410), ApiController.java (204), PluginAnalyzer.java (27), ReplaceIconBottomSheet.java (22).
+- Найдены невалидные decompiler placeholders вида ?? r18 и некорректные выражения; APK не создан.
+- Предыдущий официальный commit 1ef789d2b3098d35f361988b86286bdfa3299dab (12.10.6) проверяется как диагностический fallback, не как утверждённая новая база.
+- Run 42888338477 остановился до Gradle из-за строгого guard для AnalyticsInfo (в старом commit дубликат отсутствует).
+- Guard исправлен в commit 54c3160d8bf405f0909eaf939cb9d18536bbc79a: 0 совпадений допустимо, 1 удаляется, более 1 вызывает ошибку; базовая строка проверяется.
+- Повторный run 42888629423 запущен; на момент последней записи выполняется Gradle build. APK и результат пока не подтверждены.
+
+### Архивы и референсы панели
+
+- В Library найдены и извлечены пять архивов: abysside_glass_panel_source.zip, abysside_exteragram_integration.zip, abysside_exteragram_panel_refined.zip, abysside_exteragram_panel_refined_v2.zip, abysside_exteragram_panel_v3.zip.
+- Все пять оригиналов оставлены в Library; file IDs, размеры и SHA-256 зафиксированы в assets/references/LEGACY_PANEL_ARCHIVES.md.
+- Архивы содержат несколько поколений AbyssideGlassNavigationView.java, MainTabsActivity.patch и поясняющие документы.
+- V3 source использует Path без import android.graphics.Path.
+- MainTabsActivity.patch содержит некорректные @@ hunk markers; git apply --check возвращает "patch with only garbage at line 4".
+- Интеграционные заметки правильно отмечают необходимость синхронизации visibility/alpha/clickability, blur host bounds, wrapper height, bottom inset, FAB/bulletin offsets и selected action.
+- Историческая панель содержит семь действий, тогда как актуальная дорожная карта требует шесть configurable icon-only slots. Не копировать старую версию напрямую.
+- В assets/references/LEGACY_PANEL_ARCHIVES.md исправлено ложное утверждение, что панель уже есть в активном коде: Java/Kotlin реализации в overlay нет.
+
+### Изображения и пользовательские материалы
+
+- Выбранная сетка иконок 1000053938(2).png имеет JPEG/JFIF сигнатуру, несмотря на расширение .png; оригинал в Library не изменён.
+- Производный ресурс custom/overlay/.../abysside_obsidian_eye.webp сохранён.
+- Найдено расхождение в документации по выбранной плитке (второй ряд, третья или четвёртая колонка). Производную не менять до подтверждения.
+- Скриншоты домашнего экрана и крупные APK остаются в Library; не добавлять в Git нерелевантные личные изображения или большие APK. Их метаданные и проектное назначение фиксировать отдельно.
+- UI-фото 1000053891.jpg проверено как исторический визуальный референс, не live screenshot.
+
+### Текущее дерево и handoff
+
+- Полное дерево: 39 entries, truncated=false.
+- Ветка остаётся ExteraGram-only по исходной платформе; приложение не содержит полного исходного Android дерева — workflow скачивает upstream отдельно.
+- custom/overlay пока содержит только README/.gitkeep и фирменный WebP, функциональная реализация Abysside отсутствует.
+- Рабочий patcher Abysside отсутствует; создать его только после выбора компилируемого upstream commit и точной проверки patch anchors.
+- Последний проверенный head на момент записи: 1f5b8f35820effef6644f815a2bef148f5130073.
+
+## Следующие шаги
+
+1. Получить результат run 42888629423 и полный log.
+2. Если fallback compile succeeds, проверить version/features/Gradle tasks/package/signing и только затем решить, подходит ли он как временная база.
+3. Если fallback compile fails, сравнить его ошибки с 13.1.1 и определить официальный компилируемый commit/способ восстановления source.
+4. Создать guarded patcher Abysside и добавить overlay application step в workflow.
+5. Реализовать branding/package ID/signing безопасно, затем bottom navigation как шесть configurable slots.
+6. Профилировать plugin startup с измерением first frame и этапов Python engine.
+7. Реализовать account hide/lock после проверки хранения данных и security model.
+8. После каждого шага обновлять docs/issues/ISSUES.md, docs/STATUS.md, docs/CHANGELOG.md и этот журнал.
