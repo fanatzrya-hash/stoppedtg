@@ -128,6 +128,36 @@ def main() -> None:
         "use default debug signing identity",
     )
 
+    glass_tab_view = source_root / "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java"
+    method_anchor = """    public void setText(CharSequence charSequence) {
+        this.textView.setText(charSequence);
+    }
+"""
+    method_replacement = method_anchor + """
+    public void setIconOnly(boolean iconOnly) {
+        this.textView.setVisibility(iconOnly ? View.GONE : View.VISIBLE);
+        BackupImageView avatar = this.backupImageView;
+        if (iconOnly) {
+            this.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24.0f, 17, 0.0f, 0.0f, 0.0f, 0.0f));
+            if (avatar != null) {
+                avatar.setLayoutParams(LayoutHelper.createFrame(22, 22.0f, 17, 0.0f, 0.0f, 0.0f, 0.0f));
+            }
+        } else {
+            this.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24.0f, 49, 0.0f, 4.0f, 0.0f, 0.0f));
+            if (avatar != null) {
+                avatar.setLayoutParams(LayoutHelper.createFrame(22, 22.0f, 49, 0.0f, 5.0f, 0.0f, 0.0f));
+            }
+            setMainTabStyle();
+        }
+        requestLayout();
+    }
+"""
+    replace_once(glass_tab_view, method_anchor, method_replacement, "add public icon-only tab API")
+
+    enum_anchor = "        FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),\\n        CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),"
+    enum_replacement = "        FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),\\n        SAVED(TabAnimationType.STATIC, R.drawable.msg_saved),\\n        ARCHIVE(TabAnimationType.STATIC, R.drawable.msg_archive),\\n        PLUGINS(TabAnimationType.STATIC, R.drawable.msg_plugins),\\n        CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),"
+    replace_once(glass_tab_view, enum_anchor, enum_replacement, "add Saved/Archive/Plugins tab icon types")
+
     standalone_manifest = (
         source_root / "TMessagesProj/config/release/AndroidManifest_standalone.xml"
     )
@@ -151,7 +181,7 @@ def main() -> None:
     print("Abysside branding overlay applied.")
     print("Upstream commit: " + actual_commit)
     print("Icon SHA-256: " + EXPECTED_ICON_SHA256)
-    print("Scope: app label and launcher icon only; no feature code or package ID changes.")
+    print("Scope: app label, launcher icon, icon-only GlassTabView API and Saved/Archive/Plugins icon types; no navigation routing or package ID changes.")
 
 
 if __name__ == "__main__":
