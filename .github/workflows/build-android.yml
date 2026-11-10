@@ -58,7 +58,7 @@ jobs:
           if [ -d custom/overlay ]; then
             cp -a custom/overlay/. upstream/
           fi
-          sed -i 's#<string name="AppName">exteraless</string>#<string name="AppName">abysside</string>#' upstream/TMessagesProj/src/main/res/values/strings.xml
+          sed -i 's#<string name="AppName">exteraless</string>#<string name="AppName">عيون الهاوية</string>#' upstream/TMessagesProj/src/main/res/values/strings.xml
           sed -i 's#android:label="@string/NagramX"#android:label="@string/AppName"#' upstream/TMessagesProj/src/main/AndroidManifest.xml
 
       - name: Validate Aurelia patch script
