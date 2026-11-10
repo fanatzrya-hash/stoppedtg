@@ -86,4 +86,5 @@
 - Workflow integration: `b3fb3e62d3a523c09bb4f511a06c0a6e44185b34`; patcher runs before Gradle and `custom/**` is included in push paths.
 - Upstream source audit correction: `c9cd9178b491b76a8b492dc1f9dca9b023659ed9`.
 - Issue register: 23 records; latest update commit `27727a09999dd1d0562cb2ab1a80777cd2da8bb0`.
-- No CI run for the new patcher has been confirmed yet. Do not claim branding integration or APK is verified.
+- Run `42892227821` is active: checkout, pinned-source check, branding patcher, resource guard, JDK and SDK steps passed; Gradle build is still running. No artifact from this run is confirmed yet.
+- Additional blocker: upstream Firebase/Google Services config has no client for `com.abysside.messenger`; see ISSUE-0024. Do not change applicationId until separate Firebase config is available or a Firebase-disabled debug build is explicitly chosen and validated.
