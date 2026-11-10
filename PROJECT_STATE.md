@@ -531,3 +531,19 @@ The user clarified that GitHub file persistence is the most important workflow r
 New requirements: selectable launcher disguise (example: calculator icon/name); own Abysside theme/interface; privacy journal for hidden/saved-deleted/read-without-receipt events; one-tap plugin profiles (Work/Privacy/Minimum/custom); dedicated Abysside plugin recommendations section from the user's channel; per-chat privacy rules (Ghost vs normal); glass transparency/glow/outline color controls (silver/blue/purple); customizable six-button bottom navigation (selection/order/size/hide-on-scroll). None of these are claimed complete. Privacy journal must distinguish verified client events from estimates/unknown server-side facts; launcher disguise must not claim system-wide invisibility.
 
 Compile fix: commit 2ceb3c5018cfd748b1d1358e282975917f91b8ca updated custom/overlay/TMessagesProj/src/main/java/app/exteraless/appearance/MainTabsUiHelper.java with org.telegram.messenger.R import and verified upstream drawable IDs msg_saved_solar, msg_archive_solar, msg_plugins_solar. CI run 42862500897 is in progress; no APK is confirmed yet.
+
+
+## Session handoff — 2026-11-10 20:30 UTC (latest verified state)
+
+This section supersedes earlier stale status statements in this file where they conflict with the canonical `docs/STATUS.md`.
+
+- Current branch HEAD before this handoff update: `42dedce4848bfe3d95fe54c1365fc10d0cd2f4fd`.
+- Successful ARM64 Debug APK run #188: `42862500897`, source commit `2ceb3c5018cfd748b1d1358e282975917f91b8ca`, artifact `abysside-debug-arm64-v8a`, ID `13785758507`, 105,025,182 bytes, expires 2026-11-24. APK SHA-256: `09653697ad1efc34eb500c34a184f283dfa4d3ec3d3cc62d8e2f48ab5bb83821`. Build, APK identity assertion and upload succeeded. Device installation/runtime is unverified.
+- Confirmed APK package: `com.abysside.messenger`; default launcher label: `عيون الهاوية`; versionCode 1261, versionName 13.1.1.
+- Audit found other localized launcher labels still displayed `Nagram X`. Workflow was amended to rewrite `AppName` and `NagramX` in all `values*/strings.xml` files and assert Arabic label/no old brand. Fix commits: `f34e679d28e047e4b9580a346a67c56ab15f571d`, then regex correction `42dedce4848bfe3d95fe54c1365fc10d0cd2f4fd`. Latest run `42865984996` was pending at handoff; check it before further changes.
+- Current native navigation has a floating capsule and three quick actions; six customizable slots/order/size/hide-on-scroll remain unimplemented.
+- Current `AbyssideHiddenVaultActivity` is a thin Arabic-title wrapper around upstream passcode settings; do not describe a complete standalone Vault or verified account-lock protection yet.
+- Composer branch `aurelia/chat-composer-foundation` is an ancestor of the current branch (304 commits behind, zero ahead). Current `AureliaChatSurface.java` contains native glass composer/header logic; audit current integration and test rather than cherry-picking the old branch.
+- Exact original eye PNG is present in Library and materialized at `/mnt/data/files/Готический глаз в треснувшем обсидиане.png`; not yet uploaded as a binary to GitHub. Existing `abysside_obsidian_eye.webp` is a derivative, not the original source.
+- The original CompactNavPlus plugin and latest live app screenshot were not located by exact Library search in this session. Do not treat older generated concept images as the current app screenshot.
+- Preserve every new idea, file, technical finding, decision, commit, build and test in GitHub. At the end of every user-facing message, explicitly state whether work can continue or the exact blocker. A running build does not block independent safe work.
