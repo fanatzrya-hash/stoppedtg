@@ -71,7 +71,7 @@
     <string name="PreferredTranslateTargetLangName">Preferred Languages</string>
     <string name="ClearDeleted">Clear Deleted</string>
     <string name="ClearDeletedAlertMessage">Are you sure you want to clear all deleted messages in this chat?</string>
-    <string name="ForwardsRestrictedInfoAyuDeleted">Forwarding is not allowed.</string>
+    <string name="ForwardsRestrictedInfoAyuDeleted">لا يُسمح بإعادة توجيه هذه الرسالة.</string>
     <string name="RegexFiltersNotice">Tap to edit.</string>
     <string name="RegexFiltersImport">Import</string>
     <string name="RegexFiltersExport">Export</string>
@@ -358,9 +358,9 @@
     <string name="DeepLTranslateKey">DeepL API Key</string>
     <string name="DeepLTranslateKeyNotice">Configure DeepL API Key, leave blank to use built-in credentials.</string>
     <string name="DefaultScheduleDelay">Default delay</string>
-    <string name="ExportAyuDB">Export Database</string>
-    <string name="ImportAyuDB">Import Database</string>
-    <string name="ImportAyuDBAlert">The current message database will be replaced. The app will restart after the import.</string>
+    <string name="ExportAyuDB">تصدير قاعدة البيانات</string>
+    <string name="ImportAyuDB">استيراد قاعدة البيانات</string>
+    <string name="ImportAyuDBAlert">سيتم استبدال قاعدة بيانات الرسائل الحالية. سيُعاد تشغيل التطبيق بعد الاستيراد.</string>
     <string name="DisableSwipeToNext">Disable Swipe to Next</string>
     <string name="ForceFontWeightFallback">Force Font Weight Fallback</string>
 </resources>
