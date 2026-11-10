@@ -25,9 +25,10 @@
 ## Текущее техническое состояние
 
 - Единственная база: официальный ExteraGram, upstream `thebadinteger/exteraGram`.
-- Текущий компилируемый контрольный commit: `1ef789d2b3098d35f361988b86286bdfa3299dab` (официальный ExteraGram 12.10.6). Более новый `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` не компилируется; см. ISSUE-0013.
-- `.github/workflows/build-android.yml` собирает только ExteraGram ARM64 baseline. Overlay не применяется.
-- Это контрольная сборка исходной платформы, не готовый Abysside APK.
+- Текущий временный компилируемый upstream commit: `1ef789d2b3098d35f361988b86286bdfa3299dab` (официальный ExteraGram 12.10.6). Более новый `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` не компилируется; см. ISSUE-0013.
+- `custom/apply_abysside_patches.py` создан и закреплён за точным commit 12.10.6; он накладывает первый branding слой (арабское имя `عيون الهاوية`, иконка), проверяет SHA-256 ресурса и guarded anchors.
+- `.github/workflows/build-android.yml` теперь вызывает patcher перед Gradle build и отслеживает `custom/**`. Новый CI run с этими изменениями пока не подтверждён.
+- Даже после успешной проверки этого этапа APK будет только ExteraGram с брендингом Abysside, а не полная реализация Abysside.
 - Собственные функции пока находятся в требованиях и roadmap, а не в активном приложенческом коде.
 - Новый upstream 13.1.1: run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) завершился failure на `:TMessagesProj:compileDebugJavaWithJavac` с 721 Java errors в 17 файлах. Предыдущий официальный upstream 12.10.6: run [42888629423](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42888629423) завершился success; все 9 основных шагов прошли, ARM64 baseline artifact загружен. Это не Abysside APK и не подтверждение установки на устройстве.
 - Установка и проверка на реальном устройстве не выполнены.
@@ -36,7 +37,7 @@
 
 - Проверено полное дерево активной ветки: 36 entries; каталогов и файлов исходников других клиентов в активном дереве не найдено.
 - В ходе повторной проверки ранее найденные устаревшие упоминания в `docs/PROJECT.md`, `docs/features/FEATURES_AND_ROADMAP_2026-11-10.md`, `PROJECT_STATE.md`, `docs/STATUS.md` и `docs/CHANGELOG.md` исправлены и повторно проверены.
-- В `custom/overlay/` нет Java/Kotlin/XML-кода; сохранены один фирменный WebP-ресурс и README.
+- В `custom/overlay/` нет Java/Kotlin/XML-кода; сохранены один фирменный WebP-ресурс и README. Отдельный guarded patcher находится в `custom/apply_abysside_patches.py`.
 - В CompactNavPlus reference обнаружен встроенный DEX payload и reflection loader; файл оставлен только как статический reference, runtime loader не переносить.
 - Из Library извлечены и проверены пять архивов старой панели: все оригиналы сохранены в Library, перечислены с SHA-256 в LEGACY_PANEL_ARCHIVES.md.
 - Проведена инвентаризация Library: два исторических APK (SHA-256 записаны), три копии сетки иконок оказались побайтно идентичными; 1000053891.jpg проверен как UI-референс; снимки домашнего экрана не добавляются в Git из-за посторонних ярлыков/личных обоев. В v3 исходнике найден отсутствующий import Path; MainTabsActivity.patch не проходит git apply --check.
@@ -48,7 +49,7 @@
 
 - Реестр проблем и мелких замечаний: [docs/issues/ISSUES.md](issues/ISSUES.md).
 - Правила ведения реестра: [docs/issues/README.md](issues/README.md).
-- В реестре 22 проблемы/риска. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. Artifact baseline не является Abysside.
+- В реестре 23 проблемы/риска. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. ISSUE-0003 и ISSUE-0007 находятся в работе: patcher/workflow добавлены, но CI не подтверждён.
 
 ## Аудит исходной платформы
 
