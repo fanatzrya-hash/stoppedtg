@@ -23,7 +23,7 @@ A standalone Telegram-derived Android client. The product identity selected by t
 ## Source base and build status
 The current build workflow checks out pinned exteraless source commit `c83765c4151d50ba514325ddf0a3262769729dc6`, applies `custom/overlay/` and the guarded patch script, then builds an Android debug APK. The last confirmed successful baseline build is documented in PROJECT_STATE.md. A later localization build run is tracked there separately.
 
-**Important identity caveat:** desired product name is Arabic `عيون الهاوية`, but the current APK's actual manifest package ID, app label, launcher icon and signing certificate must be inspected from the artifact before claiming they match the final product identity. Older README notes about Aurelia and `com.exteraless.app` were stale and must not be treated as verification. The earlier conversation's `com.abysside.messenger` APK is a separate historical artifact and not automatically the same as the current Actions artifact.
+**Current identity configuration:** the build workflow now sets `APP_PACKAGE=com.abysside.messenger`, migrates package-scoped account/contacts/shortcut resources, sets the app label to `عيون الهاوية`, and preserves the separate ExteraGram media-bridge companion package. This is source/build configuration, not yet artifact verification: inspect the APK manifest and install it before claiming the package identity is confirmed. The inherited Firebase config is still based on the upstream ExteraGram app registration; push notifications for `com.abysside.messenger` remain unverified and may require a Firebase registration/config for the Abysside package.
 
 ## Build and distribution safety
 - Never commit API credentials, Firebase configuration secrets, keystores or passwords.
