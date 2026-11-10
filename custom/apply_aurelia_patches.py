@@ -210,6 +210,80 @@ elif user_config_text.count(new_account_limit) != 1:
     raise SystemExit("Abysside patch stopped: account-limit method changed; refusing unsafe replacement")
 user_config_source.write_text(user_config_text, encoding="utf-8")
 
+# Remove remaining Premium-only account-count gates. The product exposes the ten
+# slots already allocated by upstream; this does not unlock unrelated Premium features.
+def patch_account_source(relative_path, replacements):
+    account_source = root / relative_path
+    account_text = account_source.read_text(encoding="utf-8")
+    for old, new, label in replacements:
+        count = account_text.count(old)
+        if count != 1:
+            raise SystemExit(f"Abysside patch stopped: expected one {label}, found {count}")
+        account_text = account_text.replace(old, new, 1)
+    account_source.write_text(account_text, encoding="utf-8")
+
+account_add_block = """                if (!UserConfig.hasPremiumOnAccounts()) {
+                    freeAccounts -= (UserConfig.MAX_ACCOUNT_COUNT - UserConfig.MAX_ACCOUNT_DEFAULT_COUNT);
+                }
+                if (freeAccounts > 0 && availableAccount != null) {
+                    presentFragment(new LoginActivity(availableAccount));
+                } else if (!UserConfig.hasPremiumOnAccounts()) {
+                    LimitReachedBottomSheet limitReachedBottomSheet = new LimitReachedBottomSheet(this, getContext(), TYPE_ACCOUNTS, currentAccount, null);
+                    showDialog(limitReachedBottomSheet);
+                }"""
+account_add_unlimited = """                if (freeAccounts > 0 && availableAccount != null) {
+                    presentFragment(new LoginActivity(availableAccount));
+                }"""
+patch_account_source("TMessagesProj/src/main/java/org/telegram/ui/LogoutActivity.java", [
+    (account_add_block, account_add_unlimited, "LogoutActivity ten-account add flow")
+])
+main_tabs_add_block = """                if (!UserConfig.hasPremiumOnAccounts()) {
+                    freeAccounts -= (UserConfig.MAX_ACCOUNT_COUNT - UserConfig.MAX_ACCOUNT_DEFAULT_COUNT);
+                }
+                if (freeAccounts > 0 && availableAccount != null) {
+                    presentFragment(new LoginActivity(availableAccount));
+                } else if (!UserConfig.hasPremiumOnAccounts()) {
+                    showDialog(new LimitReachedBottomSheet(this, getContext(), TYPE_ACCOUNTS, currentAccount, null));
+                }"""
+main_tabs_add_unlimited = """                if (freeAccounts > 0 && availableAccount != null) {
+                    presentFragment(new LoginActivity(availableAccount));
+                }"""
+patch_account_source("TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java", [
+    (main_tabs_add_block, main_tabs_add_unlimited, "MainTabsActivity ten-account add flow")
+])
+drawer_limit = "        return UserConfig.hasPremiumOnAccounts() ? free : free - UserConfig.MAX_ACCOUNT_COUNT / 2;"
+patch_account_source("TMessagesProj/src/main/java/app/exteraless/drawer/DrawerAccountPickerView.java", [
+    (drawer_limit, "        return free;", "drawer account picker ten-account limit")
+])
+drawer_premium_sheet = """        if (UserConfig.hasPremiumOnAccounts()) {
+            return;
+        }
+        final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
+        if (lastFragment == null) {
+            return;
+        }
+        lastFragment.showDialog(new LimitReachedBottomSheet(lastFragment, launchActivity,
+                LimitReachedBottomSheet.TYPE_ACCOUNTS, lastFragment.getCurrentAccount(), null));"""
+patch_account_source("TMessagesProj/src/main/java/app/exteraless/drawer/DrawerAccountPickerView.java", [
+    (drawer_premium_sheet, "        return;", "drawer account picker premium-only account limit sheet")
+])
+userinfo_premium_upsell = """            if (!UserConfig.hasPremiumOnAccounts()) {
+                final int moreAccounts = Math.max(0, UserConfig.getMaxAccountCount() - UserConfig.getActivatedAccountsCount());
+                items.add(UItem.asShadow(
+                    TextUtils.concat(
+                        moreAccounts > 0 ? LocaleController.formatPluralStringComma("AddAccountInfo1", moreAccounts) + " " : "",
+                        replaceSingleTag(LocaleController.formatPluralStringComma("AddAccountInfo2", UserConfig.getMaxAccountCount()), () -> {
+                            presentFragment(new PremiumPreviewFragment("add_account"));
+                        })
+                    )
+                ));
+            } else {
+                items.add(UItem.asShadow(null));
+            }"""
+patch_account_source("TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivity.java", [
+    (userinfo_premium_upsell, "            items.add(UItem.asShadow(null));", "account profile premium-only account upsell")
+])
+
 app_name_source = root / "TMessagesProj/src/main/res/values/strings_oe.xml"
 app_name_text = app_name_source.read_text(encoding="utf-8")
 old_app_name = '<string name="OpenExtera" translatable="false">exteraless</string>'
