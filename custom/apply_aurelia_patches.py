@@ -197,7 +197,7 @@ main_settings_source.write_text(main_settings_text, encoding="utf-8")
 app_name_source = root / "TMessagesProj/src/main/res/values/strings_oe.xml"
 app_name_text = app_name_source.read_text(encoding="utf-8")
 old_app_name = '<string name="OpenExtera" translatable="false">exteraless</string>'
-new_app_name = '<string name="OpenExtera" translatable="false">abysside</string>'
+new_app_name = '<string name="OpenExtera" translatable="false">عيون الهاوية</string>'
 if app_name_text.count(old_app_name) == 1:
     app_name_text = app_name_text.replace(old_app_name, new_app_name, 1)
 elif app_name_text.count(new_app_name) != 1:
