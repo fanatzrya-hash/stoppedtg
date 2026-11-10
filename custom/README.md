@@ -1,10 +1,10 @@
 # Custom source overlay
 
-Каталог `overlay/` хранит собственные Java/Kotlin-изменения Aurelia по тем же путям, что и закреплённый upstream ExteraGram. Перед сборкой содержимое overlay должно копироваться поверх upstream-дерева.
+Каталог `overlay/` хранит собственные Java/Kotlin-изменения Abysside по тем же путям, что и закреплённый upstream ExteraGram. ExteraGram — единственная допустимая исходная платформа Abysside. Перед сборкой содержимое overlay должно копироваться поверх upstream-дерева.
 
 ## Что находится здесь
 
-- `overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaStyle.java` — общие цвета, типографика и базовые поверхности.
+- `overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AbyssideStyle.java` — общие цвета, типографика и базовые поверхности.
 - `AureliaPerformance.java` — политика blur/shimmer с отключением тяжёлых эффектов на старых, low-RAM устройствах и при энергосбережении.
 - `AureliaChatSurface.java` — оболочка композера и стилизация его контролов.
 - `ActionBar/AureliaTheme.java` — привязка базовой палитры Telegram к палитре Aurelia.
@@ -19,3 +19,6 @@
 3. Новые настройки нельзя считать рабочими только потому, что переключатель отображается: проверяй сохранение значения и фактическое поведение.
 4. Не запускай release/final build до проверки overlay и patch script на закреплённом upstream.
 5. Не добавляй сюда API HASH, токены, keystore или другие секреты.
+
+
+> Исторические внутренние имена файлов/классов могут содержать `Aurelia`; это старый кодовый идентификатор, не название продукта. Не переименовывать массово без аудита ссылок и успешной сборки. Единственный продукт — Abysside.
