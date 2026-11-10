@@ -69,6 +69,7 @@
 - Решение: продолжить guarded patcher по этапам. Первый branding patch проверяет upstream commit и SHA-256 иконки, затем обновляет две строки и launcher icon; перед расширением patcher требуется CI-проверка.
 - Проверка CI: run `42892227821` завершился success. Patcher step и ARM64 Gradle build прошли; artifact ID `13798768850` загружен. Проверка APK подтвердила Arabic label и выбранную иконку.
 - Ошибка при расширении patcher: первая версия enum anchor была записана с двойным escaping `\\n`, из-за чего строка не совпадала бы с upstream source. Исправлено до принятия результата в commit `98d5ddc5c1043cccef49bac4b6b297991543cbf9`; первый CI run `42895006190` использует промежуточный commit `b059411...`, corrected run `42895042462` ожидает выполнения.
+- Run `42895042462`: corrected patcher успешно выполнил новый step, добавив `GlassTabView.setIconOnly(boolean)` и enum icons Saved/Archive/Plugins. Gradle compile этого изменения ещё не завершён.
 - Статус: В работе. Первый branding patcher работает; полноценный patcher для навигации, настроек и функций ещё не реализован.
 - Последние связанные коммиты: `e213e6b4fbe56c673478de3346cd75bc96d1ed52`, `a20e736a988f18fd2603881ece6e74d45ecf5cfb`.
 
