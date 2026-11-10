@@ -31,6 +31,7 @@ import tw.nekomimi.nekogram.config.ConfigItem;
 import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.GhostModeActivity;
+import tw.nekomimi.nekogram.settings.NekoPasscodeSettingsActivity;
 import xyz.nextalone.nagram.NaConfig;
 
 /** Aurelia control center with persistent visual controls and native AyuGram settings. */
@@ -44,7 +45,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, outlineModeRow, eyeStyleRow, effectStrengthRow, avatarGalleryRow, floatingNavRow;
     private int chatTitle, scrollHeaderRow;
-    private int privacyTitle, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
+    private int privacyTitle, hiddenVaultRow, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
     private int animationTitle, reduceMotionRow;
     private int experimentalTitle, experimentalRow, conflictsRow, infoRow;
@@ -88,6 +89,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         addRow();
 
         privacyTitle = addRow("privacy");
+        hiddenVaultRow = addRow("hiddenVault");
         ghostMasterRow = addRow("ghostMaster");
         ghostReadRow = addRow("ghostRead");
         ghostOnlineRow = addRow("ghostOnline");
@@ -210,6 +212,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             refreshVisualSurfaces();
         } else if (position == conflictsRow) {
             showConfigConflicts();
+        } else if (position == hiddenVaultRow) {
+            presentFragment(new AbyssideHiddenVaultActivity());
         } else if (position == ghostMasterRow) {
             NekoConfig.toggleGhostMode();
             NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(NotificationCenter.mainUserInfoChanged);
@@ -329,7 +333,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private boolean isCardRow(int position) {
         return position == shimmerStyleRow || position == avatarGalleryRow || position == ghostAdvancedRow
-                || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
+                || position == hiddenVaultRow || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
                 || position == floatingNavRow || position == scrollHeaderRow || position == ghostMasterRow
                 || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                 || position == deletedRow || position == editsRow || position == filtersRow
@@ -378,7 +382,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
+                    || position == ghostAdvancedRow || position == hiddenVaultRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
@@ -416,6 +420,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndValueAndIcon("المحادثات", "رأس المحادثة وعناصرها", R.drawable.msg_discussion, true);
                 } else if (position == privacyTitle) {
                     cell.setTextAndValueAndIcon("الخصوصية", "وضع الشبح وحالات الاتصال", R.drawable.msg_fave, true);
+                } else if (position == hiddenVaultRow) {
+                    cell.setTextAndValueAndIcon("خزنة الحسابات المخفية", "إدارة الحسابات وأقفالها", R.drawable.msg_secret, false);
                 } else if (position == ghostAdvancedRow) {
                     cell.setTextAndValueAndIcon("إعدادات إضافية", "سجل الحالات وخيارات أخرى", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == ayuTitle) {
