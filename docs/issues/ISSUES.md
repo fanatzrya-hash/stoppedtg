@@ -10,17 +10,17 @@
 |---|---|---|---|
 | ISSUE-0001 | P2 | Устаревшая документация о ресурсах и overlay | Закрыто — проверка пройдена |
 | ISSUE-0002 | P2 | Посторонние названия в проектных требованиях | Закрыто — проверка пройдена |
-| ISSUE-0003 | P1 | Отсутствует полный patcher Abysside | В работе — branding patch прошёл CI step, функций ещё нет |
+| ISSUE-0003 | P1 | Отсутствует полный patcher Abysside | В работе — branding build успешен, функциональный overlay отсутствует |
 | ISSUE-0004 | P1 | В репозитории нет исходного дерева Android-платформы | Подтверждено как текущая архитектура; контроль overlay не выполнен |
 | ISSUE-0005 | P1 | Устаревший статус нижней панели и старый CI run | Закрыто — проверка пройдена |
 | ISSUE-0006 | P2 | Оригиналы части изображений находятся только в Library | Обнаружено |
-| ISSUE-0007 | P1 | CI workflow не применяет полный overlay | В работе — branding patcher прошёл CI step, Gradle собирается |
+| ISSUE-0007 | P1 | CI workflow не применяет полный feature overlay | Частично закрыто — branding overlay собран, функции не применены |
 | ISSUE-0008 | P3 | CI push-trigger не отслеживает изменения custom/** | Закрыто — custom/** запустил run 42892227821 |
 | ISSUE-0009 | P1 | APK baseline использует package ID исходной платформы | Обнаружено |
-| ISSUE-0010 | P1 | Upstream содержит общий signing key/password | Обнаружено |
+| ISSUE-0010 | P1 | Upstream содержит общий signing key/password | Debug исправлен; release signing открыт |
 | ISSUE-0011 | P2 | Шесть tab views не равны шести независимым страницам/действиям | Обнаружено |
 | ISSUE-0012 | P2 | Нужен измеряемый аудит последовательной загрузки Python-плагинов | В работе |
-| ISSUE-0013 | P1 | Новый upstream не компилируется: 721 Java errors; fallback 12.10.6 собирается | Частично разблокировано |
+| ISSUE-0013 | P1 | Новый upstream не компилируется: 721 Java errors; fallback 12.10.6 собирается | Частично разблокировано — branded baseline build успешен |
 | ISSUE-0014 | P2 | CI resource guard был слишком строгим для старого upstream | Закрыто — проверка пройдена |
 | ISSUE-0015 | P1 | V3 navigation view не импортирует android.graphics.Path | Обнаружено |
 | ISSUE-0016 | P1 | MainTabsActivity.patch имеет некорректные unified-diff hunks | Обнаружено |
@@ -32,7 +32,7 @@
 | ISSUE-0022 | P2 | Behavioral reference plugin содержит встроенный DEX и reflection loader | Обнаружено; изолировать как reference only |
 | ISSUE-0023 | P2 | Upstream audit содержал противоречивый статус контрольной сборки | Исправлено — требуется повторная проверка |
 | ISSUE-0024 | P1 | Для отдельного package ID отсутствует Firebase app config Abysside | Обнаружено |
-| ISSUE-0025 | P2 | D8/R8 выдаёт массовые предупреждения Kotlin metadata | Наблюдается в upstream baseline; не блокирует compile пока |
+| ISSUE-0025 | P2 | D8/R8 выдаёт массовые предупреждения Kotlin metadata | Подтверждено non-blocking: run 42892227821 success |
 
 ---
 
@@ -67,7 +67,8 @@
 - Наблюдение: старый patcher отсутствует. 2026-11-10 создан `custom/apply_abysside_patches.py` (commit `e213e6b4fbe56c673478de3346cd75bc96d1ed52`), затем добавлена защита от использования upstream keystore в debug signing (commit `a20e736a988f18fd2603881ece6e74d45ecf5cfb`). Patcher закреплён за upstream commit 12.10.6 и пока реализует только первый слой брендинга: Arabic launcher label и выбранную иконку.
 - Влияние: пока нет механизма, который накладывает собственные изменения Abysside на исходники ExteraGram; контрольный workflow не интегрирует пользовательские функции.
 - Решение: продолжить guarded patcher по этапам. Первый branding patch проверяет upstream commit и SHA-256 иконки, затем обновляет две строки и launcher icon; перед расширением patcher требуется CI-проверка.
-- Статус: В работе. В run `42892227821` step `Apply guarded Abysside branding overlay` завершился success; Gradle build ещё выполняется. Функциональные патчи и отдельный package ID не реализованы.
+- Проверка CI: run `42892227821` завершился success. Patcher step и ARM64 Gradle build прошли; artifact ID `13798768850` загружен. Проверка APK подтвердила Arabic label и выбранную иконку.
+- Статус: В работе. Первый branding patcher работает; полноценный patcher для навигации, настроек и функций ещё не реализован.
 - Последние связанные коммиты: `e213e6b4fbe56c673478de3346cd75bc96d1ed52`, `a20e736a988f18fd2603881ece6e74d45ecf5cfb`.
 
 ## ISSUE-0004 — Исходное дерево Android-платформы не хранится в активном репозитории
@@ -109,7 +110,8 @@
 - Наблюдение: изначально workflow собирал только официальный baseline. Теперь добавлен вызов `custom/apply_abysside_patches.py` перед resource guard и Gradle build; он применяет брендинг-слой, а не все пользовательские функции.
 - Влияние: успешный APK этого workflow будет только контрольной сборкой ExteraGram, а не Abysside.
 - Решение: получить CI run после интеграции, проверить patcher output, APK artifact и package metadata. Затем расширять overlay по одному функциональному этапу.
-- Статус: В работе. Workflow step успешно выполнен в run `42892227821`; Gradle build и upload artifact ещё не завершены.
+- Проверка: run `42892227821` success; branding overlay применён, ARM64 debug APK собран и artifact загружен. Это только branding layer — feature overlay (navigation/settings/privacy) всё ещё отсутствует.
+- Статус: Частично закрыто; требуется интегрировать и тестировать функциональные изменения.
 
 ## ISSUE-0008 — Push-trigger не отслеживает изменения custom/**
 
@@ -145,10 +147,10 @@
 - Приоритет: P1
 - Область: upstream gradle.properties, TMessagesProj/config/release.keystore, TMessagesProj_AppStandalone/build.gradle
 - Наблюдение: публичный закреплённый upstream содержит release.keystore и открытые значения signing password/alias. Standalone debug/release signing config ссылается на этот keystore.
-- Дополнительная проверка 2026-11-10: standalone Gradle config явно привязывал debug и release к `TMessagesProj/config/release.keystore`. Patcher удаляет custom debug signing block и explicit debug signing assignment, чтобы debug variant использовал стандартный debug key Android Gradle Plugin. Release/standalone variants пока требуют отдельного собственного keystore; upstream signing config не использовать для релиза.
+- Дополнительная проверка: patcher удалил custom debug signing block и explicit debug signing assignment. В APK из run `42892227821` сертификат имеет subject `CN=Android Debug, O=Android, C=US`, SHA-256 fingerprint `DF:49:E4:52:47:69:65:B5:C6:0D:92:FF:D7:CB:62:47:25:F6:11:6D:ED:47:06:11:CB:B9:12:21:4C:70:40:3E`; значит, debug variant использовал стандартный debug key, а не upstream release keystore. Собственный release keystore и защищённое release signing ещё не настроены.
 - Влияние: подпись APK этим ключом не обеспечивает уникальную идентичность Abysside и не должна использоваться для собственного релиза. Ключ не должен копироваться в наш репозиторий.
 - Решение: для Abysside создать собственный keystore вне Git и подключать его только через защищённые GitHub Secrets/локальные секреты. Для CI debug использовать отдельную безопасную debug signing config. Никогда не коммитить keystore или пароли.
-- Статус: Обнаружено.
+- Статус: Частично исправлено — debug signing проверен по сертификату; release signing остаётся открытым.
 
 ## ISSUE-0011 — Шесть tab views не равны шести независимым страницам/действиям
 
@@ -185,7 +187,11 @@
 - Дополнительная проверка 2026-11-10: текущий workflow закреплён на официальном commit `1ef789d2b3098d35f361988b86286bdfa3299dab` (12.10.6). Run `42888629423` завершился `success`; все 9 основных шагов, включая `:TMessagesProj_AppStandalone:assembleArm64Debug` и upload artifact, прошли. Artifact `exteragram-arm64-baseline`, ID `13798296287`, размер `150130503` bytes, SHA-256 `4bda9e8baaf23c3e50e38a3dc4d4d70f3d4354e1d6daa2a3e09f5fc252117835`, срок хранения до `2026-11-17T19:58:20Z`.
 - Важно: это подтверждает компиляцию и упаковку baseline APK, но не проверяет содержимое APK через `aapt` и не подтверждает установку/запуск на устройстве. Overlay Abysside не применяется.
 - Более новый commit `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` остаётся проблемным: run `42885319247` завершился failure на `compileDebugJavaWithJavac` с 721 Java errors.
-- Статус: Частично разблокировано. Временный baseline 12.10.6 компилируется и публикует artifact; обновление до 13.1.1 и переход к собственной сборке Abysside остаются открытыми. Приоритет снижен с P0 до P1, так как компилируемая контрольная база теперь существует.
+- Дополнительная проверка: branded run `42892227821` на commit `a20e736a988f18fd2603881ece6e74d45ecf5cfb` завершился success; patcher, Java compile, DEX, signing validation и artifact upload прошли.
+- Artifact `abysside-branded-arm64-debug`, ID `13798768850`, ZIP size `150142090` bytes, ZIP SHA-256 `7f31c7907351541515e6dcf8f18fee56d0ddd57b77182458b60320f525479326`, expires `2026-11-17T20:17:43Z`.
+- APK size `256225992` bytes; SHA-256 `3a33c32a7e9ede28c41d71349fc286a8085c2a3ef68b809036d768e95bc77757`; manifest package `com.exteragram.messenger`; label resource `exteraAppName` resolves to `عيون الهاوية`; icon resource `0x7f0800f5` resolves to `res/drawable-nodpi-v4/abysside_obsidian_eye.webp`; ABI `arm64-v8a`; 27 DEX files; debug certificate confirmed.
+- APK metadata was inspected, but no device install/launch test was performed. Package ID remains the ExteraGram package, so it is not a side-by-side Abysside install.
+- Статус: Частично разблокировано. 12.10.6 branded baseline now builds successfully; update to 13.1.1, own package ID/Firebase registration and feature implementation remain open. Приоритет снижен с P0 до P1, так как компилируемая контрольная база теперь существует.
 
 ## ISSUE-0014 — CI resource guard был слишком строгим для старого upstream
 
@@ -309,6 +315,6 @@
 - Приоритет: P2
 - Область: Android Gradle build, D8/R8 Kotlin metadata rewriting
 - Наблюдение: в текущем run `42892227821` зафиксировано не менее 2,739 строк `WARNING: D8: Unexpected error during rewriting of Kotlin metadata`; в предыдущем успешном baseline run `42888629423` — 2,779 таких предупреждений.
-- Влияние: очень большой build log затрудняет поиск реальных ошибок; вероятно несовпадение версии Kotlin metadata и R8 8.6.27. Это предупреждения, не Java compile errors. Текущий branded build ещё не завершён.
+- Влияние: очень большой build log затрудняет поиск реальных ошибок; вероятно несовпадение версии Kotlin metadata и R8 8.6.27. Это предупреждения, не Java compile errors. Run `42892227821` завершился success, поэтому на данном baseline они non-blocking.
 - Решение: дождаться итогового результата; если сборка успешна, зафиксировать как non-blocking upstream warning. Затем сверить Kotlin/AGP/R8 versions и проверить безопасное обновление без изменения runtime.
-- Статус: Наблюдается; не считать причиной сбоя без итогового failure evidence.
+- Статус: Наблюдается как non-blocking upstream warning; не блокирует ARM64 debug build.
