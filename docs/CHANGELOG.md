@@ -1,3 +1,10 @@
+## 2026-11-10 — Icon-only API patcher step прошёл
+
+- Corrected run `42895042462` успешно выполнил checkout, guarded patcher, resource guard и setup JDK; patcher добавил `GlassTabView.setIconOnly(boolean)` и Saved/Archive/Plugins static icon types.
+- Intermediate run `42895006190` был отменён concurrency до выполнения patcher; ошибочный double-escaped anchor не попал в сборку.
+- Android SDK setup/Gradle build ещё не завершены; Java compile остаётся обязательной проверкой API.
+
+---
 ## 2026-11-10 — Начата реализация icon-only API для навигации
 
 - Patcher расширен изменением GlassTabView: добавляет публичный `setIconOnly(boolean)` для скрытия подписи и центрирования иконки без reflection.
