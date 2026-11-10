@@ -103,6 +103,31 @@ def main() -> None:
         "standalone launcher label",
     )
 
+    standalone_gradle = source_root / "TMessagesProj_AppStandalone/build.gradle"
+    old_debug_signing = """    signingConfigs {
+        debug {
+            storeFile file("../TMessagesProj/config/release.keystore")
+            storePassword RELEASE_STORE_PASSWORD
+            keyAlias RELEASE_KEY_ALIAS
+            keyPassword RELEASE_KEY_PASSWORD
+        }
+
+        release {"""
+    new_debug_signing = """    signingConfigs {
+        release {"""
+    replace_once(
+        standalone_gradle,
+        old_debug_signing,
+        new_debug_signing,
+        "remove public upstream keystore from debug signing",
+    )
+    replace_once(
+        standalone_gradle,
+        "            signingConfig signingConfigs.debug",
+        "            // Use the Android Gradle Plugin default debug signing key.",
+        "use default debug signing identity",
+    )
+
     standalone_manifest = (
         source_root / "TMessagesProj/config/release/AndroidManifest_standalone.xml"
     )
