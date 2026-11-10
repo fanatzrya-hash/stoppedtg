@@ -533,7 +533,7 @@ New requirements: selectable launcher disguise (example: calculator icon/name); 
 Compile fix: commit 2ceb3c5018cfd748b1d1358e282975917f91b8ca updated custom/overlay/TMessagesProj/src/main/java/app/exteraless/appearance/MainTabsUiHelper.java with org.telegram.messenger.R import and verified upstream drawable IDs msg_saved_solar, msg_archive_solar, msg_plugins_solar. CI run 42862500897 is in progress; no APK is confirmed yet.
 
 
-## Session handoff — 2026-11-10 20:30 UTC (latest verified state)
+## Session handoff — 2026-11-10 20:30 +03:00 (latest verified state)
 
 This section supersedes earlier stale status statements in this file where they conflict with the canonical `docs/STATUS.md`.
 
@@ -549,7 +549,7 @@ This section supersedes earlier stale status statements in this file where they 
 - Preserve every new idea, file, technical finding, decision, commit, build and test in GitHub. At the end of every user-facing message, explicitly state whether work can continue or the exact blocker. A running build does not block independent safe work.
 
 
-## Session handoff — 2026-11-10 20:45 UTC
+## Session handoff — 2026-11-10 20:45 +03:00
 
 - Read and reconciled the prior project history, current GitHub tree, historical branches, Library attachments, previous APKs, plugin source, navigation ZIPs and screenshots. Continue from `fanatzrya-hash/stoppedtg`, branch `abysside/exteragram-base`; never recreate the app.
 - Locale launcher-label fix passed CI run `42865984996`: all reported locale labels now equal `عيون الهاوية`, package `com.abysside.messenger`, versionCode 1261, versionName 13.1.1. Artifact ID `13786953985`, Debug ARM64, 105,025,296 bytes, expires 2026-11-24.
@@ -561,7 +561,7 @@ This section supersedes earlier stale status statements in this file where they 
 - Continue by checking run `42868731335`, then implement six-action selection and per-button size, verify hide-on-scroll, Hidden Vault, and device runtime. Save every meaningful change/idea/file/build/test/blocker in GitHub; at the end of every response state whether work can continue or the exact blocker.
 
 
-## Security/Vault audit — 2026-11-10 20:50 UTC
+## Security/Vault audit — 2026-11-10 20:50 +03:00
 
 - Inspected pinned upstream `PasscodeHelper.java` and `NekoPasscodeSettingsActivity.java`. Upstream supports per-account passcode setup/edit/remove, hide toggle, panic-code option and app-wide passcode prerequisite.
 - `AureliaSettingsActivity.hideAllAccounts()` checks that every activated account has its own passcode, then hides all and calls `switchToVisibleAccount`; `showAllAccounts()` clears hide flags. Device behavior is not yet verified.
@@ -570,7 +570,7 @@ This section supersedes earlier stale status statements in this file where they 
 - Detailed audit and implementation checklist: `docs/SECURITY_AND_VAULT_AUDIT.md`.
 
 
-## Plugin startup audit — 2026-11-10 20:55 UTC
+## Plugin startup audit — 2026-11-10 20:55 +03:00
 
 - Confirmed pinned upstream `PluginsController.init/rescanAndLoadEnabled/loadPluginInternal` and `PythonPluginsEngine.ensureStarted/loadPlugin` flow. Python engine uses a single-thread `plugins-engine` executor and loads enabled plugins synchronously one-by-one after startup.
 - Existing Abysside patch already prioritizes UI/native plugins, preserves declared dependency order and logs per-plugin plus total startup duration. This is not parallel loading and not yet a proven 5-second fix.
