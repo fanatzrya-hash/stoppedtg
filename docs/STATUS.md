@@ -35,7 +35,7 @@
 ## Проверка очистки и CI
 
 - Проверено полное дерево активной ветки: 36 entries; каталогов и файлов исходников других клиентов в активном дереве не найдено.
-- В ходе повторной проверки найдены устаревшие упоминания в `docs/PROJECT.md`, `docs/features/FEATURES_AND_ROADMAP_2026-11-10.md`, `PROJECT_STATE.md`, `docs/STATUS.md` и `docs/CHANGELOG.md`; они исправляются в текущем аудите.
+- В ходе повторной проверки ранее найденные устаревшие упоминания в `docs/PROJECT.md`, `docs/features/FEATURES_AND_ROADMAP_2026-11-10.md`, `PROJECT_STATE.md`, `docs/STATUS.md` и `docs/CHANGELOG.md` исправлены и повторно проверены.
 - В `custom/overlay/` нет Java/Kotlin/XML-кода; сохранены один фирменный WebP-ресурс и README.
 - В `.github/workflows/` остался только `build-android.yml`, который отдельно клонирует и checkout-ит закреплённый commit официального ExteraGram.
 - GitHub Actions run `42885081677` отменён. Он не является успешной проверкой.
