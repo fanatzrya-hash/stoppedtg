@@ -2,18 +2,18 @@
 
 ## Original plugin file
 - Name: `CompactNavPlus_Standalone_1.0.7 (1).plugin`
-- Library file ID: `file_00000000b4ac824384646f0840bd22fb`
-- Size: 82,583 bytes
-- SHA-256: `8d33b5c953d614ff5809d69c36d0942b3c531f80dab23b4952dfd543e184c82c`
-- Type: UTF-8 Python plugin source; the original remains in the user's ChatGPT Library.
+- Original Library file ID: `file_00000000b4ac824384646f0840bd22fb`
+- Size: 82,583 bytes; 822 lines.
+- SHA-256: `8d33b5c953d614ff5809d69c36d0942b3c531f80dab23b4952dfd543e184c82c`.
+- Exact UTF-8 source is now committed at [`assets/references/CompactNavPlus_Standalone_1.0.7.plugin`](CompactNavPlus_Standalone_1.0.7.plugin), commit `7190fb757de7a90c6f00f8068cb623fd930a8084`.
 
 ## Relevant behavior inspected
 - Adds Saved, Archive and Plugins buttons to the existing floating bottom navigation.
-- Optional search button and hide-label / hide-search settings.
-- Uses an embedded DEX module via `InMemoryDexClassLoader`, then hooks `GlassTabView` / `MainTabsActivity` and uses a pre-draw listener to keep the added controls aligned.
-- Includes pearl and rainbow palettes, animated shimmer, plugin-state reporting and cleanup on unload.
+- Settings cover hide labels/search, button visibility, pearl/silver vs rainbow palette, bar border width/color/background, shimmer, speed and border shimmer.
+- Loads an embedded DEX module through `InMemoryDexClassLoader`, hooks tab/activity classes and uses a pre-draw listener to synchronize custom buttons.
+- Includes cleanup/restoration on plugin unload.
 
 ## Abysside implementation decision
-Do not load this plugin or its embedded DEX in the production app. It is a runtime Python plugin tied to a specific ExteraGram plugin API and class names. Use it as a behavior/layout reference only. Implement the desired buttons, state, animations and glass styling natively in Abysside's existing Java/Kotlin navigation system. This avoids an extra plugin dependency and another delayed plugin-startup stage.
+Do not load this plugin or its embedded DEX in production. It is a Python runtime plugin tied to ExteraGram plugin APIs and class names. Use it only as a behavior/layout reference. Implement the required six configurable actions, state, animations and glass styling natively in Abysside's existing Java/Android navigation system.
 
-The native implementation must preserve the existing tab order and navigation semantics, avoid per-frame view-tree walks where possible, and respect reduced-motion/performance settings. Measure cold-start and frame cost before enabling any continuous shimmer by default.
+Preserve native account/folder semantics, avoid repeated view-tree scans and per-frame reflection, pause animation when detached/reduced-motion/low-RAM, and measure cold-start/frame cost.
