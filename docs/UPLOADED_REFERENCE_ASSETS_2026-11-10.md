@@ -55,3 +55,14 @@ Both contain the package string `com.abysside.messenger` in DEX; their signing c
 ## User's standing instruction
 
 All user-visible product copy (app name, settings, dialogs, navigation, accessibility descriptions and notifications) must be Arabic. Internal identifiers may remain English. Preserve every project asset and decision, do not restart, and record all meaningful changes in GitHub.
+
+## 6. Built APK artifact inspected — 2026-11-10
+
+- GitHub Actions run: `42868731335`; artifact ID: `13789790888`; source commit: `36b77bad6a90f66ba9748dc7bd7438e301397683`.
+- Downloaded ZIP: `abysside-debug-arm64-v8a-13789790888.zip`; temporary file ID `file_000000003460820c902673c52d176fab`; 105,031,694 bytes; SHA-256 `5fc4ec57ca1b9b0cc01cbbda2684bf0499c0a090e5fb0c6c3e43e8b8438c474b`.
+- APK inside: `exteraless-v13.1.1(1261)-debug.apk`; 112,911,794 bytes; SHA-256 `7a77c8669556e3c5d4ee3824e732274442076b07af591736f6ea61c2c5126975`.
+- ABI: only `arm64-v8a` native library directory found.
+- Extracted selected icon resource SHA-256 matches the committed derivative exactly: `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`.
+- Artifact ZIP is retained in GitHub Actions until 2026-11-24 17:59:02 UTC; it is not committed to the repository due to binary size. The downloaded working copy was temporary and is not a permanent Library/GitHub asset.
+- Full inspection report: `assets/references/BUILD_ARTIFACT_13789790888.md`.
+- Device/runtime status: not tested.
