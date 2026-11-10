@@ -94,12 +94,9 @@ Workflow удаляет одну дублирующую строку AnalyticsIn
 
 GitHub Actions run 42885319247 checkout-ил этот commit и прошёл setup JDK/SDK, но упал на :TMessagesProj:compileDebugJavaWithJavac. Job log фиксирует 721 ошибки в 17 Java-файлах. Крупнейшие группы: FormattedTranslation.java (410) и ApiController.java (204). В исходниках присутствуют невалидные decompiler placeholders вида `?? r18`, `?? r1`, а также некорректные выражения. APK не создан.
 
-Предыдущий commit `1ef789d2b3098d35f361988b86286bdfa3299dab` — версия 12.10.6 от 2026-10-02. В нём присутствуют MainTabsActivity, MainTabsUiHelper и plugin engine, но отсутствуют некоторые новые файлы текущей версии. Предварительно проверенные ApiController и IconShapeHelper в предыдущем commit не содержат текущих `??`-placeholder ошибок. Это только кандидат для контрольной проверки, не утверждение об успешной сборке.
+Предыдущий официальный commit `1ef789d2b3098d35f361988b86286bdfa3299dab` — версия 12.10.6 от 2026-10-02. В нём присутствуют MainTabsActivity, MainTabsUiHelper и plugin engine, но часть файлов более новой версии отсутствует. Временный workflow закреплён на этом commit; run `42888629423` подтвердил успешную сборку ARM64 debug APK и загрузку artifact `exteragram-arm64-baseline` (150,130,503 bytes; ID `13798296287`; SHA-256 `4bda9e8baaf23c3e50e38a3dc4d4d70f3d4354e1d6daa2a3e09f5fc252117835`; expiry 2026-11-17 19:58 UTC). Это компилируемая контрольная база, но не Abysside APK и не доказательство установки на устройстве.
 
-Upstream main указывает на тот же commit, поэтому простая смена названия ветки не решает проблему. Родительский commit 1ef789d2b3098d35f361988b86286bdfa3299dab относится к версии 12.10.6; предварительная проверка двух файлов показала отсутствие части текущих placeholder-проблем, но этот commit ещё не собран. Временный workflow baseline теперь использует этот commit, поскольку run 42888629423 подтвердил сборку. Перед окончательным выбором всё равно сравнить функции/регрессии относительно 13.1.1.
-
-Для проверки кандидата workflow временно закреплён на предыдущем официальном commit `1ef789d2b3098d35f361988b86286bdfa3299dab`. Первый run 42888338477 остановился до Gradle из-за слишком строгого guard для AnalyticsInfo; guard исправлен. Повторный run 42888629423 завершился success, собрал ARM64 debug APK и загрузил artifact exteragram-arm64-baseline (150,130,503 bytes; ID 13798296287; expiry 2026-11-17 19:58 UTC). Этот baseline можно использовать для дальнейшей интеграции, но не выдавать за Abysside.
-
+Run `42888338477` остановился до Gradle из-за слишком строгого guard для AnalyticsInfo. Guard исправлен commit `54c3160d8bf405f0909eaf939cb9d18536bbc79a`; повторный run `42888629423` прошёл Gradle и upload artifact. Перед окончательным выбором базы всё равно сравнить API, функции и регрессии 12.10.6 относительно 13.1.1.
 ## 7. Правила создания overlay/patcher
 
 - Перед патчем сверить точный pinned commit и SHA каждого изменяемого файла.
@@ -109,6 +106,21 @@ Upstream main указывает на тот же commit, поэтому про�
 - Затем реализовывать UI небольшими независимыми этапами.
 - Не переносить plugin DEX/runtime reference в приложение; использовать его только как описание поведения.
 - После каждого изменения запускать CI и проверять конкретный APK artifact.
+
+## 9. Первичная интеграция брендинга (2026-11-10)
+
+- В репозитории создан `custom/apply_abysside_patches.py`; patcher закреплён за точным upstream commit `1ef789d2b3098d35f361988b86286bdfa3299dab` и проверяет SHA-256 исходной иконки перед копированием.
+- Первый слой меняет только launcher label на `عيون الهاوية`, `AppName`, launcher icon и round icon. Функциональные возможности, package ID и навигация пока не изменяются.
+- Workflow вызывает patcher перед baseline resource guard/build, а push path filter теперь включает `custom/**`.
+- Patcher убирает явную привязку debug build к upstream `release.keystore`; debug build должен использовать стандартный debug signing key Android Gradle Plugin. Release/standalone signing ещё не переведён на собственный ключ и остаётся открытой задачей.
+- Изменения patcher/workflow закоммичены, но новый CI run с patcher пока не подтверждён. Не объявлять слой брендинга проверенным до прохождения patcher + Gradle build + artifact inspection.
+
+### Package ID и manifest audit
+
+- `TMessagesProj_AppStandalone/build.gradle` задаёт `defaultConfig.applicationId = APP_PACKAGE`; `gradle.properties` сейчас содержит `APP_PACKAGE=com.exteragram.messenger`.
+- Standalone manifest использует `${applicationId}` для части permission/authority значений, однако основной `TMessagesProj/src/main/AndroidManifest.xml` содержит hardcoded package-bound permission names, taskAffinity и provider authorities под `com.exteragram.messenger`.
+- Некоторые `com.exteragram.messenger.*` строки в manifest являются именами реальных Java component classes и не должны механически переименовываться вместе с application ID.
+- Перед изменением package ID нужно разделить реальные class names и package-bound authorities/permissions, проверить merged manifest, provider authorities, deep links, Firebase/Google Services config и app-specific storage. Текущий patcher намеренно не меняет application ID.
 
 ## 8. Открытые вопросы
 
