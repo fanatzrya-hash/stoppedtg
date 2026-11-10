@@ -89,6 +89,8 @@ Workflow удаляет одну дублирующую строку AnalyticsIn
 
 GitHub Actions run 42885319247 checkout-ил этот commit и прошёл setup JDK/SDK, но упал на :TMessagesProj:compileDebugJavaWithJavac. Job log фиксирует 721 ошибки в 17 Java-файлах. Крупнейшие группы: FormattedTranslation.java (410) и ApiController.java (204). В исходниках присутствуют невалидные decompiler placeholders вида `?? r18`, `?? r1`, а также некорректные выражения. APK не создан.
 
+Предыдущий commit `1ef789d2b3098d35f361988b86286bdfa3299dab` — версия 12.10.6 от 2026-10-02. В нём присутствуют MainTabsActivity, MainTabsUiHelper и plugin engine, но отсутствуют некоторые новые файлы текущей версии. Предварительно проверенные ApiController и IconShapeHelper в предыдущем commit не содержат текущих `??`-placeholder ошибок. Это только кандидат для контрольной проверки, не утверждение об успешной сборке.
+
 Upstream main указывает на тот же commit, поэтому простая смена названия ветки не решает проблему. Родительский commit 1ef789d2b3098d35f361988b86286bdfa3299dab относится к версии 12.10.6; предварительная проверка двух файлов показала отсутствие части текущих placeholder-проблем, но этот commit ещё не собран. Не переключать проект на него без отдельного CI-доказательства и оценки регрессий.
 
 ## 7. Правила создания overlay/patcher
