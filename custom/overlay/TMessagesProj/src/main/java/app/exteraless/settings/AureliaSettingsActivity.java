@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import app.exteraless.appearance.AppearanceConfig;
+import app.exteraless.appearance.MainTabsUiHelper;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -41,8 +42,13 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private static final String KEY_SCROLL_HEADER = "scroll_header";
     private static final String KEY_EXPERIMENTAL = "experimental_effects";
     private static final String KEY_BLOOD_EYE = "blood_eye";
+    private static final String KEY_QUICK_SAVED = "nav_quick_saved";
+    private static final String KEY_QUICK_ARCHIVE = "nav_quick_archive";
+    private static final String KEY_QUICK_PLUGINS = "nav_quick_plugins";
+    private static final String KEY_QUICK_SHIMMER = "nav_quick_shimmer";
 
     private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, outlineModeRow, eyeStyleRow, effectStrengthRow, avatarGalleryRow, floatingNavRow;
+    private int quickNavTitle, quickSavedRow, quickArchiveRow, quickPluginsRow, quickShimmerRow;
     private int chatTitle, scrollHeaderRow;
     private int privacyTitle, hiddenVaultRow, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
@@ -81,6 +87,11 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         effectStrengthRow = addRow("effectStrength");
         avatarGalleryRow = addRow("avatarGallery");
         floatingNavRow = addRow("floatingNavigation");
+        quickNavTitle = addRow("quickNav");
+        quickSavedRow = addRow(KEY_QUICK_SAVED);
+        quickArchiveRow = addRow(KEY_QUICK_ARCHIVE);
+        quickPluginsRow = addRow(KEY_QUICK_PLUGINS);
+        quickShimmerRow = addRow(KEY_QUICK_SHIMMER);
         addRow();
 
         chatTitle = addRow("chat");
@@ -198,6 +209,14 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             }
             ((TextCheckCell) view).setChecked(enable);
             if (getParentLayout() != null) getParentLayout().rebuildAllFragmentViews(false, false);
+        } else if (position == quickSavedRow) {
+            toggleQuickNav(view, position, KEY_QUICK_SAVED, true);
+        } else if (position == quickArchiveRow) {
+            toggleQuickNav(view, position, KEY_QUICK_ARCHIVE, false);
+        } else if (position == quickPluginsRow) {
+            toggleQuickNav(view, position, KEY_QUICK_PLUGINS, true);
+        } else if (position == quickShimmerRow) {
+            toggleQuickNav(view, position, KEY_QUICK_SHIMMER, true);
         } else if (position == scrollHeaderRow) {
             setPref(KEY_SCROLL_HEADER, !pref(KEY_SCROLL_HEADER, true));
             listAdapter.notifyItemChanged(position);
@@ -323,6 +342,14 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 .show();
     }
 
+    private void toggleQuickNav(View view, int position, String key, boolean defaultValue) {
+        boolean enabled = !pref(key, defaultValue);
+        setPref(key, enabled);
+        if (view instanceof TextCheckCell) ((TextCheckCell) view).setChecked(enabled);
+        listAdapter.notifyItemChanged(position);
+        MainTabsUiHelper.refreshQuickActions();
+    }
+
     private void toggle(View view, ConfigItem item) {
         boolean enabled = item.toggleConfigBool();
         if (view instanceof TextCheckCell) {
@@ -332,7 +359,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private boolean isCardRow(int position) {
         return position == shimmerStyleRow || position == avatarGalleryRow || position == ghostAdvancedRow
-                || position == hiddenVaultRow || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
+                || position == hiddenVaultRow || position == quickSavedRow || position == quickArchiveRow || position == quickPluginsRow || position == quickShimmerRow || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
                 || position == floatingNavRow || position == scrollHeaderRow || position == ghostMasterRow
                 || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                 || position == deletedRow || position == editsRow || position == filtersRow
@@ -381,7 +408,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostAdvancedRow || position == hiddenVaultRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
+                    || position == ghostAdvancedRow || position == hiddenVaultRow || position == quickNavTitle || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
@@ -389,6 +416,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             if (position == graphiteRow || position == shimmerRow || position == floatingNavRow || position == scrollHeaderRow
                     || position == ghostMasterRow || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                     || position == deletedRow || position == editsRow || position == filtersRow
+                    || position == quickSavedRow || position == quickArchiveRow || position == quickPluginsRow || position == quickShimmerRow
                     || position == reduceMotionRow || position == experimentalRow || position == eyeStyleRow) return TYPE_CHECK;
             return TYPE_SHADOW;
         }
@@ -421,6 +449,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndValueAndIcon("الخصوصية", "وضع الشبح وحالات الاتصال", R.drawable.msg_fave, true);
                 } else if (position == hiddenVaultRow) {
                     cell.setTextAndValueAndIcon("خزنة الحسابات المخفية", "إدارة الحسابات وأقفالها", R.drawable.aurelia_ic_ghost, false);
+                } else if (position == quickNavTitle) {
+                    cell.setTextAndValueAndIcon("أزرار سريعة فوق اللوحة", "المحفوظات والأرشيف والإضافات", R.drawable.msg_search, true);
                 } else if (position == ghostAdvancedRow) {
                     cell.setTextAndValueAndIcon("إعدادات إضافية", "سجل الحالات وخيارات أخرى", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == ayuTitle) {
@@ -461,6 +491,14 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndCheck("سجل تعديلات الرسائل", NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool(), true);
                 } else if (position == filtersRow) {
                     cell.setTextAndCheck("مرشحات الرسائل", NaConfig.INSTANCE.getRegexFiltersEnabled().Bool(), false);
+                } else if (position == quickSavedRow) {
+                    cell.setTextAndCheck("إظهار زر الرسائل المحفوظة", pref(KEY_QUICK_SAVED, true), true);
+                } else if (position == quickArchiveRow) {
+                    cell.setTextAndCheck("إظهار زر الأرشيف", pref(KEY_QUICK_ARCHIVE, false), true);
+                } else if (position == quickPluginsRow) {
+                    cell.setTextAndCheck("إظهار زر الإضافات", pref(KEY_QUICK_PLUGINS, true), true);
+                } else if (position == quickShimmerRow) {
+                    cell.setTextAndCheck("إطار متلألئ للأزرار", pref(KEY_QUICK_SHIMMER, true), false);
                 } else if (position == reduceMotionRow) {
                     cell.setTextAndCheck("تقليل الحركة", pref(KEY_REDUCE_MOTION, false), false);
                 } else if (position == experimentalRow) {
