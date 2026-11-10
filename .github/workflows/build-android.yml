@@ -1,167 +1,85 @@
-name: Build Abysside Android APK
+name: Abysside — ExteraGram baseline
 
 on:
   push:
-    branches: [main, aurelia/development, abysside/exteragram-base]
+    branches: [abysside/exteragram-base]
     paths:
       - ".github/workflows/build-android.yml"
       - "custom/overlay/**"
-      - "custom/*.py"
-  pull_request:
-    branches: [main]
-    paths:
-      - ".github/workflows/build-android.yml"
-      - "custom/overlay/**"
-      - "custom/*.py"
+      - "docs/PROJECT.md"
+      - "docs/STATUS.md"
   workflow_dispatch:
-    inputs:
-      abi:
-        description: "Android ABI to build"
-        required: true
-        type: choice
-        options:
-          - arm64-v8a
-          - universal
-        default: arm64-v8a
 
 permissions:
   contents: read
 
 concurrency:
-  group: stoppedtg-android-build-${{ github.ref }}
+  group: abysside-exteragram-baseline-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
+    name: Build official ExteraGram baseline
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    env:
-      NATIVE_TARGET: ${{ inputs.abi || 'arm64-v8a' }}
-      CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
-      CCACHE_HARDLINK: "true"
-      CCACHE_NOHASHDIR: "true"
-      CCACHE_MAXSIZE: "2G"
     steps:
-      - name: Checkout project configuration
+      - name: Checkout Abysside project configuration
         uses: actions/checkout@v4
 
-      - name: Checkout pinned exteraless source
-        run: |
-          git clone --depth 1 --no-checkout --filter=blob:none https://github.com/exteraless/exteraless.git upstream
-          cd upstream
-          git fetch --depth 1 origin c83765c4151d50ba514325ddf0a3262769729dc6
-          git checkout --detach c83765c4151d50ba514325ddf0a3262769729dc6
-          git submodule update --init --recursive --depth 1
-
-      - name: Apply Abysside project overrides
+      - name: Checkout pinned official ExteraGram source
         run: |
           set -euo pipefail
-          sed -i 's/^APP_PACKAGE=.*/APP_PACKAGE=com.abysside.messenger/' upstream/gradle.properties
-          grep -Fq 'APP_PACKAGE=com.abysside.messenger' upstream/gradle.properties
-          if [ -d custom/overlay ]; then
-            cp -a custom/overlay/. upstream/
-          fi
-          for file in \
-            upstream/TMessagesProj/google-services.json \
-            upstream/TMessagesProj/src/main/res/xml/auth.xml \
-            upstream/TMessagesProj/src/main/res/xml/contacts.xml \
-            upstream/TMessagesProj/src/main/res/xml/sync_contacts.xml \
-            upstream/TMessagesProj/src/main/res/xml/shortcuts.xml \
-            upstream/TMessagesProj/src/main/res/xml/auth_menu.xml \
-            upstream/TMessagesProj/src/main/AndroidManifest.xml; do
-            if [ -f "$file" ]; then
-              sed -i 's/com.exteraless.app/com.abysside.messenger/g' "$file"
-            fi
-          done
-          # Keep the separately installed ExteraGram media-bridge companion package unchanged.
-          if [ -f upstream/TMessagesProj/src/main/AndroidManifest.xml ]; then
-            sed -i 's/com.abysside.messenger.mediabridge/com.exteraless.app.mediabridge/g' upstream/TMessagesProj/src/main/AndroidManifest.xml
-          fi
-          grep -Fq '"package_name": "com.abysside.messenger"' upstream/TMessagesProj/google-services.json
-          sed -i 's#android:label="@string/NagramX"#android:label="@string/AppName"#' upstream/TMessagesProj/src/main/AndroidManifest.xml
-          # Apply the Abysside launcher name to every locale so translated upstream labels cannot leak through.
+          git clone --depth 1 --no-checkout --filter=blob:none https://github.com/thebadinteger/exteraGram.git exteragram
+          cd exteragram
+          git fetch --depth 1 origin de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480
+          git checkout --detach de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480
+          grep -E '^(APP_VERSION_NAME|APP_VERSION_CODE|APP_PACKAGE)=' gradle.properties
+
+      - name: Remove duplicate upstream AnalyticsInfo resource
+        working-directory: exteragram
+        run: |
+          set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          resources = Path("upstream/TMessagesProj/src/main/res")
-          for strings in resources.glob("values*/strings.xml"):
-              source = strings.read_text(encoding="utf-8")
-              updated = source
-              for key in ("AppName", "NagramX"):
-                  pattern = re.compile(r'(<string\s+name="' + key + r'"[^>]*>).*?(</string>)', re.DOTALL)
-                  updated = pattern.sub(r'\1عيون الهاوية\2', updated)
-              if updated != source:
-                  strings.write_text(updated, encoding="utf-8")
+          path = Path("TMessagesProj/src/main/res/values/strings_extera.xml")
+          lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+          matches = [i for i, line in enumerate(lines) if '<string name="AnalyticsInfo">' in line]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected exactly one duplicate AnalyticsInfo in strings_extera.xml, found {len(matches)}")
+          lines.pop(matches[0])
+          path.write_text("".join(lines), encoding="utf-8")
+          base = Path("TMessagesProj/src/main/res/values/strings.xml").read_text(encoding="utf-8")
+          if base.count('<string name="AnalyticsInfo">') != 1:
+              raise SystemExit("Base AnalyticsInfo resource is missing or duplicated")
+          print("Removed only the duplicate Extera-specific AnalyticsInfo; retained the base resource.")
           PY
 
-      - name: Validate Abysside patch script
-        run: python3 -m py_compile custom/apply_aurelia_patches.py
-
-      - name: Apply Abysside source patches
-        run: python3 custom/apply_aurelia_patches.py
-
-      - name: Set up JDK 21
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
-
-      - name: Set up Python for Chaquopy
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Configure Chaquopy Python
-        run: echo "CHAQUOPY_BUILD_PYTHON=$(which python3.11)" >> "$GITHUB_ENV"
-
-      - name: Set up Ccache
-        uses: hendrikmuhs/ccache-action@v1.2.23
-        with:
-          key: stoppedtg-android-ndk
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+          java-version: "17"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: "build-tools;36.0.0 ndk;27.2.12479018 platforms;android-37.0"
-
-      - name: Install native build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes nasm
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0 ndk;27.2.12479018"
 
       - name: Configure Android SDK
-        working-directory: upstream
+        working-directory: exteragram
+        run: printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+
+      - name: Build ExteraGram ARM64 baseline
+        working-directory: exteragram
         run: |
           set -euo pipefail
-          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
-          echo "Using the pinned upstream Telegram API defaults for this test build; no custom API credentials are required."
-
-      - name: Build debug APK
-        working-directory: upstream
-        run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon :TMessagesProj:assembleDebug
+          ./gradlew --no-daemon :TMessagesProj_AppStandalone:assembleArm64Debug
 
-      - name: Verify APK identity
-        working-directory: upstream
-        run: |
-          set -euo pipefail
-          APK="$(find TMessagesProj/build/outputs/apk/debug -name '*.apk' -print -quit)"
-          test -n "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/abysside-badging.txt
-          grep -Fq "package: name='com.abysside.messenger'" /tmp/abysside-badging.txt
-          grep -Fq "application-label:'عيون الهاوية'" /tmp/abysside-badging.txt
-          grep -Fq "application-label-ar:'عيون الهاوية'" /tmp/abysside-badging.txt
-          ! grep -Fq "Nagram X" /tmp/abysside-badging.txt
-          sha256sum "$APK"
-
-      - name: Upload APK
+      - name: Upload ExteraGram baseline APK
         uses: actions/upload-artifact@v4
         with:
-          name: abysside-debug-${{ env.NATIVE_TARGET }}
-          path: upstream/TMessagesProj/build/outputs/apk/debug/*.apk
+          name: exteragram-arm64-baseline
+          path: exteragram/TMessagesProj_AppStandalone/build/outputs/apk/arm64/debug/app-arm64Debug.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
