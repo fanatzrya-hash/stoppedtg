@@ -31,7 +31,6 @@ import tw.nekomimi.nekogram.config.ConfigItem;
 import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.GhostModeActivity;
-import tw.nekomimi.nekogram.settings.NekoPasscodeSettingsActivity;
 import xyz.nextalone.nagram.NaConfig;
 
 /** Aurelia control center with persistent visual controls and native AyuGram settings. */
@@ -421,7 +420,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == privacyTitle) {
                     cell.setTextAndValueAndIcon("الخصوصية", "وضع الشبح وحالات الاتصال", R.drawable.msg_fave, true);
                 } else if (position == hiddenVaultRow) {
-                    cell.setTextAndValueAndIcon("خزنة الحسابات المخفية", "إدارة الحسابات وأقفالها", R.drawable.msg_secret, false);
+                    cell.setTextAndValueAndIcon("خزنة الحسابات المخفية", "إدارة الحسابات وأقفالها", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == ghostAdvancedRow) {
                     cell.setTextAndValueAndIcon("إعدادات إضافية", "سجل الحالات وخيارات أخرى", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == ayuTitle) {
