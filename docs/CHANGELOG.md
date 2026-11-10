@@ -1,3 +1,14 @@
+## 2026-11-10 — Первый guarded branding patcher Abysside
+
+- Добавлен `custom/apply_abysside_patches.py`, закреплённый за точным upstream commit `1ef789d2b3098d35f361988b86286bdfa3299dab`.
+- Patcher сверяет SHA-256 фирменной WebP-иконки, копирует её в drawable-nodpi, меняет `AppName` и standalone launcher label на `عيون الهاوية`, а также icon/roundIcon manifest references.
+- Patcher проверяет точные anchor counts и прекращает работу при неожиданной версии исходников/ресурсов.
+- Убран explicit debug signing config, который использовал upstream release keystore; debug variant должен использовать стандартный Android Gradle Plugin debug key. Собственный release signing ещё не реализован.
+- Workflow вызывает patcher перед Gradle, artifact переименован в `abysside-branded-arm64-debug`, push path filter расширен на `custom/**`.
+- CI run после интеграции пока не подтверждён; patcher и сборка остаются непроверенными. Не считать брендинг готовым до успешного CI и проверки APK.
+- Обновлены ISSUE-0003, ISSUE-0007, ISSUE-0008, ISSUE-0009, ISSUE-0010, ISSUE-0013; добавлена ISSUE-0023.
+
+---
 ## 2026-11-10 — Сверка реестра и успешной контрольной сборки
 
 - Проверены workflow и реальные метаданные GitHub Actions: текущий workflow собирает официальный ExteraGram commit `1ef789d2b3098d35f361988b86286bdfa3299dab` (12.10.6).
