@@ -10,12 +10,12 @@
 |---|---|---|---|
 | ISSUE-0001 | P2 | Устаревшая документация о ресурсах и overlay | Закрыто — проверка пройдена |
 | ISSUE-0002 | P2 | Посторонние названия в проектных требованиях | Закрыто — проверка пройдена |
-| ISSUE-0003 | P1 | Отсутствует рабочий patcher Abysside | В работе — создан, CI не подтверждён |
+| ISSUE-0003 | P1 | Отсутствует полный patcher Abysside | В работе — branding patch прошёл CI step, функций ещё нет |
 | ISSUE-0004 | P1 | В репозитории нет исходного дерева Android-платформы | Подтверждено как текущая архитектура; контроль overlay не выполнен |
 | ISSUE-0005 | P1 | Устаревший статус нижней панели и старый CI run | Закрыто — проверка пройдена |
 | ISSUE-0006 | P2 | Оригиналы части изображений находятся только в Library | Обнаружено |
-| ISSUE-0007 | P1 | CI workflow не применяет overlay | В работе — вызов patcher добавлен, CI не подтверждён |
-| ISSUE-0008 | P3 | CI push-trigger не отслеживает изменения custom/** | Исправлено — требуется проверка CI |
+| ISSUE-0007 | P1 | CI workflow не применяет полный overlay | В работе — branding patcher прошёл CI step, Gradle собирается |
+| ISSUE-0008 | P3 | CI push-trigger не отслеживает изменения custom/** | Закрыто — custom/** запустил run 42892227821 |
 | ISSUE-0009 | P1 | APK baseline использует package ID исходной платформы | Обнаружено |
 | ISSUE-0010 | P1 | Upstream содержит общий signing key/password | Обнаружено |
 | ISSUE-0011 | P2 | Шесть tab views не равны шести независимым страницам/действиям | Обнаружено |
@@ -131,6 +131,7 @@
 - Область: upstream gradle.properties, TMessagesProj_AppStandalone/build.gradle, build workflow
 - Наблюдение: закреплённый upstream задаёт APP_PACKAGE=com.exteragram.messenger. Standalone build.gradle напрямую использует APP_PACKAGE как applicationId. Наше требование Abysside — отдельный пакет com.abysside.messenger — пока не внедрено.
 - Дополнительная проверка 2026-11-10: `APP_PACKAGE` используется как `applicationId`, но основной manifest содержит package-bound permissions, taskAffinity и authorities с `com.exteragram.messenger`. Часть `com.exteragram.messenger.*` значений — имена Java component classes, их нельзя механически заменять. Требуется раздельный аудит и проверка merged manifest.
+- Дополнительная проверка 2026-11-10: `TMessagesProj/google-services.json` и `TMessagesProj_AppStandalone/google-services.json` содержат clients для `com.exteragram.messenger` и Telegram package IDs, но не для `com.abysside.messenger`. Standalone build применяет Google Services и Crashlytics Gradle plugins. Переименование `APP_PACKAGE` без новой Firebase app registration/config либо отдельного безопасного режима без Firebase может сорвать сборку или отключить push/crash services.
 - Влияние: baseline APK будет иметь идентификатор исходного приложения и может конфликтовать с установленным оригинальным клиентом; отдельная установка Abysside не подтверждена.
 - Решение: при создании патчера переопределить package/applicationId и проверить все provider authorities, permissions, deep links, manifest placeholders, Firebase конфигурацию и app-specific paths. После этого проверить APK package через aapt/apkanalyzer и установку рядом с оригиналом.
 - Статус: Обнаружено.
@@ -285,3 +286,14 @@
 - Решение: раздел 6 синхронизирован с реальными run metadata и artifact; добавлены сведения о первом branding patcher и package-bound manifest references.
 - Коммит исправления: `c9cd9178b491b76a8b492dc1f9dca9b023659ed9`.
 - Статус: Исправлено — требуется повторная проверка.
+
+
+## ISSUE-0024 — Для отдельного package ID отсутствует Firebase app config Abysside
+
+- Дата: 2026-11-10
+- Приоритет: P1
+- Область: `TMessagesProj/google-services.json`, `TMessagesProj_AppStandalone/google-services.json`, `TMessagesProj_AppStandalone/build.gradle`
+- Наблюдение: Google Services JSON содержит clients для `com.exteragram.messenger` и Telegram package IDs, но не для `com.abysside.messenger`; standalone module применяет Google Services и Crashlytics Gradle plugins.
+- Влияние: простая замена `APP_PACKAGE` может остановить Gradle на Google Services task либо нарушить Firebase initialization, push notifications и crash reporting. Нельзя подменять package_name в JSON без регистрации приложения в Firebase.
+- Решение: получить отдельный Firebase Android app config для `com.abysside.messenger` либо отдельно спроектировать и проверить debug build без Firebase/Crashlytics. Не переносить ключи/конфиги upstream как будто они принадлежат Abysside.
+- Статус: Обнаружено; package ID не менялся.
