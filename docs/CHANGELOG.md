@@ -1,3 +1,16 @@
+## 2026-11-10 20:45 UTC — Recovered references, corrected selected icon and added six-tab ordering
+
+- Recovered exact original `CompactNavPlus_Standalone_1.0.7 (1).plugin` from Library; stored all 822 lines in GitHub at `assets/references/CompactNavPlus_Standalone_1.0.7.plugin` (commit `7190fb757de7a90c6f00f8068cb623fd930a8084`).
+- Recovered five historical panel source ZIPs and catalogued their file IDs, hashes and technical differences in `assets/references/LEGACY_PANEL_ARCHIVES.md`. All are seven-action drafts, not production-verified; current target remains six configurable actions.
+- Recovered two prior APK binaries from Library. Hashes and signing certificate fingerprints are recorded in `assets/references/PRIOR_APK_ARTIFACTS.md`; the two APKs use different signing certificates. Binaries remain in Library.
+- Corrected icon-source audit: user's explicit choice is second row, third column in `1000053938(2).png`, Library ID `file_0000000069b481f4bb756531402eb2fc`. The separate cracked-obsidian PNG is not the same selected tile.
+- Extracted the exact selected tile and replaced `abysside_obsidian_eye.webp` with a 512×512 WebP derived from it, SHA-256 `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`, 10,286 bytes. Adaptive foreground XML already references this resource. Commit `36b77bad6a90f66ba9748dc7bd7438e301397683`.
+- Added persistent six-tab order preferences to `MainTabsUiHelper`, wired the guarded upstream `MainTabsActivity` display order to the saved permutation, and added an Arabic up/down reorder dialog `ترتيب أزرار التنقل`. Settings stores the order and can restore defaults. This reorders the six existing tabs; arbitrary action selection and per-button size remain future work.
+- Current combined CI run: [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335), HEAD `36b77bad6a90f66ba9748dc7bd7438e301397683`, in progress at time of update.
+- Previous locale-label fix has now passed: [42865984996](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42865984996), artifact ID `13786953985`, APK package `com.abysside.messenger`, versionCode 1261, versionName 13.1.1, all launcher labels across locales `عيون الهاوية`, no `Nagram X`.
+- The previous successful build is Debug ARM64 only; no device install/runtime test.
+- Corrected earlier stale asset docs and updated the persistent handoff with recovered APKs, plugin source, panel archives, exact icon selection and current code status.
+
 ## 2026-11-10 20:30 UTC — Восстановление контекста, проверка успешного APK и исправление локализованных названий
 
 - Прочитаны canonical docs `docs/PROJECT.md`, `docs/STATUS.md`, `docs/CHANGELOG.md`, `PROJECT_STATE.md`, README, feature roadmap, asset audit, navigation audit, текущая ветка, дерево репозитория и Actions.
