@@ -1,4 +1,8 @@
-# Aurelia 1.0 — implementation contract
+# ARCHIVE — историческая UI-спецификация (Aurelia 1.0)
+
+> **НЕ АКТУАЛЬНЫЙ КОНТРАКТ.** Этот файл сохранён только как историческая запись ранних экспериментов. Он не задаёт текущий дизайн Abysside и не должен использоваться для новых UI-решений. Текущий продукт — Abysside на ExteraGram; актуальный визуальный стиль описан в `docs/PROJECT.md` (тёмная основа, стекло/прозрачность, серебристо-голубые детали и переливы). Не копировать старую graphite/cream палитру без нового прямого одобрения пользователя.
+
+# Aurelia 1.0 — archived implementation notes
 
 This document is the acceptance contract for the unified client. It is not a claim that these features are already implemented.
 
