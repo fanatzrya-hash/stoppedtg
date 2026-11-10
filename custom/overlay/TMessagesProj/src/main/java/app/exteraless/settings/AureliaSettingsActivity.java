@@ -7,6 +7,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import app.exteraless.appearance.AppearanceConfig;
 import app.exteraless.appearance.MainTabsUiHelper;
@@ -50,7 +53,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
     private static final String KEY_QUICK_SHIMMER = "nav_quick_shimmer";
 
     private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, outlineModeRow, eyeStyleRow, effectStrengthRow, avatarGalleryRow, floatingNavRow;
-    private int quickNavTitle, quickSavedRow, quickArchiveRow, quickPluginsRow, quickShimmerRow;
+    private int quickNavTitle, quickSavedRow, quickArchiveRow, quickPluginsRow, quickShimmerRow, navOrderRow;
     private int chatTitle, scrollHeaderRow;
     private int privacyTitle, hiddenVaultRow, globalLockRow, hideAllAccountsRow, showAllAccountsRow, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
@@ -94,6 +97,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         quickArchiveRow = addRow(KEY_QUICK_ARCHIVE);
         quickPluginsRow = addRow(KEY_QUICK_PLUGINS);
         quickShimmerRow = addRow(KEY_QUICK_SHIMMER);
+        navOrderRow = addRow("navOrder");
         addRow();
 
         chatTitle = addRow("chat");
@@ -222,6 +226,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             toggleQuickNav(view, position, KEY_QUICK_PLUGINS, true);
         } else if (position == quickShimmerRow) {
             toggleQuickNav(view, position, KEY_QUICK_SHIMMER, true);
+        } else if (position == navOrderRow) {
+            showNavigationOrderDialog();
         } else if (position == scrollHeaderRow) {
             setPref(KEY_SCROLL_HEADER, !pref(KEY_SCROLL_HEADER, true));
             listAdapter.notifyItemChanged(position);
@@ -387,6 +393,102 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         listAdapter.notifyDataSetChanged();
     }
 
+    private void showNavigationOrderDialog() {
+        final Context context = getParentActivity();
+        if (context == null) return;
+        final int[] order = MainTabsUiHelper.getAureliaTabOrder();
+        final String[] names = {
+                "المحادثات", "القنوات", "جهات الاتصال",
+                "الإعدادات", "المكالمات", "الملف الشخصي"
+        };
+        final LinearLayout content = new LinearLayout(context);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(10),
+                AndroidUtilities.dp(16), AndroidUtilities.dp(10));
+
+        final Runnable[] render = new Runnable[1];
+        render[0] = () -> {
+            content.removeAllViews();
+            for (int i = 0; i < order.length; i++) {
+                final int position = i;
+                LinearLayout row = new LinearLayout(context);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(AndroidUtilities.dp(12), 0, AndroidUtilities.dp(8), 0);
+                row.setBackground(AureliaStyle.capsule(context, AureliaStyle.SURFACE,
+                        14f, AureliaStyle.GLASS_STROKE));
+                TextView label = new TextView(context);
+                label.setText((i + 1) + "  " + names[order[i]]);
+                label.setTextColor(AureliaStyle.TEXT_PRIMARY);
+                label.setTextSize(15);
+                label.setGravity(Gravity.CENTER_VERTICAL);
+                row.addView(label, new LinearLayout.LayoutParams(0,
+                        AndroidUtilities.dp(48), 1f));
+
+                TextView up = new TextView(context);
+                up.setText("↑");
+                up.setTextSize(20);
+                up.setTextColor(AureliaStyle.ACCENT);
+                up.setGravity(Gravity.CENTER);
+                up.setContentDescription("نقل إلى الأعلى");
+                up.setEnabled(position > 0);
+                up.setAlpha(position > 0 ? 1f : 0.35f);
+                up.setOnClickListener(v -> {
+                    if (position <= 0) return;
+                    int swap = order[position - 1];
+                    order[position - 1] = order[position];
+                    order[position] = swap;
+                    render[0].run();
+                });
+                row.addView(up, new LinearLayout.LayoutParams(AndroidUtilities.dp(42),
+                        AndroidUtilities.dp(48)));
+
+                TextView down = new TextView(context);
+                down.setText("↓");
+                down.setTextSize(20);
+                down.setTextColor(AureliaStyle.ACCENT);
+                down.setGravity(Gravity.CENTER);
+                down.setContentDescription("نقل إلى الأسفل");
+                down.setEnabled(position < order.length - 1);
+                down.setAlpha(position < order.length - 1 ? 1f : 0.35f);
+                down.setOnClickListener(v -> {
+                    if (position >= order.length - 1) return;
+                    int swap = order[position + 1];
+                    order[position + 1] = order[position];
+                    order[position] = swap;
+                    render[0].run();
+                });
+                row.addView(down, new LinearLayout.LayoutParams(AndroidUtilities.dp(42),
+                        AndroidUtilities.dp(48)));
+
+                LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(52));
+                rowParams.bottomMargin = AndroidUtilities.dp(6);
+                content.addView(row, rowParams);
+            }
+        };
+        render[0].run();
+
+        new org.telegram.ui.ActionBar.AlertDialog.Builder(context)
+                .setTitle("ترتيب أزرار التنقل")
+                .setMessage("استخدم السهمين لتغيير ترتيب الأزرار الستة.")
+                .setView(content)
+                .setPositiveButton("حفظ", (dialog, which) -> {
+                    MainTabsUiHelper.setAureliaTabOrder(order);
+                    if (getParentLayout() != null) {
+                        getParentLayout().rebuildAllFragmentViews(false, false);
+                    }
+                })
+                .setNeutralButton("استعادة الترتيب الأصلي", (dialog, which) -> {
+                    MainTabsUiHelper.resetAureliaTabOrder();
+                    if (getParentLayout() != null) {
+                        getParentLayout().rebuildAllFragmentViews(false, false);
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
     private void toggleQuickNav(View view, int position, String key, boolean defaultValue) {
         boolean enabled = !pref(key, defaultValue);
         setPref(key, enabled);
@@ -404,7 +506,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private boolean isCardRow(int position) {
         return position == shimmerStyleRow || position == avatarGalleryRow || position == ghostAdvancedRow
-                || position == hiddenVaultRow || position == globalLockRow || position == hideAllAccountsRow || position == showAllAccountsRow || position == quickSavedRow || position == quickArchiveRow || position == quickPluginsRow || position == quickShimmerRow || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
+                || position == hiddenVaultRow || position == globalLockRow || position == hideAllAccountsRow || position == showAllAccountsRow || position == quickSavedRow || position == quickArchiveRow || position == quickPluginsRow || position == quickShimmerRow || position == navOrderRow || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
                 || position == floatingNavRow || position == scrollHeaderRow || position == ghostMasterRow
                 || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                 || position == deletedRow || position == editsRow || position == filtersRow
@@ -502,6 +604,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndValueAndIcon("إظهار جميع الحسابات", "إلغاء إخفاء كل الحسابات", R.drawable.msg_saved, false);
                 } else if (position == quickNavTitle) {
                     cell.setTextAndValueAndIcon("أزرار سريعة فوق اللوحة", "المحفوظات والأرشيف والإضافات", R.drawable.msg_search, true);
+                } else if (position == navOrderRow) {
+                    cell.setTextAndValueAndIcon("ترتيب أزرار التنقل", "تحريك الأزرار الستة للأعلى أو للأسفل", R.drawable.aurelia_ic_settings, false);
                 } else if (position == ghostAdvancedRow) {
                     cell.setTextAndValueAndIcon("إعدادات إضافية", "سجل الحالات وخيارات أخرى", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == ayuTitle) {
