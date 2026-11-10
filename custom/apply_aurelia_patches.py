@@ -284,6 +284,100 @@ patch_account_source("TMessagesProj/src/main/java/org/telegram/ui/UserInfoActivi
     (userinfo_premium_upsell, "            items.add(UItem.asShadow(null));", "account profile premium-only account upsell")
 ])
 
+# Profile plugin startup and load UI-affecting plugins before non-UI plugins.
+# Dependencies are kept ahead of their dependants; no plugin is dropped or disabled.
+plugin_startup_old = """    public void rescanAndLoadEnabled() {
+        rescanPlugins();
+        if (isSafeMode()) {
+            FileLog.d("PluginsController: safe mode, no plugins loaded");
+            return;
+        }
+        List<Plugin> snapshot = getPluginsSnapshot();
+        for (Plugin p : snapshot) {
+            if (p.enabled && !p.loaded && p.loadError == null) {
+                loadPluginInternal(p);
+            }
+        }
+    }"""
+plugin_startup_new = """    public void rescanAndLoadEnabled() {
+        final long startupStart = System.nanoTime();
+        rescanPlugins();
+        final long scanMs = (System.nanoTime() - startupStart) / 1_000_000L;
+        if (isSafeMode()) {
+            FileLog.d("PluginsController: safe mode, no plugins loaded; scan=" + scanMs + " ms");
+            return;
+        }
+        List<Plugin> snapshot = getPluginsSnapshot();
+        List<Plugin> ordered = orderPluginsForStartup(snapshot);
+        int attempted = 0;
+        int loaded = 0;
+        final long loadStart = System.nanoTime();
+        for (Plugin p : ordered) {
+            if (p.enabled && !p.loaded && p.loadError == null) {
+                attempted++;
+                final long pluginStart = System.nanoTime();
+                boolean ok = loadPluginInternal(p);
+                final long pluginMs = (System.nanoTime() - pluginStart) / 1_000_000L;
+                if (ok) loaded++;
+                FileLog.d("PluginsController: startup plugin " + p.id + " " + (ok ? "loaded" : "failed") + " in " + pluginMs + " ms");
+            }
+        }
+        final long loadMs = (System.nanoTime() - loadStart) / 1_000_000L;
+        final long totalMs = (System.nanoTime() - startupStart) / 1_000_000L;
+        FileLog.d("PluginsController: startup profile scan=" + scanMs + " ms, load=" + loadMs + " ms, plugins=" + loaded + "/" + attempted + ", total=" + totalMs + " ms");
+    }
+
+    private List<Plugin> orderPluginsForStartup(List<Plugin> snapshot) {
+        Map<String, Plugin> byId = new HashMap<>();
+        for (Plugin plugin : snapshot) {
+            if (plugin.id != null) byId.put(plugin.id, plugin);
+        }
+        List<Plugin> candidates = new ArrayList<>(snapshot);
+        candidates.sort(Comparator.comparingInt(this::startupPriority).reversed()
+                .thenComparing(plugin -> plugin.id == null ? "" : plugin.id));
+        List<Plugin> ordered = new ArrayList<>();
+        Set<String> visiting = new HashSet<>();
+        Set<String> visited = new HashSet<>();
+        for (Plugin plugin : candidates) {
+            appendStartupPlugin(plugin, byId, visiting, visited, ordered);
+        }
+        return ordered;
+    }
+
+    private void appendStartupPlugin(Plugin plugin, Map<String, Plugin> byId,
+                                     Set<String> visiting, Set<String> visited, List<Plugin> ordered) {
+        if (plugin == null || plugin.id == null || visited.contains(plugin.id)) return;
+        if (!visiting.add(plugin.id)) return;
+        if (plugin.enabled && plugin.requires != null) {
+            for (String dependencyId : plugin.requires.keySet()) {
+                Plugin dependency = byId.get(dependencyId);
+                if (dependency != null && dependency.enabled && dependency.loadError == null) {
+                    appendStartupPlugin(dependency, byId, visiting, visited, ordered);
+                }
+            }
+        }
+        visiting.remove(plugin.id);
+        if (visited.add(plugin.id)) ordered.add(plugin);
+    }
+
+    private int startupPriority(Plugin plugin) {
+        int priority = 0;
+        if (plugin.permissions != null) {
+            if (plugin.permissions.contains("ui")) priority += 100;
+            if (plugin.permissions.contains("native")) priority += 40;
+        }
+        String identity = ((plugin.id == null ? "" : plugin.id) + " "
+                + (plugin.name == null ? "" : plugin.name) + " "
+                + (plugin.description == null ? "" : plugin.description)).toLowerCase(Locale.ROOT);
+        if (identity.matches("(?s).*\\b(theme|appearance|navigation|bottom|tabs|glass|style|animation|ui)\\b.*")) {
+            priority += 20;
+        }
+        return priority;
+    }"""
+patch_account_source("TMessagesProj/src/main/java/app/exteraless/plugins/PluginsController.java", [
+    (plugin_startup_old, plugin_startup_new, "plugin startup profiling and UI-first ordering")
+])
+
 app_name_source = root / "TMessagesProj/src/main/res/values/strings_oe.xml"
 app_name_text = app_name_source.read_text(encoding="utf-8")
 old_app_name = '<string name="OpenExtera" translatable="false">exteraless</string>'
