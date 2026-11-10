@@ -593,3 +593,15 @@ This section supersedes earlier stale status statements in this file where they 
 - Run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335) is confirmed **SUCCESS**. Build, APK identity check and artifact upload all passed. Artifact `abysside-debug-arm64-v8a`, ID `13789790888`, 105,031,694 bytes, expires 2026-11-24 17:59:02 UTC. Debug ARM64 only; device install/runtime remains unverified.
 - Corrected stale STATUS statement that had left the combined build marked in progress.
 - Mandatory reminder: GitHub is the project memory. Catalog every new photo/file/archive/APK/reference and meaningful code change; preserve originals; record IDs, dimensions/size, SHA-256 where possible, purpose, derived relationship, storage location, commit, CI and verification. Before future work read all canonical docs and inspect branch/Actions. Never recreate the app because chat context was lost.
+
+## APK artifact downloaded and inspected — 2026-11-10
+
+- Continue on `abysside/exteragram-base`; previous confirmed code/documentation HEAD before this documentation batch was `5a1a7bfcfdd7676bbb93860005030df2d7773368`.
+- Downloaded GitHub Actions artifact `13789790888` from run `42868731335` (source commit `36b77bad6a90f66ba9748dc7bd7438e301397683`). GitHub artifact size 105,031,694 bytes; SHA-256 `5fc4ec57ca1b9b0cc01cbbda2684bf0499c0a090e5fb0c6c3e43e8b8438c474b`, independently confirmed after download.
+- ZIP contains `exteraless-v13.1.1(1261)-debug.apk`, 112,911,794 bytes, SHA-256 `7a77c8669556e3c5d4ee3824e732274442076b07af591736f6ea61c2c5126975`. Only `arm64-v8a` native libraries were found: ARM64 Debug, not Release/universal.
+- Extracted `res/drawable-nodpi-v4/abysside_obsidian_eye.webp` SHA-256 exactly matches the chosen committed icon derivative `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`. Resource inclusion is confirmed; launcher masking/rendering on device is not.
+- CI identity assertions passed; this inspection did not independently decode binary AndroidManifest.xml. Earlier run `42865984996` verified package `com.abysside.messenger`, versionCode 1261, versionName 13.1.1 and Arabic launcher labels.
+- Raw string scan found legacy `Nagram X` text in some localized/channel-related embedded strings. This is not enough to conclude the launcher label is wrong; conduct a targeted resource/visibility audit before claiming all old visible strings are gone.
+- Physical-device install, first launch, adaptive icon display, tab order persistence/navigation and hide-on-scroll remain unverified. ZIP/APK remain in GitHub Actions artifact storage; not committed to Git due to size. Temporary local ZIP path is not durable.
+- Detailed report: `assets/references/BUILD_ARTIFACT_13789790888.md`. STATUS, CHANGELOG and asset inventory were updated in this documentation batch.
+- Immediate next steps: targeted legacy-string audit; install/test on a device; then implement arbitrary six-action selection and per-button sizing. Continue Hidden Vault only using audited upstream passcode APIs; never describe it as encrypted local storage.
