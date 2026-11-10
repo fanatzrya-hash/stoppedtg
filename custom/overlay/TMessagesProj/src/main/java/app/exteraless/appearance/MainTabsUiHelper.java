@@ -1,6 +1,29 @@
 package app.exteraless.appearance;
 
 import android.graphics.RectF;
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View.OnAttachStateChangeListener;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ChatActivity;
+import org.telegram.ui.DialogsActivity;
+import org.telegram.ui.LaunchActivity;
+import com.exteragram.messenger.plugins.ui.PluginsActivity;
+
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.ShapeDrawable;
@@ -123,6 +146,7 @@ public final class MainTabsUiHelper {
         applyTabsBottomInset(layout, bottomInset);
         final int side = getWrapperSideInset();
         wrapper.setPadding(leftInset + side, 0, rightInset + side, isMaterial3NavigationBar() ? 0 : bottomInset);
+        ensureQuickActions(layout, wrapper);
     }
 
     public static void applyTabsBottomInset(MainTabsLayout layout, int bottomInset) {
@@ -230,4 +254,245 @@ public final class MainTabsUiHelper {
         }
         return new InsetDrawable(drawable, AndroidUtilities.dp(8), 0, AndroidUtilities.dp(8), 0);
     }
+    private static final String PREFS_NAME = "aurelia_ui";
+    private static final String KEY_QUICK_SAVED = "nav_quick_saved";
+    private static final String KEY_QUICK_ARCHIVE = "nav_quick_archive";
+    private static final String KEY_QUICK_PLUGINS = "nav_quick_plugins";
+    private static final String KEY_QUICK_SHIMMER = "nav_quick_shimmer";
+    private static WeakReference<QuickActionController> activeQuickActions = new WeakReference<>(null);
+
+    private static SharedPreferences quickPreferences() {
+        Context context = ApplicationLoader.applicationContext;
+        return context == null ? null : context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    /** Called by the Abysside settings screen after a quick-action preference changes. */
+    public static void refreshQuickActions() {
+        QuickActionController controller = activeQuickActions.get();
+        if (controller != null) {
+            controller.refresh();
+        }
+    }
+
+    private static void ensureQuickActions(MainTabsLayout layout, View wrapperView) {
+        if (!(wrapperView instanceof FrameLayout)) {
+            return;
+        }
+        QuickActionController controller = activeQuickActions.get();
+        if (controller == null || controller.layout() != layout || controller.wrapper() != wrapperView) {
+            controller = new QuickActionController(layout, (FrameLayout) wrapperView);
+            activeQuickActions = new WeakReference<>(controller);
+        }
+        controller.refresh();
+    }
+
+    /**
+     * Native equivalent of the CompactNavPlus shortcuts. The buttons are children of the
+     * existing tabs wrapper, so they follow its visibility/translation without polling the
+     * view tree or installing a per-frame listener.
+     */
+    private static final class QuickActionController {
+        private final WeakReference<MainTabsLayout> layoutRef;
+        private final WeakReference<FrameLayout> wrapperRef;
+        private final Map<String, QuickButton> buttons = new HashMap<>();
+        private final View.OnLayoutChangeListener layoutListener = (v, l, t, r, b, ol, ot, or, ob) -> sync();
+
+        QuickActionController(MainTabsLayout layout, FrameLayout wrapper) {
+            layoutRef = new WeakReference<>(layout);
+            wrapperRef = new WeakReference<>(wrapper);
+            wrapper.setClipChildren(false);
+            wrapper.setClipToPadding(false);
+            wrapper.addOnLayoutChangeListener(layoutListener);
+            layout.addOnLayoutChangeListener(layoutListener);
+        }
+
+        MainTabsLayout layout() {
+            return layoutRef.get();
+        }
+
+        FrameLayout wrapper() {
+            return wrapperRef.get();
+        }
+
+        void refresh() {
+            MainTabsLayout layout = layout();
+            FrameLayout wrapper = wrapper();
+            if (layout == null || wrapper == null) {
+                removeAll();
+                return;
+            }
+            SharedPreferences prefs = quickPreferences();
+            if (prefs == null || !isIosNavigationBar() || !MainTabsLayout.isBottomNavigationVisible()) {
+                removeAll();
+                return;
+            }
+            ensure("saved", prefs.getBoolean(KEY_QUICK_SAVED, true), R.drawable.msg_saved);
+            ensure("archive", prefs.getBoolean(KEY_QUICK_ARCHIVE, false), R.drawable.msg_archive);
+            ensure("plugins", prefs.getBoolean(KEY_QUICK_PLUGINS, true), R.drawable.msg_plugins);
+            boolean shimmer = prefs.getBoolean(KEY_QUICK_SHIMMER, true);
+            for (QuickButton button : buttons.values()) {
+                button.setShimmer(shimmer);
+            }
+            sync();
+        }
+
+        private void ensure(String key, boolean enabled, int icon) {
+            if (!enabled) {
+                remove(key);
+                return;
+            }
+            if (buttons.containsKey(key)) {
+                return;
+            }
+            FrameLayout wrapper = wrapper();
+            if (wrapper == null) {
+                return;
+            }
+            ImageView view = new ImageView(wrapper.getContext());
+            view.setImageResource(icon);
+            view.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            int inset = AndroidUtilities.dp(10);
+            view.setPadding(inset, inset, inset, inset);
+            view.setColorFilter(AureliaStyle.TEXT_PRIMARY, PorterDuff.Mode.SRC_IN);
+            view.setContentDescription(key.equals("saved") ? "الرسائل المحفوظة"
+                    : key.equals("archive") ? "الأرشيف" : "الإضافات");
+            GradientDrawable background = new GradientDrawable();
+            background.setShape(GradientDrawable.OVAL);
+            background.setColor(AureliaStyle.GLASS_FILL);
+            background.setStroke(Math.max(1, AndroidUtilities.dp(1)), AureliaStyle.GLASS_STROKE);
+            view.setBackground(background);
+            view.setElevation(AndroidUtilities.dp(5));
+            QuickButton button = new QuickButton(key, view, background);
+            view.setOnClickListener(v -> open(key));
+            view.addOnAttachStateChangeListener(button.attachListener);
+            wrapper.addView(view, new FrameLayout.LayoutParams(AndroidUtilities.dp(42),
+                    AndroidUtilities.dp(42), Gravity.LEFT | Gravity.TOP));
+            buttons.put(key, button);
+            if (view.isAttachedToWindow()) {
+                button.startShimmer();
+            }
+        }
+
+        private void remove(String key) {
+            QuickButton button = buttons.remove(key);
+            FrameLayout wrapper = wrapper();
+            if (button == null) return;
+            button.stopShimmer();
+            if (wrapper != null) wrapper.removeView(button.view);
+        }
+
+        private void removeAll() {
+            for (String key : new ArrayList<>(buttons.keySet())) {
+                remove(key);
+            }
+        }
+
+        void sync() {
+            MainTabsLayout layout = layout();
+            FrameLayout wrapper = wrapper();
+            if (layout == null || wrapper == null || buttons.isEmpty()) {
+                return;
+            }
+            boolean visible = isIosNavigationBar() && MainTabsLayout.isBottomNavigationVisible()
+                    && layout.isShown() && layout.getAlpha() > 0.05f
+                    && layout.getWidth() > 0 && wrapper.getWidth() > 0;
+            for (QuickButton button : buttons.values()) {
+                button.view.setVisibility(visible ? View.VISIBLE : View.GONE);
+            }
+            if (!visible) return;
+
+            final int size = AndroidUtilities.dp(42);
+            final int gap = AndroidUtilities.dp(8);
+            final int rightInset = AndroidUtilities.dp(40);
+            final float pluginsCenter = layout.getX() + layout.getWidth() - rightInset;
+            ArrayList<String> shown = new ArrayList<>();
+            for (String key : new String[]{"saved", "archive", "plugins"}) {
+                if (buttons.containsKey(key)) shown.add(key);
+            }
+            if (shown.isEmpty()) return;
+            int pluginsIndex = shown.indexOf("plugins");
+            if (pluginsIndex < 0) pluginsIndex = shown.size() - 1;
+            final float x0 = pluginsCenter - size / 2f - pluginsIndex * (size + gap);
+            final float y0 = layout.getY() - size - AndroidUtilities.dp(10);
+            for (int i = 0; i < shown.size(); i++) {
+                QuickButton button = buttons.get(shown.get(i));
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) button.view.getLayoutParams();
+                if (lp.width != size || lp.height != size) {
+                    lp.width = size;
+                    lp.height = size;
+                    button.view.setLayoutParams(lp);
+                }
+                button.view.setX(x0 + i * (size + gap));
+                button.view.setY(y0);
+            }
+        }
+
+        private void open(String key) {
+            var fragment = LaunchActivity.getSafeLastFragment();
+            if (fragment == null) return;
+            try {
+                if ("saved".equals(key)) {
+                    Bundle args = new Bundle();
+                    args.putLong("user_id", UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId());
+                    fragment.presentFragment(new ChatActivity(args));
+                } else if ("archive".equals(key)) {
+                    Bundle args = new Bundle();
+                    args.putInt("folderId", 1);
+                    fragment.presentFragment(new DialogsActivity(args));
+                } else if ("plugins".equals(key)) {
+                    fragment.presentFragment(new PluginsActivity());
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        private final class QuickButton {
+            final String key;
+            final ImageView view;
+            final GradientDrawable background;
+            ValueAnimator animator;
+            final OnAttachStateChangeListener attachListener = new OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) { startShimmer(); }
+                @Override public void onViewDetachedFromWindow(View v) { stopShimmer(); }
+            };
+
+            QuickButton(String key, ImageView view, GradientDrawable background) {
+                this.key = key;
+                this.view = view;
+                this.background = background;
+            }
+
+            void setShimmer(boolean enabled) {
+                if (enabled) startShimmer();
+                else {
+                    stopShimmer();
+                    background.setStroke(Math.max(1, AndroidUtilities.dp(1)), AureliaStyle.GLASS_STROKE);
+                }
+            }
+
+            void startShimmer() {
+                if (animator != null || !view.isAttachedToWindow()
+                        || !AureliaPerformance.shouldAnimateShimmer(view.getContext())) return;
+                SharedPreferences prefs = quickPreferences();
+                if (prefs == null || !prefs.getBoolean(KEY_QUICK_SHIMMER, true)) return;
+                animator = ValueAnimator.ofInt(0x28, AureliaPerformance.shimmerAlphaMax());
+                animator.setDuration(5200L);
+                animator.setRepeatMode(ValueAnimator.REVERSE);
+                animator.setRepeatCount(ValueAnimator.INFINITE);
+                animator.setInterpolator(CubicBezierInterpolator.EASE_IN_OUT);
+                animator.addUpdateListener(value -> background.setStroke(
+                        Math.max(1, AndroidUtilities.dp(1)),
+                        AureliaPerformance.shimmerStrokeColor((Integer) value.getAnimatedValue())));
+                animator.start();
+            }
+
+            void stopShimmer() {
+                if (animator != null) {
+                    animator.cancel();
+                    animator = null;
+                }
+            }
+        }
+    }
+
 }
