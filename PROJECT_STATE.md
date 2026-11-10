@@ -1,6 +1,6 @@
 # Abysside — persistent project state
 
-Last updated: 2026-11-10 20:25 UTC
+Last updated: 2026-11-10 20:35 UTC
 
 This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
 
@@ -444,3 +444,21 @@ Workflow commit: `ce6ebcac04c35baca0fbf249c97a2a7088a261ee`.
 Important runtime caveat: the inherited `google-services.json` still contains the upstream Firebase project/app identifiers; only its package-name match is rewritten for the build. FCM push registration/delivery for `com.abysside.messenger` is not verified and may require a Firebase app registration/config for the Abysside package. Do not claim notifications work until tested. The previous APK `Abysside-13.1.1.apk` was not found in the current Library search, so its signing certificate cannot be compared; a clean install may be required if the signing key differs.
 
 The workflow step was re-read after commit and its shell/YAML block is now structurally intact. Latest build must still verify this package migration.
+
+
+## Android workflow repair and package verification — 2026-11-10
+
+The previous workflow file had accumulated duplicated trailing shell content after an earlier partial replacement. GitHub created failure runs with zero jobs; these were workflow-definition failures, not Gradle/Java failures. Reconstructed the entire workflow file cleanly and re-read the full content; it now contains exactly one upload step and one source-patch step.
+
+The corrected workflow now:
+- Builds with `APP_PACKAGE=com.abysside.messenger`.
+- Updates package-scoped Firebase JSON, account authenticator, contacts MIME types/sync adapter, shortcuts, auth-menu intents and manifest MIME types; preserves `com.exteraless.app.mediabridge` as a separate companion package.
+- Sets Arabic launcher label `عيون الهاوية`.
+- Renames workflow/artifact branding to Abysside.
+- Adds a post-build `aapt dump badging` assertion for package `com.abysside.messenger` and label `عيون الهاوية`, plus APK SHA-256.
+
+Workflow repair commit: `f5f7e9bc3e69e76f713c714a6075ef8ecce3ced3`.
+
+Latest run: `42855681923` is in progress for that commit; at last check it had completed job setup and project checkout and was still cloning pinned upstream source. https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42855681923
+
+The zero-job failure runs `42855142347`, `42855371690`, `42855502503`, `42855511580`, `42855518662` are superseded; do not interpret them as Java compile failures. The workflow repair must be verified by the active run.
