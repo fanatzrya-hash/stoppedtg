@@ -9,7 +9,7 @@
 - Продукт: Abysside
 - Арабское имя: `عيون الهاوية`
 - Единственная исходная платформа: ExteraGram — https://github.com/thebadinteger/exteraGram
-- Package ID: `com.abysside.messenger` (перепроверить при сборке).
+- Целевой package ID: `com.abysside.messenger`; фактический package ID текущего branded APK: `com.exteragram.messenger`. Переход заблокирован отсутствием Firebase app config для Abysside (ISSUE-0024).
 
 ## Порядок старта
 
