@@ -29,7 +29,7 @@
 - `.github/workflows/build-android.yml` собирает только ExteraGram ARM64 baseline. Overlay не применяется.
 - Это контрольная сборка исходной платформы, не готовый Abysside APK.
 - Собственные функции пока находятся в требованиях и roadmap, а не в активном приложенческом коде.
-- После очистки запущен GitHub Actions run [42885238319](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885238319). На последней проверке checkout официального upstream выполнялся; Gradle build ещё не начался. Успешная сборка ExteraGram baseline пока не подтверждена.
+- После очистки запущен GitHub Actions run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) на актуальном commit workflow. На последней проверке checkout официального upstream выполнялся; Gradle build ещё не начался. Успешная сборка ExteraGram baseline пока не подтверждена.
 - Установка и проверка на реальном устройстве не выполнены.
 
 ## Проверка очистки и CI
