@@ -1,89 +1,78 @@
 # Abysside — STATUS
 
-Последнее обновление: 2026-11-10 UTC
+Последнее обновление: 2026-11-10 20:30 UTC
 
-## Документация проекта
-- [PROJECT.md](PROJECT.md) — создан, commit `45881b15bc9b234c9b963002922c0923bbcdcae9`.
-- [STATUS.md](STATUS.md) — создан, commit `1380b7f59c2cd08760fca96f1ddd36cd0efbb936`.
-- [CHANGELOG.md](CHANGELOG.md) — создан, commit `84a18dd958b3ebef7190668ed8bb4a38d91416e7`; позднее дополнен точными SHA.
-- Handoff-ссылки добавлены в `PROJECT_STATE.md` (commit `035a55d1f1948213ce76d5112d6f52353e65e1b0`) и `README.md` (commit `c20b04986d0cce466132dba9059bda1957e6af7b`).
-- Последнее обновление журнала: commit `4ab998f860c5c7b2f9af0cd26c11447dd80dfeda`.
-Репозиторий: [fanatzrya-hash/stoppedtg](https://github.com/fanatzrya-hash/stoppedtg)
-Ветка: `abysside/exteragram-base`
+## Источник истины
+- Репозиторий: https://github.com/fanatzrya-hash/stoppedtg
+- Рабочая ветка: `abysside/exteragram-base`
+- Текущий HEAD до следующего CI: `42dedce4848bfe3d95fe54c1365fc10d0cd2f4fd`.
+- Перед работой читать `docs/PROJECT.md`, этот файл, `docs/CHANGELOG.md`, затем `PROJECT_STATE.md`, исходники и Actions.
+- После каждого значимого этапа фиксировать код/решение/тест/CI в GitHub. Не начинать заново.
 
-## Кратко
+## Подтверждённый результат сборки
 
-Проект существует и развивается в текущей ветке на базе закреплённого ExteraGram/exteraless. Не начинать заново. Последняя попытка CI прошла проверку workflow, применение патчей и подготовку окружения, но упала на Java-компиляции трёх ссылок на `R.drawable` в `MainTabsUiHelper.java`. APK для этого коммита не создан.
+Последняя завершённая сборка, которую удалось проверить:
+- Workflow run #188: [42862500897](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42862500897).
+- Коммит исходников: `2ceb3c5018cfd748b1d1358e282975917f91b8ca`.
+- Результат: **SUCCESS**; все 17 шагов job успешны, включая Gradle build, APK identity verification и upload.
+- APK: `abysside-debug-arm64-v8a`, artifact ID `13785758507`, 105,025,182 bytes, срок хранения до 2026-11-24 17:26 UTC.
+- SHA-256 APK: `09653697ad1efc34eb500c34a184f283dfa4d3ec3d3cc62d8e2f48ab5bb83821`.
+- Проверены package ID `com.abysside.messenger`, versionCode `1261`, versionName `13.1.1`, основной app label `عيون الهاوية`.
+- Это Debug APK для ARM64, не release. Установка, запуск, вход, push и работа функций на физическом устройстве не проверены.
 
-## Сделано в исходниках (не означает runtime-проверку)
+### Найденный дефект после успешной сборки
 
-- Настроено отдельное имя приложения `عيون الهاوية` и Application ID `com.abysside.messenger` в workflow.
-- В workflow мигрируются package-scoped ресурсы аккаунтов/контактов/shortcuts; companion media bridge остаётся `com.exteraless.app.mediabridge`.
-- Добавлена проверка итогового APK через `aapt dump badging` на package ID и арабский label.
-- Добавлены отдельные карточки/переходы настроек AyuGram, Extera и Abysside; арабские подписи: `أيوغرام`, `إكستيرا`, `عيون الهاوية`.
-- Переведены видимые custom labels Extera и часть AyuGram на арабский в default и ru-RU ресурсах.
-- Существуют нативная плавающая навигация `MainTabsUiHelper`, стеклянная поверхность composer, экран управления Abysside, контроллер иконок, стили и вспомогательные эффекты.
-- Добавлены быстрые настройки нижней панели (Saved / Archive / Plugins) и связанные preference controls; CI выявила ошибки ресурсов для этих трёх иконок.
-- Добавлены начальные действия Hidden Vault: глобальная блокировка, скрыть все аккаунты при условии индивидуального пароля для каждого, показать все аккаунты. Используются upstream `PasscodeHelper` API и `NotificationCenter.mainUserInfoChanged`.
-- В guarded patch исправлен лимит видимых слотов аккаунтов до 10; проверить все UI-пути добавления/переключения.
-- Добавлены UI-first приоритет загрузки плагинов, dependency-first обход и диагностические тайминги; пятисекундное улучшение ещё не доказано.
+Из полного `aapt dump badging` видно, что часть локализованных launcher labels всё ещё показывала `Nagram X` (например, Arabic locale), хотя default label уже был Abysside. Это противоречит требованию арабского имени и брендинга.
 
-## В процессе / требует проверки
+Исправление внесено в `.github/workflows/build-android.yml`:
+- После checkout workflow обходит все `values*/strings.xml`.
+- Для найденных ресурсов `AppName` и `NagramX` задаётся `عيون الهاوية`.
+- APK verification дополнена проверкой `application-label-ar:'عيون الهاوية'` и запретом остатка `Nagram X` в badging output.
+- Коммиты workflow: `f34e679d28e047e4b9580a346a67c56ab15f571d` (первый проход) и `42dedce4848bfe3d95fe54c1365fc10d0cd2f4fd` (исправлено экранирование regex; именно этот вариант перепроверен чтением файла).
 
-- Исправить ошибки ресурсов в `MainTabsUiHelper.java`: текущие компиляторные ошибки:
-  - строка 330: `R.drawable.msg_saved`;
-  - строка 331: `R.drawable.msg_archive`;
-  - строка 332: `R.drawable.msg_plugins`.
-  Компилятор сообщает `package R does not exist`. Проверить правильный пакет R/import и наличие ресурсов в pinned upstream. Использовать существующие подтверждённые ресурсы либо корректный импорт `org.telegram.messenger.R`; не подставлять случайные ресурсы.
-- После исправления запустить CI, проверить сборку и APK identity assertions.
-- Получить APK artifact, изучить manifest/package/label/icon/ABI/signature.
-- Проверить точную пользовательскую иконку и адаптивные launcher assets.
-- Сверить нижнюю панель с последними пользовательскими изображениями и исходником CompactNavPlus.
-- Восстановить и выборочно интегрировать composer-коммиты из исторических веток.
-- Довести Hidden Vault: отдельный UX, индивидуальные/общий замки, защита от потери доступа, реальные проверки аутентификации и тестирование account switching.
-- Проверить Firebase/FCM для нового package ID: google-services.json унаследован от upstream; простая замена package_name не подтверждает push.
-- Сохранить точные оригиналы пользовательского изображения глаза, CompactNavPlus и скриншотов в GitHub; пока attachment binaries остаются в исходном чате.
-- Убрать оставшиеся пользовательские строки Aurelia/Exteraless и полностью проверить арабский UI.
-- Проверить холодный запуск и тайминги плагинов.
-- Настроить стабильную release signing только через защищённые секреты, не коммитить keystore.
+Текущая CI-проверка:
+- Run: [42865984996](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42865984996), commit `42dedce4848bfe3d95fe54c1365fc10d0cd2f4fd`.
+- На момент обновления: pending.
+- Run `42865956483` для промежуточного коммита `f34e679` ещё был in_progress; новый запуск на той же ветке может отменить его по concurrency. Оценивать нужно последний run на текущем HEAD.
 
-## Последняя сборка
+## Существующий код (не равно проверке на устройстве)
 
-- GitHub Actions run: [42856816387](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42856816387)
-- Commit: `9376bbde33c971924d2bf6dc9f3fcf70ad2cfb1b`
-- Result: **FAILURE**.
-- Успешно: checkout upstream, package/Arabic overrides, Python syntax validation, source patch application, установка JDK/Python/SDK/NDK.
-- Упало: `:TMessagesProj:compileDebugJavaWithJavac`.
-- Причина: три ссылки `R.drawable.msg_saved/msg_archive/msg_plugins` в `MainTabsUiHelper.java` не разрешаются.
-- APK identity verification и upload пропущены; artifact для этого запуска отсутствует.
-- Не путать с более ранней успешной baseline-сборкой [42844693913](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42844693913) (commit `d0b79fb5846cbaad049000a315098cf7dc21b33c`, ARM64 Debug artifact `aurelia-debug-arm64-v8a`, artifact ID `13778926676`, 105,008,813 bytes). Это старый baseline, он не подтверждает последние изменения и package identity.
-- Предыдущий APK `Abysside-13.1.1.apk` (~125 MB, universal, package `com.abysside.messenger`) упоминался в истории предыдущего чата, но файл не найден в текущем Library search. Не считать его текущим CI artifact.
+- Отдельный application ID задаётся как `com.abysside.messenger`; manifest/build assertion прошёл на run #188.
+- Арабские названия трёх секций: AyuGram `أيوغرام`, Extera `إكستيرا`, Abysside `عيون الهاوية`.
+- Есть native floating navigation helper `MainTabsUiHelper.java`; уже существуют 60dp floating capsule, blur/stroke hooks и быстрые действия Saved / Archive / Plugins. Сейчас быстрые действия — три настраиваемые toggles, а не полный редактор шести слотов.
+- Есть glass composer implementation `AureliaChatSurface.java` и другие UI overlay-классы. Историческая ветка `aurelia/chat-composer-foundation` является предком текущей ветки (current branch на 304 commits впереди); не нужен blind cherry-pick. Проверить текущую реализацию и отличия по файлам/коммитам, затем сохранить нужные части.
+- `AbyssideHiddenVaultActivity` пока является арабски озаглавленной точкой входа в upstream `NekoPasscodeSettingsActivity`; это не доказательство готового отдельного Vault UX или всех функций скрытия.
+- В центре управления есть графитовый стиль, shimmer, reduced motion, настройки панели и Ghost Mode shortcuts. Полноценные настройки прозрачности/свечения/цвета и шестислотовый редактор не подтверждены.
+- В workflow есть диагностика и перестановка plugin startup с приоритетом UI/native и зависимостей; сокращение пятисекундной задержки ещё не измерено на устройстве.
 
-## Следующие шаги (порядок)
+## Пользовательские требования — обязательны к сохранению
 
-1. Исправить R resource references в `MainTabsUiHelper.java`, сверив upstream resource package и imports.
-2. Повторно запустить CI; убедиться, что Java compilation проходит.
-3. Получить APK, проверить package ID, Arabic app label, icon resources, ABI и certificate.
-4. Продолжить аудит нижней панели и composer, сверяя с файлами пользователя.
-5. Завершить Hidden Vault с корректными recovery/safety сценариями.
-6. Проверить плагины на холодном запуске по логам.
-7. После каждого этапа обновлять STATUS и CHANGELOG; PROJECT/PROJECT_STATE обновлять при изменении решений.
+- Самостоятельное приложение, оригинальный ExteraGram не менять; свои данные/кэш; пакет `com.abysside.messenger`.
+- Весь пользовательский текст и брендовые подписи — арабские; внутренние имена классов могут быть английскими.
+- Три независимые секции AyuGram / Extera / Abysside.
+- Сохранять текущую Telegram-структуру и личный стеклянно-иридесцентный стиль пользователя; никакого глобального редизайна.
+- Точная выбранная иконка — 2-й ряд, 3-е изображение; не генерировать замену.
+- Нижняя стеклянная панель на базе текущей нативной реализации и CompactNavPlus как поведенческого референса, не runtime-плагин.
+- Сохранить прежнюю работу над composer.
+- Скрытие выбранных/всех аккаунтов, индивидуальные замки, общий замок и полноценный Hidden Vault с безопасным восстановлением.
+- До 10 аккаунтов, если это совместимо с upstream.
+- Новые утверждённые идеи: launcher disguise (пример калькулятор), собственная тема, журнал приватности, профили плагинов, каталог «Бездна» из канала пользователя, правила приватности по чатам, настройки стекла/свечения/контуров, выбор/порядок/размер 6 кнопок нижней панели и hide-on-scroll. Подробности: `docs/features/FEATURES_AND_ROADMAP_2026-11-10.md`.
+- Сохранять все идеи, коррекции, запреты, вложения и результаты. В каждом сообщении пользователю завершать статусом: «Можно продолжать работу» или «Пока нельзя продолжать изменения» с точной причиной.
 
-## Протокол сессии
+## Следующие действия
 
-В новом чате сначала прочитать `docs/PROJECT.md`, этот файл и `docs/CHANGELOG.md`, затем `PROJECT_STATE.md` и referenced docs. Сообщить пользователю краткий handoff. Каждый значимый этап сохранять в GitHub. В конце каждого ответа указывать, можно ли продолжать работу, или конкретный блокер.
+1. Проверить run `42865984996`; убедиться, что все локализованные app labels заменены и APK assertions проходят.
+2. Проверить APK artifact: package, label для разных locales, launcher icon, ABI, подпись; установка/запуск пока остаются отдельными тестами.
+3. Доработать шестислотовую конфигурацию нижней панели: действия, порядок, размер, hide-on-scroll, не ломая account/folder semantics.
+4. Восстановить оригиналы пользовательских файлов из Library: глаз найден в Library; исходный plugin CompactNavPlus не удалось найти отдельным точным совпадением. Сохранить бинарные оригиналы в репозитории, если технический канал загрузки доступен; не выдавать существующий производный WebP за оригинальный PNG.
+5. Довести Hidden Vault до отдельного UX и реальной проверенной защиты.
+6. Проверить все custom strings/launcher labels на остатки старого брендинга и арабский язык.
+7. Сверить UI на реальном устройстве, измерить cold start и задержку плагинов.
 
+## Важные ограничения
 
-## Новые требования пользователя — 2026-11-10
-
-Полная спецификация: [FEATURES_AND_ROADMAP_2026-11-10.md](features/FEATURES_AND_ROADMAP_2026-11-10.md).
-
-Зафиксированы: маскировка иконки/имени (пример — калькулятор); собственная тема/интерфейс Abysside; журнал приватности; профили плагинов; каталог «Бездна» с рекомендациями из канала пользователя; индивидуальные правила приватности по чатам; регуляторы прозрачности стекла/свечения/цвета обводки; настройка шести кнопок нижней панели, порядка, размера и скрытия при прокрутке. Все восемь направлений пока являются требованиями, не готовыми функциями.
-
-## Последний кодовой коммит и CI
-
-- Commit: 2ceb3c5018cfd748b1d1358e282975917f91b8ca.
-- Изменён файл: custom/overlay/TMessagesProj/src/main/java/app/exteraless/appearance/MainTabsUiHelper.java.
-- Исправлены R import и три drawable ID по ресурсам закреплённого upstream.
-- CI run: [42862500897](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42862500897), статус на момент записи: in progress.
-- APK artifact ещё не создан/не подтверждён.
+- Успешная сборка не доказывает runtime, установку, логин, FCM, плагины или корректность Hidden Vault.
+- Унаследованный Firebase проект остаётся непроверенным для нового package ID.
+- Debug APK не выдавать за release.
+- Не коммитить секреты, Firebase private config, keystore или пароли.
+- Не использовать повреждённый старый ExteraGram commit как основу без полного аудита.
