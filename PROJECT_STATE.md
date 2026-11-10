@@ -107,3 +107,13 @@ Not yet verified / not complete:
 - **All user-visible app text must be Arabic**: app name, settings categories, bottom navigation, buttons, dialogs, labels, notifications and other UI copy. Internal Java/Kotlin/Python identifiers may remain English.
 - Preserve the original uploaded image and plugin source as immutable references. If a later session cannot access their attachments, recover them from the user's Library or ask for the exact files again; do not recreate approximations.
 - User's persistence instruction: save every meaningful development step to GitHub. This includes code changes, design decisions, source references, errors, fixes, build results, artifact IDs/links, and test outcomes. Update this file and relevant docs in the same milestone commit. Before any future work, read this file and the referenced docs/history first. Never restart work merely because chat memory changed.
+
+
+## Navigation / branding audit (2026-11-10)
+
+- Audit document: `docs/NAVIGATION_AND_BRANDING_AUDIT_2026-11-10.md`.
+- Existing native floating navigation and settings code was found in the current branch. Continue from those files; do not rebuild the lower panel from scratch.
+- The current control center still exposes English "abysside"/"Aurelia" title/search strings. Convert all custom user-visible text to Arabic as part of the branding pass.
+- The supplied CompactNavPlus plugin is a reference only. Prefer native Java UI, keep Telegram's native tab handlers, avoid dynamic DEX loading and repeated reflection scans.
+- The existing launcher controller currently points to old Aurelia/Exteraless eye resources. Integrate the exact newly uploaded image before changing the default icon.
+- Latest documentation commits on this branch: `53f9b6304a3cc19691554c9a0148804aaec3a9ca` (uploaded reference asset notes), `28a111064781d758ee9dd32672d4fe0451f6f787` (persistent state update), `1bc76afd29b31b8ba92b5f2702ec02e80f17a41b` (navigation/branding audit).
