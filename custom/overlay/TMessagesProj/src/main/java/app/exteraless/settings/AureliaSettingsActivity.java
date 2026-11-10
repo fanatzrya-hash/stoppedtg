@@ -495,11 +495,11 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == hiddenVaultRow) {
                     cell.setTextAndValueAndIcon("خزنة الحسابات المخفية", "إدارة الحسابات وأقفالها", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == globalLockRow) {
-                    cell.setTextAndValueAndIcon("قفل التطبيق العام", "إدارة رمز حماية التطبيق", R.drawable.msg_lock, false);
+                    cell.setTextAndValueAndIcon("قفل التطبيق العام", "إدارة رمز حماية التطبيق", R.drawable.aurelia_ic_settings, false);
                 } else if (position == hideAllAccountsRow) {
-                    cell.setTextAndValueAndIcon("إخفاء جميع الحسابات", "يتطلب رمزاً فردياً لكل حساب", R.drawable.msg_hide, false);
+                    cell.setTextAndValueAndIcon("إخفاء جميع الحسابات", "يتطلب رمزاً فردياً لكل حساب", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == showAllAccountsRow) {
-                    cell.setTextAndValueAndIcon("إظهار جميع الحسابات", "إلغاء إخفاء كل الحسابات", R.drawable.msg_eye, false);
+                    cell.setTextAndValueAndIcon("إظهار جميع الحسابات", "إلغاء إخفاء كل الحسابات", R.drawable.msg_saved, false);
                 } else if (position == quickNavTitle) {
                     cell.setTextAndValueAndIcon("أزرار سريعة فوق اللوحة", "المحفوظات والأرشيف والإضافات", R.drawable.msg_search, true);
                 } else if (position == ghostAdvancedRow) {
