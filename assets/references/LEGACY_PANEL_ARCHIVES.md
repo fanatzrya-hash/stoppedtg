@@ -12,7 +12,7 @@ These are historical source experiments preserved in the user's Library. None is
 
 ## Archive locations and preservation
 
-The five original ZIP archives remain unchanged in the user's Library. Their Library file IDs, byte sizes and SHA-256 values are recorded below so they can be recovered and verified. They have not been copied into Git because the Library originals are the authoritative preserved copies; do not silently replace or rewrite them.
+The five original ZIP archives remain unchanged in the user's Library. The extracted contents were inspected; all original ZIP bytes were preserved. Their Library file IDs, byte sizes and SHA-256 values are recorded below so they can be recovered and verified. They have not been copied into Git because the Library originals are the authoritative preserved copies; do not silently replace or rewrite them.
 
 ## Technical findings
 
