@@ -194,6 +194,22 @@ if aurelia_settings_import not in main_settings_text:
     main_settings_text = "".join(main_settings_lines)
 main_settings_source.write_text(main_settings_text, encoding="utf-8")
 
+# Preserve the upstream ten-account storage slots and expose all ten to the account UI.
+# Upstream currently gates the UI to 3 accounts (or 5 with Premium), despite MAX_ACCOUNT_COUNT=10.
+user_config_source = root / "TMessagesProj/src/main/java/org/telegram/messenger/UserConfig.java"
+user_config_text = user_config_source.read_text(encoding="utf-8")
+old_account_limit = """    public static int getMaxAccountCount() {
+        return hasPremiumOnAccounts() ? 5 : 3;
+    }"""
+new_account_limit = """    public static int getMaxAccountCount() {
+        return MAX_ACCOUNT_COUNT;
+    }"""
+if user_config_text.count(old_account_limit) == 1:
+    user_config_text = user_config_text.replace(old_account_limit, new_account_limit, 1)
+elif user_config_text.count(new_account_limit) != 1:
+    raise SystemExit("Abysside patch stopped: account-limit method changed; refusing unsafe replacement")
+user_config_source.write_text(user_config_text, encoding="utf-8")
+
 app_name_source = root / "TMessagesProj/src/main/res/values/strings_oe.xml"
 app_name_text = app_name_source.read_text(encoding="utf-8")
 old_app_name = '<string name="OpenExtera" translatable="false">exteraless</string>'
