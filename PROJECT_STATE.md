@@ -1,0 +1,99 @@
+# Abysside — persistent project state
+
+Last updated: 2026-11-10 (UTC)
+
+This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
+
+## Canonical repository
+
+- GitHub repository: https://github.com/fanatzrya-hash/stoppedtg
+- Main active development branch: `abysside/exteragram-base`
+- Successful build commit: `d0b79fb5846cbaad049000a315098cf7dc21b33c`
+- Successful build workflow: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42844693913
+- Workflow result: SUCCESS, 2026-11-10; ARM64 Android Debug APK compiled and uploaded.
+- Artifact name: `aurelia-debug-arm64-v8a`; artifact ID `13778926676`; size 105,008,813 bytes; GitHub retention 14 days from upload.
+- Build log explicitly reports `BUILD SUCCESSFUL in 7m 59s`; all steps including APK upload completed successfully.
+- The current workflow checks out pinned exteraless source, applies `custom/overlay`, applies project patches, configures JDK 21 / Chaquopy / Android SDK / NDK, and builds ARM64.
+
+## Important: existing application work must be preserved
+
+The user is correct that an application artifact existed before this chat. Prior conversation record says:
+- A repackaged APK named `Abysside-13.1.1.apk` was generated on 2026-11-09.
+- It was approximately 125 MB, universal (`arm64-v8a` + `armeabi-v7a`), package ID `com.abysside.messenger`.
+- It was saved in that conversation as `sandbox:/mnt/data/Abysside-13.1.1.apk`.
+- The APK was repackaged/signed and its structure checked; real-device launch was not verified.
+- That prior APK is distinct from the current GitHub Actions artifact. Do not claim the current artifact is the same APK or that it has the same package ID until inspecting the APK itself.
+
+## Current build facts and mismatch to resolve
+
+- Current successful GitHub Actions artifact is a DEBUG build, not a release build.
+- Artifact label is still `aurelia-debug-arm64-v8a`.
+- The current repository contains substantial legacy Aurelia naming and assets (e.g. `AureliaSettingsActivity`, `AureliaStyle`, `aurelia_eye_foreground`). The user-facing product is Abysside; clean up naming carefully without discarding working UI code.
+- Current build workflow uses upstream exteraless as its pinned source and applies overlays. Inspect the actual merged APK's manifest/package/application label before claiming that `com.abysside.messenger` or the final Abysside icon is present.
+- Do not switch back to the archived/damaged exteraGram source commit `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` as the build base. That path produced hundreds of invalid Java token/compiler errors.
+- A previous duplicate Android resource `AnalyticsInfo` issue was fixed in the baseline workflow; the latest successful build uses exteraless and has passed compilation.
+
+## User-approved product requirements
+
+### Identity / branding
+- Product name: **Abysside**.
+- Arabic name: **عيون الهاوية** (user's chosen “Глаза Бездны”).
+- App icon: user selected the **2nd row, 3rd image** from the avatar/icon selection grid. This is the canonical icon choice. The image file must be recovered from prior conversation/assets if not already present; do not substitute a newly invented icon or another grid item.
+- Preserve the approved visual identity and previous work; do not redesign from scratch.
+
+### Settings architecture
+The user explicitly approved three separate sections inside settings:
+1. AyuGram
+2. Extera
+3. Abysside
+
+Keep them separate and functional; do not collapse them into one generic settings page.
+
+### Account privacy / vault feature
+User requested:
+- Hide any selected account, or optionally hide all accounts.
+- Per-account lock and an option to lock all accounts.
+- A more thoughtfully designed hidden-account experience / hidden vault, not merely toggling the stock hidden-account mechanism.
+- Build a clear management interface for hidden accounts and locks.
+Security must be real (authentication/credential handling), not decorative UI. Audit existing Telegram/Extera account privacy APIs and reuse safely where possible. Do not claim implemented until code and runtime tests confirm.
+
+### Existing app/interface work to preserve
+Earlier work on the project includes:
+- A separate Telegram-derived Android app, not merely a concept/mockup.
+- A bottom chat composer redesign: glass capsule / translucent surface, silver-blue outline, four 44dp controls around an expanding input field, attachment / voice / video / quick actions, send-state transformation, and reply/edit content inside the capsule.
+- Existing UI work and settings/navigation changes on earlier branch `aurelia/development`; relevant commits recorded in prior work include `299dfc9`, `c462fe3`, `63d8f1d`, `8490e07`. Inspect Git history and port/reconcile changes; do not assume these are already in the current branch.
+- Preserve the original Extera-derived structure and user style; do not substitute a wholesale redesign.
+
+## Honest feature status as of this handoff
+
+Verified:
+- A previous Abysside APK artifact was created in the prior conversation (details above).
+- Current GitHub Actions ARM64 Debug APK compilation and artifact upload succeeded.
+- Current branch includes overlay-based UI/settings code and a working build workflow.
+
+Not yet verified / not complete:
+- Current artifact package ID and app label match the desired Abysside identity.
+- User-selected 2nd-row-3rd icon is installed in the launcher resources.
+- All three settings sections are present and fully functional in the current installed APK.
+- Account hiding, per-account locks, global lock, and hidden vault are implemented.
+- Real-device installation, login, notifications, plugin compatibility, and account switching have been tested.
+- Stable release signing / update continuity is configured.
+
+## Next actions (continue from current state)
+
+1. Inspect Git history and all branches, especially `aurelia/development`, `abysside/development`, and `abysside/exteragram-base`. Identify and preserve prior composer/settings work.
+2. Download/inspect current successful GitHub Actions artifact; inspect APK manifest, application label, package ID, launcher icons, ABI, and signing certificate. Do not infer these from artifact name.
+3. Recover the already-generated `Abysside-13.1.1.apk` from the prior conversation/library if available; compare it with the current artifact. Do not regenerate if the original can be preserved.
+4. Make a durable project backup/release artifact in GitHub (and retain a local copy when possible); use commits and tags for milestones. Never rely only on ephemeral chat context or a temporary sandbox path.
+5. Implement the user's approved settings architecture and account privacy features in the existing codebase.
+6. Build and test each feature; then create a signed release APK with a stable keystore stored only in GitHub Secrets / secure storage, never committed.
+7. Update this file after every meaningful milestone, including commit SHA, build run URL, artifact ID, and explicit verified/unverified status.
+
+## Working rules for future sessions
+
+- Always read this file and inspect current Git state before acting.
+- Do not tell the user work has reset or ask them to repeat requirements already written here.
+- Do not restart source research or replace the existing application with a fresh skeleton.
+- Do not call a feature complete merely because the APK compiles.
+- Do not claim an APK is installed/tested without actual device evidence.
+- Keep user updates concise and factual; prioritize doing work over progress narration.
