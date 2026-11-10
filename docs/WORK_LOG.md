@@ -93,3 +93,11 @@
 - В 822 строках plugin reference найден base64 DEX payload, reflection/dynamic proxy и runtime module patching.
 - Файл остаётся только статическим источником поведения: Saved, Archive, Plugins и search controls.
 - DEX payload и runtime loader запрещено переносить; нужные действия переписывать нативно в Abysside.
+
+### Результат fallback CI
+
+- Run 42888629423 завершился success на официальном commit 1ef789d2b3098d35f361988b86286bdfa3299dab (ExteraGram 12.10.6).
+- Build step и upload artifact прошли.
+- Artifact exteragram-arm64-baseline, ID 13798296287, размер 150,130,503 bytes, срок хранения до 2026-11-17 19:58 UTC.
+- Это чистая baseline сборка, package ID com.exteragram.messenger, без overlay Abysside; не финальный APK.
+- ISSUE-0014 закрыта. ISSUE-0013 остаётся открытой для восстановления/обновления до более нового upstream.
