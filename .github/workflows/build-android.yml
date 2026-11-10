@@ -78,8 +78,21 @@ jobs:
             sed -i 's/com.abysside.messenger.mediabridge/com.exteraless.app.mediabridge/g' upstream/TMessagesProj/src/main/AndroidManifest.xml
           fi
           grep -Fq '"package_name": "com.abysside.messenger"' upstream/TMessagesProj/google-services.json
-          sed -i 's#<string name="AppName">exteraless</string>#<string name="AppName">عيون الهاوية</string>#' upstream/TMessagesProj/src/main/res/values/strings.xml
           sed -i 's#android:label="@string/NagramX"#android:label="@string/AppName"#' upstream/TMessagesProj/src/main/AndroidManifest.xml
+          # Apply the Abysside launcher name to every locale so translated upstream labels cannot leak through.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          resources = Path("upstream/TMessagesProj/src/main/res")
+          for strings in resources.glob("values*/strings.xml"):
+              source = strings.read_text(encoding="utf-8")
+              updated = source
+              for key in ("AppName", "NagramX"):
+                  pattern = re.compile(r'(<string\\s+name="' + key + r'"[^>]*>).*?(</string>)', re.DOTALL)
+                  updated = pattern.sub(r'\\1عيون الهاوية\\2', updated)
+              if updated != source:
+                  strings.write_text(updated, encoding="utf-8")
+          PY
 
       - name: Validate Abysside patch script
         run: python3 -m py_compile custom/apply_aurelia_patches.py
@@ -141,6 +154,8 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/abysside-badging.txt
           grep -Fq "package: name='com.abysside.messenger'" /tmp/abysside-badging.txt
           grep -Fq "application-label:'عيون الهاوية'" /tmp/abysside-badging.txt
+          grep -Fq "application-label-ar:'عيون الهاوية'" /tmp/abysside-badging.txt
+          ! grep -Fq "Nagram X" /tmp/abysside-badging.txt
           sha256sum "$APK"
 
       - name: Upload APK
