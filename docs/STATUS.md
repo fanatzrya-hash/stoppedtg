@@ -44,7 +44,7 @@
 - Workflow отслеживает custom/** и вызывает patcher до Gradle.
 - Полный action registry, шесть независимых destinations, editor порядка/действий и routing пока не реализованы.
 - Архитектура панели: docs/design/ABYSSIDE_NAVIGATION_MODEL.md.
-- В проектном реестре 25 проблем и рисков: docs/issues/ISSUES.md; правила: docs/issues/README.md.
+- В проектном реестре 26 проблем и рисков: docs/issues/ISSUES.md; правила: docs/issues/README.md.
 
 ## Открытые P1 блокеры
 
@@ -57,7 +57,7 @@
 
 - Нижняя навигация ExteraGram 12.10.6 создаёт шесть GlassTabView, но Contacts/Feed и Calls/Settings взаимоисключающие; обычно одновременно видны четыре варианта. Для шести независимых слотов нужен action registry и отдельный selected-state model.
 - Plugin lifecycle: ExteraConfig.init → PluginsController.init → PythonPluginsEngine.init → initSdk → plugin_settings.init → loadPlugins на pluginsQueue. Таймер 5000ms относится к отложенному update check, а не к доказанной задержке загрузки. Нужны monotonic profiling markers. См. ISSUE-0012.
-- D8/R8 выдал 2739 Kotlin metadata warnings в branded run; предыдущая успешная baseline сборка имела 2779. Оба build run успешны/неблокирующие; см. ISSUE-0025.
+- D8/R8 выдал 2739 Kotlin metadata warnings в branded run; предыдущая успешная baseline сборка имела 2779. Оба build run успешны/неблокирующие; см. ISSUE-0025 и ISSUE-0026.
 - CompactNavPlus reference содержит DEX/reflection loader; использовать только как статический reference, не переносить runtime loader.
 - Есть неразрешённое расхождение в описании позиции исходной иконки (второй ряд, третья/четвёртая колонка); текущую проверенную производную не менять без подтверждения пользователя.
 
