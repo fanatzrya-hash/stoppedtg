@@ -88,8 +88,8 @@ jobs:
               source = strings.read_text(encoding="utf-8")
               updated = source
               for key in ("AppName", "NagramX"):
-                  pattern = re.compile(r'(<string\\s+name="' + key + r'"[^>]*>).*?(</string>)', re.DOTALL)
-                  updated = pattern.sub(r'\\1عيون الهاوية\\2', updated)
+                  pattern = re.compile(r'(<string\s+name="' + key + r'"[^>]*>).*?(</string>)', re.DOTALL)
+                  updated = pattern.sub(r'\1عيون الهاوية\2', updated)
               if updated != source:
                   strings.write_text(updated, encoding="utf-8")
           PY
