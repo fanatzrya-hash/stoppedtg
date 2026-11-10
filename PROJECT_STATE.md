@@ -614,3 +614,12 @@ This section supersedes earlier stale status statements in this file where they 
 - Therefore do not put action IDs 6..8 into `nav_tab_order`: the current validation and `displayOrder[tabSlot]` would reject or index outside the six native tabs. A mixed six-slot design requires stable action IDs, a native item factory/dispatcher in upstream `MainTabsActivity`, a migration from old six-index order, duplicate handling and hiding a matching floating quick bubble.
 - Detailed audit and staged plan: `docs/NAVIGATION_ACTIONS_AUDIT.md`. No navigation code was changed in this audit step; arbitrary action selection and per-button sizing remain unimplemented.
 - Suggested implementation constraints: preserve icon-only appearance, keep a minimum 48dp accessible hit target, scale icon glyph independently if possible, preserve account/folder/back-stack semantics, test rotation/recreation and persisted state.
+
+
+## Identity correction and handoff — 2026-11-10
+
+- User explicitly reconfirmed that the project is based only on ExteraGram and the current app is only Abysside / عيون الهاوية. Do not present other client brands as the platform or project basis.
+- Old working names in internal source files/classes/preferences/patcher are legacy technical debt, not the product identity. Do not introduce any new legacy-named files/classes/settings/docs. Migrate existing identifiers only after a full reference audit across source, patch scripts, workflow, manifest, build config, keep rules and tests; run CI after migration.
+- Visible strings and internal identifiers must be audited separately. Correct Arabic launcher label was verified by previous CI run 42865984996. Current APK run 42868731335 has the correct icon resource; raw string scan found remaining upstream resource text, but the exact UI surface is not yet proven. Do not claim all old branding has been removed until targeted resource inspection.
+- Documentation updated in README.md, docs/PROJECT.md, docs/STATUS.md and docs/CHANGELOG.md. No application code was changed in this identity-policy step.
+- Next: inspect every visible string resource and trace residual resource keys to actual UI usage; inventory internal legacy identifiers and all references; safely rename internal Java/file/patcher/workflow symbols to Abysside; ensure upstream resource keys required for compatibility are not blindly renamed; run full CI and inspect APK resources again.
