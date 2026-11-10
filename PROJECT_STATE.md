@@ -1,6 +1,6 @@
 # Abysside — persistent project state
 
-Last updated: 2026-11-10 19:50 UTC
+Last updated: 2026-11-10 20:00 UTC
 
 This file is the handoff record for future ChatGPT sessions. Read it before making changes. Continue from the existing project; do not restart source discovery, recreate the app, or overwrite previous work without checking this record and Git history.
 
@@ -359,3 +359,29 @@ Limitations still to implement: a custom account-management layout, hide-all/unh
 ### Latest build
 - Run `42853155522` is in progress for `bf6ad67b751271d2050be57ed2b99cadbd577fb0`: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42853155522
 - This is the first build including the launcher image and Hidden Vault entry/activity together. Wait for its result before claiming compilation success.
+
+
+## Native CompactNavPlus-inspired quick actions — 2026-11-10
+
+Implemented the first native version of the useful CompactNavPlus behavior without loading its Python plugin or embedded DEX:
+- `MainTabsUiHelper` now adds optional circular quick-action buttons above the existing floating bottom capsule: Saved Messages, Archive, Plugins.
+- Defaults match the reference plugin: Saved and Plugins enabled; Archive disabled.
+- Actions open native Telegram-derived screens: Saved Messages via `ChatActivity(user_id=current user)`, Archive via `DialogsActivity(folderId=1)`, and ExteraGram's native `PluginsActivity`.
+- Buttons use the existing graphite-glass fill, outline, icon tint, elevation and optional shimmer. Shimmer respects the existing reduced-motion, low-RAM and battery-saver policy.
+- Unlike the reference plugin, the native implementation does not poll the view tree every 500 ms or use a pre-draw listener every frame. It attaches once to the existing tabs wrapper and updates positions on layout changes; buttons move with the wrapper's own visibility/translation.
+- Added Arabic controls in Abysside settings to show/hide Saved, Archive and Plugins and enable/disable the buttons' shimmer border.
+- Buttons appear only in the existing floating/iOS capsule mode, so standard/Material navigation is not altered.
+
+Source commits:
+- `25ad03262544463c0ea05ce8222fd9ec3636850b` — native quick-action controller.
+- `b504e9fa6c9397eac00b92bcd3ac1b3b29823293` — use verified interpolator.
+- `ecc52d6e70465ba100f71d8664c47c2a84d6d6b9` — Arabic quick-action settings controls.
+- `c2911524080e144570e6d5d1b657a3f92f4aa87a` — import shared performance policy; current code head at this milestone.
+
+Not yet verified: compilation, runtime positioning across device sizes/navigation insets, button click navigation, lifecycle cleanup, and performance impact. Do not mark this feature complete until CI passes and it is exercised on a device/emulator.
+
+### Current build
+- Run `42854028977` is pending for commit `c2911524080e144570e6d5d1b657a3f92f4aa87a`: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42854028977
+- Older builds were cancelled by same-branch concurrency as newer commits arrived.
+
+Next: check CI patch application/Java compile. If compile fails, fix from exact compiler output. Then inspect artifact package/app label/icon/signature and continue the Hidden Vault custom UI and hide-all safeguards.
