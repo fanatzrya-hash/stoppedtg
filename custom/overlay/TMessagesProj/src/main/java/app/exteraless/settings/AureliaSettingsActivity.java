@@ -136,7 +136,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     @Override
     protected String getActionBarTitle() {
-        return "abysside";
+        return "عيون الهاوية";
     }
 
     @Override
@@ -156,7 +156,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     @Override
     public String getSearchPrefix() {
-        return "Aurelia";
+        return "عيون الهاوية";
     }
 
     @Override
@@ -253,54 +253,54 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private String outlineModeName() {
         int mode = preferences().getInt("outline_mode", 0);
-        return mode == 1 ? "Только края" : mode == 2 ? "Центральная линия" : "Полный контур";
+        return mode == 1 ? "الحواف فقط" : mode == 2 ? "الخط المركزي" : "الإطار الكامل";
     }
 
     private void showOutlineModePicker() {
-        final String[] names = {"Полный контур", "Только края", "Центральная линия"};
+        final String[] names = {"الإطار الكامل", "الحواف فقط", "الخط المركزي"};
         int selected = Math.max(0, Math.min(2, preferences().getInt("outline_mode", 0)));
         CharSequence[] choices = names.clone();
         choices[selected] = "✓  " + choices[selected];
         new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
-                .setTitle("Обводка диалогов").setItems(choices, (dialog, which) -> {
+                .setTitle("إطار المحادثات").setItems(choices, (dialog, which) -> {
                     preferences().edit().putInt("outline_mode", which).apply();
                     listAdapter.notifyItemChanged(outlineModeRow);
                     refreshVisualSurfaces();
-                }).setNegativeButton("Отмена", null).show();
+                }).setNegativeButton("إلغاء", null).show();
     }
 
     private void showEffectStrengthPicker() {
-        final String[] names = {"Тихое мерцание", "Выраженный перелив", "Сильное мерцание"};
+        final String[] names = {"وميض هادئ", "تدرّج واضح", "وميض قوي"};
         int selected = Math.max(0, Math.min(2, preferences().getInt("effect_strength", 1)));
         CharSequence[] choices = names.clone();
         choices[selected] = "✓  " + choices[selected];
         new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
-                .setTitle("Интенсивность свечения").setItems(choices, (dialog, which) -> {
+                .setTitle("شدة التوهج").setItems(choices, (dialog, which) -> {
                     preferences().edit().putInt("effect_strength", which).apply();
                     listAdapter.notifyItemChanged(effectStrengthRow);
                     refreshVisualSurfaces();
-                }).setNegativeButton("Отмена", null).show();
+                }).setNegativeButton("إلغاء", null).show();
     }
 
     private String shimmerProfileName() {
         int profile = preferences().getInt("shimmer_profile", 0);
-        if (profile == 1) return "Серебро";
-        if (profile == 2) return "Шампань";
-        return "Жемчужный";
+        if (profile == 1) return "فضي";
+        if (profile == 2) return "شامبانيا";
+        return "لؤلؤي";
     }
 
     private void showShimmerProfilePicker() {
-        final String[] names = {"Жемчужный", "Серебро", "Шампань"};
+        final String[] names = {"لؤلؤي", "فضي", "شامبانيا"};
         int selected = Math.max(0, Math.min(2, preferences().getInt("shimmer_profile", 0)));
         CharSequence[] choices = names.clone();
         choices[selected] = "✓  " + choices[selected];
         new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
-                .setTitle("Стиль перелива")
+                .setTitle("نمط التدرّج")
                 .setItems(choices, (dialog, which) -> {
                     preferences().edit().putInt("shimmer_profile", which).apply();
                     listAdapter.notifyItemChanged(shimmerStyleRow);
                 })
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton("إلغاء", null)
                 .show();
     }
 
@@ -308,15 +308,15 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         java.util.List<String> conflicts = AureliaConfigConflicts.scan();
         StringBuilder message = new StringBuilder();
         if (conflicts.isEmpty()) {
-            message.append("Совпадающих ключей между конфигурациями AyuGram/NekoGram не обнаружено.");
+            message.append("لم يتم العثور على مفاتيح متعارضة بين إعدادات AyuGram وNekoGram.");
         } else {
-            message.append("Найдены пересечения. Значения не изменялись:\n\n");
+            message.append("تم العثور على تعارضات. لم يتم تغيير أي قيمة:\n\n");
             for (String conflict : conflicts) message.append("• ").append(conflict).append("\n");
         }
         new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
-                .setTitle("Проверка конфликтов настроек")
+                .setTitle("فحص تعارض الإعدادات")
                 .setMessage(message.toString())
-                .setPositiveButton("Закрыть", null)
+                .setPositiveButton("إغلاق", null)
                 .show();
     }
 
@@ -402,68 +402,68 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             if (type == TYPE_TEXT) {
                 TextCell cell = (TextCell) holder.itemView;
                 if (position == shimmerStyleRow) {
-                    cell.setTextAndValueAndIcon("Профиль перелива", shimmerProfileName(), R.drawable.msg_theme, false);
+                    cell.setTextAndValueAndIcon("ملف التدرّج", shimmerProfileName(), R.drawable.msg_theme, false);
                 } else if (position == outlineModeRow) {
-                    cell.setTextAndValueAndIcon("Обводка диалогов", outlineModeName(), R.drawable.msg_theme, false);
+                    cell.setTextAndValueAndIcon("إطار المحادثات", outlineModeName(), R.drawable.msg_theme, false);
                 } else if (position == effectStrengthRow) {
                     int strength = preferences().getInt("effect_strength", 1);
-                    cell.setTextAndValueAndIcon("Интенсивность свечения", strength == 0 ? "Тихое" : strength == 2 ? "Сильное" : "Выраженное", R.drawable.msg_theme, false);
+                    cell.setTextAndValueAndIcon("شدة التوهج", strength == 0 ? "هادئ" : strength == 2 ? "قوي" : "واضح", R.drawable.msg_theme, false);
                 } else if (position == avatarGalleryRow) {
-                    cell.setTextAndValueAndIcon("Галерея аватаров", "41 монохромный образ", R.drawable.aurelia_eye_foreground, false);
+                    cell.setTextAndValueAndIcon("معرض الصور الرمزية", "٤١ تصميماً أحادي اللون", R.drawable.aurelia_eye_foreground, false);
                 } else if (position == appearanceTitle) {
-                    cell.setTextAndValueAndIcon("abysside", "Чёрное одиночество и искусство", R.drawable.aurelia_eye_foreground, true);
+                    cell.setTextAndValueAndIcon("عيون الهاوية", "جمال الظلال وفنّ العيون", R.drawable.aurelia_eye_foreground, true);
                 } else if (position == chatTitle) {
-                    cell.setTextAndValueAndIcon("Чат", "Шапка и элементы переписки", R.drawable.msg_discussion, true);
+                    cell.setTextAndValueAndIcon("المحادثات", "رأس المحادثة وعناصرها", R.drawable.msg_discussion, true);
                 } else if (position == privacyTitle) {
-                    cell.setTextAndValueAndIcon("Приватность", "Режим призрака и сетевые статусы", R.drawable.msg_fave, true);
+                    cell.setTextAndValueAndIcon("الخصوصية", "وضع الشبح وحالات الاتصال", R.drawable.msg_fave, true);
                 } else if (position == ghostAdvancedRow) {
-                    cell.setTextAndValueAndIcon("Дополнительные настройки", "История статусов и другие параметры", R.drawable.aurelia_ic_ghost, false);
+                    cell.setTextAndValueAndIcon("إعدادات إضافية", "سجل الحالات وخيارات أخرى", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == ayuTitle) {
-                    cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.aurelia_ic_ghost, true);
+                    cell.setTextAndValueAndIcon("ميزات AyuGram", "حفظ الرسائل وتصفيتها", R.drawable.aurelia_ic_ghost, true);
                 } else if (position == animationTitle) {
-                    cell.setTextAndValueAndIcon("Анимации", "Движение и визуальные эффекты", R.drawable.msg_fave, true);
+                    cell.setTextAndValueAndIcon("الحركات", "الحركة والتأثيرات المرئية", R.drawable.msg_fave, true);
                 } else if (position == experimentalTitle) {
-                    cell.setTextAndValueAndIcon("Экспериментальное", "Дополнительная интенсивность эффектов", R.drawable.msg_theme, true);
+                    cell.setTextAndValueAndIcon("ميزات تجريبية", "خيارات إضافية للتأثيرات", R.drawable.msg_theme, true);
                 } else if (position == conflictsRow) {
-                    cell.setTextAndValueAndIcon("Проверить конфликты настроек", "Без автоматического изменения параметров", R.drawable.aurelia_ic_checks, false);
+                    cell.setTextAndValueAndIcon("فحص تعارض الإعدادات", "دون تغيير الإعدادات تلقائياً", R.drawable.aurelia_ic_checks, false);
                 }
             } else if (type == TYPE_CHECK) {
                 TextCheckCell cell = (TextCheckCell) holder.itemView;
                 if (position == graphiteRow) {
-                    cell.setTextAndCheck("Принудительно использовать плотный графит", pref(KEY_GRAPHITE, false), true);
+                    cell.setTextAndCheck("استخدام لون الغرافيت الداكن", pref(KEY_GRAPHITE, false), true);
                 } else if (position == shimmerRow) {
-                    cell.setTextAndCheck("Переливающиеся контуры", pref(KEY_SHIMMER, true), true);
+                    cell.setTextAndCheck("إطارات متلألئة", pref(KEY_SHIMMER, true), true);
                 } else if (position == eyeStyleRow) {
-                    cell.setTextAndCheck("Кровавый акцент глаза", pref(KEY_BLOOD_EYE, false), true);
+                    cell.setTextAndCheck("لمسة حمراء للعين", pref(KEY_BLOOD_EYE, false), true);
                 } else if (position == floatingNavRow) {
-                    cell.setTextAndCheck("Плавающая нижняя навигация", AppearanceConfig.iosNavigationBarStyle.Bool(), false);
+                    cell.setTextAndCheck("شريط تنقّل سفلي عائم", AppearanceConfig.iosNavigationBarStyle.Bool(), false);
                 } else if (position == scrollHeaderRow) {
-                    cell.setTextAndCheck("Скрывать шапку при прокрутке вниз", pref(KEY_SCROLL_HEADER, true), false);
+                    cell.setTextAndCheck("إخفاء الرأس عند التمرير لأسفل", pref(KEY_SCROLL_HEADER, true), false);
                 } else if (position == ghostMasterRow) {
-                    cell.setTextAndCheck("Режим призрака", NekoConfig.isGhostModeActive(), true);
+                    cell.setTextAndCheck("وضع الشبح", NekoConfig.isGhostModeActive(), true);
                 } else if (position == ghostReadRow) {
-                    cell.setTextAndCheck("Не отправлять отметку о прочтении", !NekoConfig.sendReadMessagePackets.Bool(), true);
+                    cell.setTextAndCheck("عدم إرسال إشعار القراءة", !NekoConfig.sendReadMessagePackets.Bool(), true);
                     cell.setEnabled(!NekoConfig.sendReadMessagePacketsLocked.Bool());
                 } else if (position == ghostOnlineRow) {
-                    cell.setTextAndCheck("Скрывать статус «в сети»", !NekoConfig.sendOnlinePackets.Bool(), true);
+                    cell.setTextAndCheck("إخفاء حالة الاتصال", !NekoConfig.sendOnlinePackets.Bool(), true);
                     cell.setEnabled(!NekoConfig.sendOnlinePacketsLocked.Bool());
                 } else if (position == ghostTypingRow) {
-                    cell.setTextAndCheck("Не отправлять статус набора текста и загрузки", !NekoConfig.sendUploadProgress.Bool(), true);
+                    cell.setTextAndCheck("عدم إرسال حالة الكتابة والتحميل", !NekoConfig.sendUploadProgress.Bool(), true);
                     cell.setEnabled(!NekoConfig.sendUploadProgressLocked.Bool());
                 } else if (position == deletedRow) {
-                    cell.setTextAndCheck("Сохранять удалённые сообщения", NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool(), true);
+                    cell.setTextAndCheck("حفظ الرسائل المحذوفة", NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool(), true);
                 } else if (position == editsRow) {
-                    cell.setTextAndCheck("История правок сообщений", NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool(), true);
+                    cell.setTextAndCheck("سجل تعديلات الرسائل", NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool(), true);
                 } else if (position == filtersRow) {
-                    cell.setTextAndCheck("Фильтры сообщений", NaConfig.INSTANCE.getRegexFiltersEnabled().Bool(), false);
+                    cell.setTextAndCheck("مرشحات الرسائل", NaConfig.INSTANCE.getRegexFiltersEnabled().Bool(), false);
                 } else if (position == reduceMotionRow) {
-                    cell.setTextAndCheck("Уменьшить анимации", pref(KEY_REDUCE_MOTION, false), false);
+                    cell.setTextAndCheck("تقليل الحركة", pref(KEY_REDUCE_MOTION, false), false);
                 } else if (position == experimentalRow) {
-                    cell.setTextAndCheck("Усиленные переливы (эксперимент)", pref(KEY_EXPERIMENTAL, false), false);
+                    cell.setTextAndCheck("تدرّجات محسّنة (تجريبي)", pref(KEY_EXPERIMENTAL, false), false);
                 }
             } else if (position == infoRow) {
                 TextInfoPrivacyCell cell = (TextInfoPrivacyCell) holder.itemView;
-                cell.setText("Блюр отключается автоматически на устройствах с малым объёмом памяти и при системном энергосбережении. Настройки AyuGram используют исходные параметры клиента.");
+                cell.setText("يتم تعطيل التمويه تلقائياً على الأجهزة ذات الذاكرة المحدودة وعند تفعيل توفير الطاقة. تستخدم إعدادات AyuGram خيارات العميل الأصلية.");
             }
             AureliaStyle.applyTypefaceTree(holder.itemView);
             if (isCardRow(position)) styleCardRow(holder.itemView);
