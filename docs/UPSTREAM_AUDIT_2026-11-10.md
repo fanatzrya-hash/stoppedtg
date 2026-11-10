@@ -47,6 +47,15 @@ Recursive tree: 37,680 entries; truncated=false.
 
 MainTabsUiHelper управляет высотой панели, отступами, стилем Material 3, inset и геометрией FAB. Перед изменением панели необходимо проверить весь navigation/click callback path, ViewPager mapping, скрытие Contacts/Feed/Calls, account switching и tablet layout.
 
+Подробная проверка 12.10.6 source (commit `1ef789d2b3098d35f361988b86286bdfa3299dab`):
+- `MainTabsActivity.createView()` создаёт шесть `GlassTabView` в массиве, но добавляет их в порядке `[0, 5, 1, 2, 3, 4]`.
+- `checkUi_contactsOrFeedTabVisible()` показывает либо Feed (`tabs[5]`), либо Contacts (`tabs[1]`); `checkUi_callTabVisible()` показывает либо Calls (`tabs[3]`), либо Settings (`tabs[2]`). Следовательно, одновременно отображаются не все шесть, а обычно четыре варианта/слота: Chats, Contacts-or-Feed, Calls-or-Settings, Profile.
+- `getTabsCount()` возвращает 3 или 4 страницы. `indexToPosition()` связывает Contacts и Feed с одной страницей, Calls и Settings — с другой; `selectTab()` выделяет все визуальные tab views, у которых совпадает page position.
+- `onTabClicked()` не является универсальным action router: он переводит индекс в ViewPager position, а повторное нажатие прокручивает текущий `TabFragmentDelegate` наверх.
+- `createBaseFragmentAt()` создаёт `DialogsActivity`, `FeedActivity`/`ContactsActivity`, `CallLogActivity`/`SettingsActivity` и `ProfileActivity` в этих трёх/четырёх позициях.
+- `MainTabsLayout` сам измеряет ширину по текстовым метрикам, использует три прохода размеров текста и отступов; `MainTabsUiHelper` задаёт высоту 64dp для Material 3 или 72dp для legacy, FAB offset 64dp, bottom inset и blur/stroke геометрию.
+- Вывод для Abysside: шесть настраиваемых иконок должны иметь отдельный action registry и selected-state model; нельзя просто переставить существующие `tabs[]` или изменить `indexToPosition()`. Нужно сохранить ViewPager lifecycle, callbacks видимости, blur host, insets, FAB/bulletin offsets, account switching и tablet behavior. Дополнительные действия (Saved, Archive, Plugins) должны иметь собственные безопасные маршруты и тесты.
+
 ## 3. Плагины и задержка запуска
 
 Подтверждённые файлы:
