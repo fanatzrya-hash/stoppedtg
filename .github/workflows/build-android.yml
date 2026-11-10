@@ -28,8 +28,10 @@ jobs:
           set -euo pipefail
           git clone --depth 1 --no-checkout --filter=blob:none https://github.com/thebadinteger/exteraGram.git exteragram
           cd exteragram
-          git fetch --depth 1 origin de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480
-          git checkout --detach de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480
+          # Diagnostic fallback candidate only: the newer upstream commit de6e071 fails Java compilation.
+          # Keep this candidate only if CI proves it builds and feature/API comparison is acceptable.
+          git fetch --depth 1 origin 1ef789d2b3098d35f361988b86286bdfa3299dab
+          git checkout --detach 1ef789d2b3098d35f361988b86286bdfa3299dab
           grep -E '^(APP_VERSION_NAME|APP_VERSION_CODE|APP_PACKAGE)=' gradle.properties
 
       - name: Remove duplicate upstream AnalyticsInfo resource
