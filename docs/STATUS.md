@@ -99,4 +99,4 @@
 - APK inspection: label `عيون الهاوية`; selected icon resource present and hash verified; ABI `arm64-v8a`; package ID still `com.exteragram.messenger`; debug certificate is Android Debug.
 - No install/launch test on a physical device. This is a branded baseline, not a full Abysside build and not a side-by-side package.
 
-- Следующий кодовый этап: guarded patcher расширен API `GlassTabView.setIconOnly(boolean)` и статическими иконками Saved/Archive/Plugins. Проверка CI для этого изменения ожидается: run `42895006190` от промежуточного commit и corrected run `42895042462`.
+- Следующий кодовый этап: guarded patcher расширен API `GlassTabView.setIconOnly(boolean)` и статическими иконками Saved/Archive/Plugins. В corrected run `42895042462` patcher step уже прошёл success; Gradle build для проверки Java API ещё выполняется. Промежуточный run `42895006190` отменён concurrency до выполнения patcher.
