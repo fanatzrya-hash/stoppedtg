@@ -27,7 +27,7 @@
 - Единственная база: официальный ExteraGram, upstream `thebadinteger/exteraGram`.
 - Текущий временный компилируемый upstream commit: `1ef789d2b3098d35f361988b86286bdfa3299dab` (официальный ExteraGram 12.10.6). Более новый `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` не компилируется; см. ISSUE-0013.
 - `custom/apply_abysside_patches.py` создан и закреплён за точным commit 12.10.6; он накладывает первый branding слой (арабское имя `عيون الهاوية`, иконка), проверяет SHA-256 ресурса и guarded anchors.
-- `.github/workflows/build-android.yml` теперь вызывает patcher перед Gradle build и отслеживает `custom/**`. Новый CI run с этими изменениями пока не подтверждён.
+- `.github/workflows/build-android.yml` теперь вызывает patcher перед Gradle build и отслеживает `custom/**`. Новый Run `42892227821` подтвердил выполнение branding patcher; Gradle ARM64 build ещё выполняется.
 - Даже после успешной проверки этого этапа APK будет только ExteraGram с брендингом Abysside, а не полная реализация Abysside.
 - Собственные функции пока находятся в требованиях и roadmap, а не в активном приложенческом коде.
 - Новый upstream 13.1.1: run [42885319247](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42885319247) завершился failure на `:TMessagesProj:compileDebugJavaWithJavac` с 721 Java errors в 17 файлах. Предыдущий официальный upstream 12.10.6: run [42888629423](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42888629423) завершился success; все 9 основных шагов прошли, ARM64 baseline artifact загружен. Это не Abysside APK и не подтверждение установки на устройстве.
@@ -49,7 +49,7 @@
 
 - Реестр проблем и мелких замечаний: [docs/issues/ISSUES.md](issues/ISSUES.md).
 - Правила ведения реестра: [docs/issues/README.md](issues/README.md).
-- В реестре 23 проблемы/риска. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. ISSUE-0003 и ISSUE-0007 находятся в работе: patcher/workflow добавлены, но CI не подтверждён.
+- В реестре 24 проблемы/риска. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. ISSUE-0003 и ISSUE-0007 находятся в работе: branding patcher прошёл CI step, Gradle ещё не завершён. ISSUE-0024 фиксирует отсутствие Firebase app config для `com.abysside.messenger`.
 
 ## Аудит исходной платформы
 
