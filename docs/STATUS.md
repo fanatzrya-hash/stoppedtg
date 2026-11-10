@@ -49,7 +49,7 @@
 
 - Реестр проблем и мелких замечаний: [docs/issues/ISSUES.md](issues/ISSUES.md).
 - Правила ведения реестра: [docs/issues/README.md](issues/README.md).
-- В реестре 24 проблемы/риска. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. ISSUE-0003 и ISSUE-0007 находятся в работе: branding patcher прошёл CI step, Gradle ещё не завершён. ISSUE-0024 фиксирует отсутствие Firebase app config для `com.abysside.messenger`.
+- В реестре 25 проблем/рисков. ISSUE-0013 переведена с P0 на P1: компилируемая контрольная база 12.10.6 подтверждена run 42888629423, но более новый 13.1.1 остаётся некомпилируемым. ISSUE-0003 и ISSUE-0007 находятся в работе: branding patcher прошёл CI step, Gradle ещё не завершён. ISSUE-0024 фиксирует отсутствие Firebase app config для `com.abysside.messenger`; ISSUE-0025 — массовые, пока non-blocking D8/R8 Kotlin metadata warnings.
 
 ## Аудит исходной платформы
 
