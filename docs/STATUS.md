@@ -47,7 +47,7 @@
 - The older APKs are signed with different certificates; do not assume they can update one another in place.
 - Current native navigation helper already had a floating capsule and three quick actions (Saved/Archive/Plugins); no full six-action editor yet.
 - Existing composer `AureliaChatSurface.java` and old composer branch are retained; current branch already contains the history, so do not cherry-pick blindly.
-- Hidden Vault currently wraps upstream passcode settings; a complete standalone Vault and real per-account security are not confirmed.
+- Upstream passcode APIs provide per-account passcodes, hide flags, panic code and app-wide passcode. Abysside `AbyssideHiddenVaultActivity` is currently only a titled wrapper; `hideAllAccounts()` requires passcode on every active account. See `docs/SECURITY_AND_VAULT_AUDIT.md`. The mechanism uses salted SHA-256 in SharedPreferences and does not encrypt account data/cache at rest. A bespoke Vault UX and device tests remain incomplete.
 
 ## Next actions
 
