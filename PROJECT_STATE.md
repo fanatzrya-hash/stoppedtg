@@ -93,3 +93,5 @@
 - Latest issue register commit: `a9c657bf1747007ee4ea71b84c06da428db1bb14`; latest upstream audit commit: `ccb5a951b8d00c89d07e9cd2c2ba491ce45e10fb`.
 
 - Plugin startup audit updated: lifecycle runs through `pluginsQueue`; 5000ms is a delayed update check, not proven plugin-load delay. ISSUE-0012 now specifies monotonic profiling markers and cold-start matrix. Latest issue register commit: `cc4ae793976e140ee79a48175b4704993a779b2f`.
+
+- Six-slot navigation architecture plan: `docs/design/ABYSSIDE_NAVIGATION_MODEL.md` (commit `c65766dd9689e632e359f663cd99e0a1c241f29b`); implementation not started. It defines nine candidate actions for six configurable slots and a separate action registry/selected-state model.
