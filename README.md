@@ -2,7 +2,7 @@
 
 A standalone Telegram-derived Android client. The product identity selected by the user is **Abysside (عيون الهاوية)**.
 
-> **Required before every new work session:** read [PROJECT_STATE.md](PROJECT_STATE.md), the latest file in [docs/](docs/), and inspect the current branch head and GitHub Actions status. Continue from the latest committed state; never recreate prior work because chat memory changed.
+> **Required before every new work session:** read [docs/PROJECT.md](docs/PROJECT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/CHANGELOG.md](docs/CHANGELOG.md) first; then read [PROJECT_STATE.md](PROJECT_STATE.md), referenced docs/assets, current branch head and GitHub Actions status. Continue from the latest committed state; never recreate prior work because chat memory changed. After every milestone update STATUS and CHANGELOG; provide the user the full updated files and paths.
 
 ## Repository and working branch
 - Repository: https://github.com/fanatzrya-hash/stoppedtg
