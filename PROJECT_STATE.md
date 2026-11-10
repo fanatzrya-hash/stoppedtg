@@ -88,3 +88,6 @@
 - Issue register: 23 records; latest update commit `27727a09999dd1d0562cb2ab1a80777cd2da8bb0`.
 - Run `42892227821` is active: checkout, pinned-source check, branding patcher, resource guard, JDK and SDK steps passed; Gradle build is still running. No artifact from this run is confirmed yet.
 - Additional blocker: upstream Firebase/Google Services config has no client for `com.abysside.messenger`; see ISSUE-0024. Do not change applicationId until separate Firebase config is available or a Firebase-disabled debug build is explicitly chosen and validated.
+
+- Navigation audit expanded: six `GlassTabView` instances are not six independent visible destinations; Contacts/Feed and Calls/Settings are mutually exclusive, and the custom six-slot design needs an action registry. See `docs/UPSTREAM_AUDIT_2026-11-10.md` and ISSUE-0011.
+- Latest issue register commit: `a9c657bf1747007ee4ea71b84c06da428db1bb14`; latest upstream audit commit: `ccb5a951b8d00c89d07e9cd2c2ba491ce45e10fb`.
