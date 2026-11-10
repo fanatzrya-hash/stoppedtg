@@ -1,11 +1,13 @@
 # Abysside — عيون الهاوية
 
+> Новый диалог или очищенная история: **сначала прочитай [`docs/START_HERE.md`](docs/START_HERE.md)**. Это обязательная инструкция восстановления проекта.
+
 > **Identity rule:** This project is based exclusively on ExteraGram. The product name is exclusively **Abysside (عيون الهاوية)**. Historical internal identifiers are technical debt only and must not be reused for new user-facing text, source filenames, classes, settings, or documentation.
 
 
 A standalone Telegram-derived Android client. The product identity selected by the user is **Abysside (عيون الهاوية)**.
 
-> **Required before every new work session:** read [docs/PROJECT.md](docs/PROJECT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/CHANGELOG.md](docs/CHANGELOG.md) first; then read [PROJECT_STATE.md](PROJECT_STATE.md), referenced docs/assets, current branch head and GitHub Actions status. Continue from the latest committed state; never recreate prior work because chat memory changed. After every meaningful step, inventory every photo/file and update STATUS, CHANGELOG and PROJECT_STATE; keep originals intact and record IDs, hashes, paths and verification. The user has explicitly required this persistence protocol.
+> **Required before every new work session:** first read [docs/START_HERE.md](docs/START_HERE.md), then [docs/PROJECT.md](docs/PROJECT.md), [docs/STATUS.md](docs/STATUS.md), and [docs/CHANGELOG.md](docs/CHANGELOG.md); verify the active branch HEAD and Actions status. The repository is the persistent project memory, including when chat history is cleared.
 
 ## Repository and working branch
 - Repository: https://github.com/fanatzrya-hash/stoppedtg
@@ -24,7 +26,7 @@ A standalone Telegram-derived Android client. The product identity selected by t
 - Use the exact user-selected **second-row, third-column thorn-eye tile** from `1000053938(2).png`; its corrected Android WebP derivative is in the launcher resources. Do not substitute the separate cracked-obsidian reference.
 
 ## Source base and build status
-The current build workflow checks out pinned exteraless source commit `c83765c4151d50ba514325ddf0a3262769729dc6`, applies `custom/overlay/` and the guarded patch script, then builds an Android debug APK. The latest successful localization build is run [42865984996](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42865984996), which verified package `com.abysside.messenger`, versionCode 1261, versionName 13.1.1 and Arabic launcher labels across all locales. The combined build for the exact selected icon and six-tab reorder [run 42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335) completed successfully. Artifact ID `13789790888`; physical-device verification is still pending.
+**Build-base mismatch / blocker:** the current `build-android.yml` still checks out `exteraless/exteraless` commit `c83765c4151d50ba514325ddf0a3262769729dc6`; this is not the required ExteraGram base. Do not treat its APK as a valid ExteraGram build. See [docs/IDENTITY_AUDIT.md](docs/IDENTITY_AUDIT.md) and [docs/STATUS.md](docs/STATUS.md). The latest successful localization build is run [42865984996](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42865984996), which verified package `com.abysside.messenger`, versionCode 1261, versionName 13.1.1 and Arabic launcher labels across all locales. The combined build for the exact selected icon and six-tab reorder [run 42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335) completed successfully. Artifact ID `13789790888`; physical-device verification is still pending.
 
 **Current identity configuration:** the build workflow now sets `APP_PACKAGE=com.abysside.messenger`, migrates package-scoped account/contacts/shortcut resources, sets the app label to `عيون الهاوية`, and preserves the separate ExteraGram media-bridge companion package. The successful CI APK identity check confirmed `com.abysside.messenger` and the Arabic app label. Physical-device installation, account migration and runtime behavior remain separate unverified tests. The inherited Firebase config is still based on the upstream ExteraGram app registration; push notifications for `com.abysside.messenger` remain unverified and may require a Firebase registration/config for the Abysside package.
 
@@ -42,6 +44,8 @@ The current build workflow checks out pinned exteraless source commit `c83765c41
 5. Every user-facing progress message ends with one of: **Можно продолжать работу** or **Пока нельзя продолжать изменения** with the exact blocker. A running build does not prevent independent safe work.
 
 ## Canonical project documents
+- [Start here — mandatory new-chat handoff](docs/START_HERE.md)
+- [Identity / legacy-name audit](docs/IDENTITY_AUDIT.md)
 - [Current status and next actions](docs/STATUS.md)
 - [Full project specification and user-approved requirements](docs/PROJECT.md)
 - [Feature roadmap](docs/features/FEATURES_AND_ROADMAP_2026-11-10.md)
