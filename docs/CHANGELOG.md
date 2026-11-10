@@ -1,3 +1,15 @@
+## 2026-11-10 — Скачан и проверен APK artifact 13789790888
+
+- Скачан GitHub Actions artifact `abysside-debug-arm64-v8a`, ID `13789790888`, run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335), source commit `36b77bad6a90f66ba9748dc7bd7438e301397683`.
+- ZIP: 105,031,694 bytes. Независимый SHA-256 `5fc4ec57ca1b9b0cc01cbbda2684bf0499c0a090e5fb0c6c3e43e8b8438c474b` совпал с GitHub artifact digest.
+- APK `exteraless-v13.1.1(1261)-debug.apk`: 112,911,794 bytes, SHA-256 `7a77c8669556e3c5d4ee3824e732274442076b07af591736f6ea61c2c5126975`; найден ABI `arm64-v8a`.
+- Извлечённая launcher image resource `res/drawable-nodpi-v4/abysside_obsidian_eye.webp` совпадает побайтно с выбранным 512×512 derivative (SHA-256 `851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953`). Иконка включена в APK.
+- Проверка не включает установку/запуск на физическом устройстве; adaptive icon rendering и runtime навигации остаются открытыми.
+- Binary manifest не декодирован независимо; package/version опираются на CI identity assertions и предыдущую проверку locale build.
+- Raw APK scan обнаружил некоторые встроенные legacy `Nagram X` строки в localized/channel-related строках; нужна точечная проверка видимых ресурсов, launcher label отдельно уже проверялся workflow.
+- Полный отчет: `assets/references/BUILD_ARTIFACT_13789790888.md`. ZIP/APK оставлены в GitHub Actions artifact storage, не добавлены в Git как крупные бинарники. Временная копия ZIP была в `/mnt/data/` текущей рабочей сессии.
+- В этом этапе исходный код приложения не менялся; зафиксированы проверенные build-asset факты и обновлена точка продолжения.
+
 ## 2026-11-10 21:25 +03:00 — Confirmed icon/navigation CI success and refreshed handoff
 
 - Rechecked run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335) and all job steps: SUCCESS, including Gradle build, APK identity verification and artifact upload.
