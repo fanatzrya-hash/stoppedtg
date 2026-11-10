@@ -1,3 +1,11 @@
+## 2026-11-10 — Навигация ExteraGram: точная модель шести визуальных вкладок
+
+- По commit `1ef789d2b3098d35f361988b86286bdfa3299dab` проверены `MainTabsActivity`, `MainTabsLayout` и `MainTabsUiHelper`.
+- Выяснено: шесть `GlassTabView` — это шесть вариантов, а не шесть одновременно видимых независимых страниц. Contacts/Feed и Calls/Settings переключаются попарно; обычно видно четыре слота, а ViewPager содержит 3/4 destinations.
+- `indexToPosition()` связывает несколько визуальных элементов с одной страницей; `onTabClicked()` только маршрутизирует в ViewPager. Для шести настраиваемых действий требуется отдельный action registry и selected-state model.
+- Зафиксированы layout constraints: 64/72dp высота, FAB offset, blur/stroke, insets, скрытие вкладок и tablet behavior. Обновлены upstream audit и ISSUE-0011.
+
+---
 ## 2026-11-10 — CI branding patcher started; package identity audit expanded
 
 - Run `42892227821` (commit `a20e736a988f18fd2603881ece6e74d45ecf5cfb`) started for the branded ExteraGram baseline.
