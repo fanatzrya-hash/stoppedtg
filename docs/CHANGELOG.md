@@ -1,3 +1,13 @@
+## 2026-11-10 21:20 +03:00 — Session continuation, CI verification and persistence protocol
+
+- Re-read the canonical project specification, status, changelog, persistent handoff, uploaded asset inventory, branding notes, security audit and plugin-startup audit on branch `abysside/exteragram-base`.
+- Checked branch HEAD: `bc468dcde68fe930b46b891ec92170cef36d39e8` before this documentation update.
+- Re-checked workflow run [42868731335](https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42868731335): **SUCCESS**. All steps completed, including Gradle debug APK build, APK identity verification and artifact upload.
+- Confirmed artifact `abysside-debug-arm64-v8a`, ID `13789790888`, 105,031,694 bytes, expires 2026-11-24 17:59:02 UTC. Build is Debug ARM64; physical-device installation and runtime tests remain pending.
+- Added a mandatory preservation protocol to `docs/STATUS.md`: inventory every project image/file/archive/APK/derived asset; retain originals; record file IDs, sizes, dimensions, SHA-256, purpose, source-to-derivative relationship, GitHub/Library location, commits, CI and test status. Keep README, PROJECT, STATUS, CHANGELOG and PROJECT_STATE synchronized.
+- User explicitly requires that every project-relevant photo and file shared during the conversation be catalogued and preserved, and that every meaningful work step be written to GitHub so a future session can resume without recreating the project.
+- No new user attachment was included in this message; therefore no new binary was added. Existing originals remain catalogued in `docs/UPLOADED_REFERENCE_ASSETS_2026-11-10.md` and referenced asset inventories.
+
 ## 2026-11-10 20:55 +03:00 — Plugin startup pipeline audit
 
 - Inspected pinned upstream `PluginsController.init/rescanAndLoadEnabled/loadPluginInternal` and `PythonPluginsEngine.ensureStarted/loadPlugin`.
