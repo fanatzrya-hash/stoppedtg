@@ -1,11 +1,11 @@
 # Abysside — STATUS
 
-Последнее обновление: 2026-11-10 20:55 +03:00
+Последнее обновление: 2026-11-10 21:20 +03:00
 
 ## Источник истины
 - Репозиторий: https://github.com/fanatzrya-hash/stoppedtg
 - Рабочая ветка: `abysside/exteragram-base`
-- Текущий code HEAD: `36b77bad6a90f66ba9748dc7bd7438e301397683`; latest documentation handoff commit `c0b1a1c546b64d1cf991c8bd54c4753e4018a9e4`.
+- Code commit checked by latest build: `36b77bad6a90f66ba9748dc7bd7438e301397683`; current branch HEAD before this documentation update: `bc468dcde68fe930b46b891ec92170cef36d39e8`.
 - Перед работой читать `docs/PROJECT.md`, этот файл, `docs/CHANGELOG.md`, `PROJECT_STATE.md`, затем проверять HEAD и Actions.
 - После каждого значимого этапа сохранять исходники, идеи, файлы, решение, тесты и CI в GitHub. Не начинать заново.
 
@@ -54,6 +54,14 @@
 - Confirmed Python engine startup and plugin loads run on a single-thread executor; enabled plugins are loaded synchronously one-by-one after asynchronous engine startup. This explains why the normal UI can appear before all plugin effects are applied.
 - Existing Abysside patch already sorts UI/native plugins first with dependency ordering and records per-plugin and total startup timings. This is prioritization/diagnostics, not parallel loading or a proven 5-second fix.
 - Do not parallelize Python plugin imports; interpreter and hook registration are serialized. Need device cold-start logs to identify the actual slow plugins. Full audit: `docs/PLUGIN_STARTUP_AUDIT.md`.
+
+## Documentation and asset-preservation protocol
+
+- GitHub is the canonical project handoff and durable working record. At each meaningful step, update `docs/STATUS.md`, append `docs/CHANGELOG.md`, and update `PROJECT_STATE.md`; update `docs/PROJECT.md` when a requirement or architecture decision changes.
+- Every user-supplied project photo, screenshot, icon, archive, source file, APK, generated asset and derived file must receive an inventory entry with exact filename, Library/attachment ID when available, byte size/dimensions, SHA-256 when bytes are accessible, purpose, source/derived relationship, GitHub path or explicit reason it remains in Library, and verification status. Never silently replace an original with a derivative.
+- Preserve original uploads unchanged in Library; commit project-relevant source/reference files and derived implementation assets to the appropriate GitHub folder when licensing/size/secrets permit. For large binaries or private originals, retain in Library and record immutable identifiers/hashes in the inventory.
+- For each meaningful implementation step, record timestamp, exact paths changed, behavior, commit SHA, CI run/artifact, tests and known limitations. Do not claim background work or runtime validation that did not happen.
+- Before every new session, read `README.md`, `docs/PROJECT.md`, `docs/STATUS.md`, `docs/CHANGELOG.md`, `PROJECT_STATE.md`, asset inventories and relevant audit documents, then inspect current branch HEAD and Actions.
 
 ## Next actions
 
