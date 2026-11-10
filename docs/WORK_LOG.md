@@ -87,3 +87,9 @@
 6. Профилировать plugin startup с измерением first frame и этапов Python engine.
 7. Реализовать account hide/lock после проверки хранения данных и security model.
 8. После каждого шага обновлять docs/issues/ISSUES.md, docs/STATUS.md, docs/CHANGELOG.md и этот журнал.
+
+### Дополнение — аудит CompactNavPlus reference
+
+- В 822 строках plugin reference найден base64 DEX payload, reflection/dynamic proxy и runtime module patching.
+- Файл остаётся только статическим источником поведения: Saved, Archive, Plugins и search controls.
+- DEX payload и runtime loader запрещено переносить; нужные действия переписывать нативно в Abysside.
