@@ -634,3 +634,16 @@ This section supersedes earlier stale status statements in this file where they 
 ## 2026-11-10 — Пользовательское подтверждение обязательной базы ExteraGram
 
 Пользователь повторно подтвердил, что Abysside основан на ExteraGram. Требование фиксируется как обязательное. При аудите текущего репозитория обнаружено расхождение: `.github/workflows/build-android.yml` фактически клонирует `exteraless/exteraless` commit `c83765c4151d50ba514325ddf0a3262769729dc6`. Поэтому успешная сборка `42868731335` / artifact `13789790888` не является ExteraGram-сборкой. Ранее проверявшийся ExteraGram commit `de6e071ac1fdfcaf5a023d7591a90ef0ffcd8480` давал сотни Java compile errors; нельзя переключить workflow на него без аудита и адаптации overlay/patches. Следующий этап: найти корректный актуальный ExteraGram upstream, сравнить API и структуру, перенести текущие функции и ресурсы, обновить workflow, собрать и проверить APK. До этого расхождение считается открытым блокером соответствия базовой платформе. На данном шаге код и workflow не менялись; синхронизирована документация.
+
+
+## 2026-11-10 — Дополнение handoff: Nagram X ссылки и API-зависимость
+
+Проверка pinned старого upstream-файла `NekoAboutActivity.java` показала, что About screen содержит прямые переходы на `@NagramX`, `@nagram_channel`, `@NagramTips`, Crowdin `NagramX` и GitHub `risin42/NagramX`. В overlay `strings_nax.xml` resource key `NagramX` уже имеет значение `عيون الهاوية`, но `XChannel` всё ещё равен `Nagram X Channel`.
+
+В `custom/overlay/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java` обнаружен compile-time import `xyz.nextalone.nagram.NaConfig`, используемый для сохранения удалённых сообщений, истории редактирования и regex-фильтров. При переносе на ExteraGram эти три функции нужно привязать к реально существующим ExteraGram/AyuGram ConfigItems/API; не выкидывать функции ради компиляции.
+
+Эти Nagram X строки/ссылки и NaConfig dependency внесены в `docs/IDENTITY_AUDIT.md`, `docs/STATUS.md` и `docs/CHANGELOG.md`. Пока код не менялся, поскольку текущий основной workflow собирает неправильный upstream. Не делать косметическую замену текста, сохраняя переходы на чужие ресурсы.
+
+## Постоянное восстановление контекста
+
+При новом или очищенном чате первым открыть `docs/START_HERE.md`, затем canonical docs и проверить GitHub HEAD/Actions. Этот handoff — обязательная точка входа, не случайная документация.
