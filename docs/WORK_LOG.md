@@ -123,3 +123,10 @@
 - Found repository branding documentation and current derived WebP described row 2, column 3. This was an asset-selection mismatch; the user's selection did not change.
 - Prepared correct 512×512 WebP from crop x=920..1225, y=320..625. Size 8,152 bytes; SHA-256 6e6ee44f854e522ef4ac2b60eb736c66a000eab09696b10d3e504f4128ebd4bd.
 - Pending: replace overlay icon and patcher expected hash after build #264 finishes, then run a new Android build.
+
+
+## 2026-11-11 — CompactNavPlus source integrity discrepancy
+
+- Compared the user's mounted CompactNavPlus upload with the file in the repository. The upload is 82,583 bytes / SHA-256 8d33b5c953d614ff5809d69c36d0942b3c531f80dab23b4952dfd543e184c82c; the repository copy is 81,107 text characters / blob SHA e7ae9d7f5fb01d0b6019382600b0e213da480992.
+- These files are not byte-identical. The uploaded original remains safely in Library (file ID file_00000000b4ac824384646f0840bd22fb); the repository file is now classified as alternate/legacy, not authoritative.
+- Do not implement from the old repo copy when the exact original differs. Exact byte-for-byte GitHub archive is still pending.
