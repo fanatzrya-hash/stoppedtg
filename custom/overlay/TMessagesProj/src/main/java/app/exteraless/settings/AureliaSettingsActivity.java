@@ -17,6 +17,7 @@ import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.ui.Components.AureliaStyle;
 import org.telegram.ui.MainTabsLayout;
@@ -425,7 +426,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                 } else if (position == ghostAdvancedRow) {
                     cell.setTextAndValueAndIcon("Дополнительные настройки", "История статусов и другие параметры", R.drawable.aurelia_ic_ghost, false);
                 } else if (position == accountSecurityRow) {
-                    cell.setTextAndValueAndIcon("Защита аккаунтов", "Пароль, скрытие и аварийный код", R.drawable.aurelia_ic_checks, false);
+                    cell.setTextAndValueAndIcon("Защита аккаунтов", SharedConfig.passcodeHash != null && !SharedConfig.passcodeHash.isEmpty() ? "Пароль, скрытие и аварийный код" : "Сначала включите пароль приложения", R.drawable.aurelia_ic_checks, false);
                 } else if (position == ayuTitle) {
                     cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.aurelia_ic_ghost, true);
                 } else if (position == animationTitle) {
