@@ -57,3 +57,10 @@ Android Build #149 завершился ошибкой компиляции Java
 - Android Build #251 затем упал не на Java, а на шаге `Set up Ccache`: DNS failure при установке пакета ccache через Ubuntu apt mirror. Gradle не запускался.
 - BUG-002 исправлена в workflow commit `5fb082bbde280705041e312d59d326c56f3b6db5`: Ccache отключён как необязательная оптимизация, мешавшая сборке.
 - Следующий шаг: проверить Build run, созданный commit `5fb082bb...`; подтвердить Gradle, Upload APK и artifact. APK пока не подтверждён.
+
+## Текущая сборка после устранения Ccache
+- Commit с изменением workflow: `5fb082bbde280705041e312d59d326c56f3b6db5`.
+- Android Build #252: `IN_PROGRESS`, run https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43042776842.
+- На последней проверке выполняется шаг 3 `Checkout pinned exteraless source`; Gradle и Upload APK pending.
+- Validation run для данного commit пока не найден; предыдущий Validation #120 относится к предыдущему commit.
+- Продолжить с проверки шагов Build #252; после завершения проверить artifact list. APK не готов/не подтверждён.
