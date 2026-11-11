@@ -105,3 +105,14 @@
 - Run #265 `43061326109` queued на SHA `54e326cd6ad22c80a855f15ed058fa45095d2b37`; ожидается Android compile и artifact upload. Не делать новые commits в custom/** пока run #265 не завершится.
 - Light Dialog Cards archive verified: 16,104 bytes, blob SHA `1d93cb6baa43c6598c4e8fdcc384db62fc3812d1`; source SHA `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`.
 - CompactNavPlus mismatch remains open: Library original is authoritative; current repo copy is an alternate and not byte-identical. Do not use it as exact source.
+
+
+## Последнее подтверждённое обновление — 2026-11-11
+
+- Run #264 (`43058516454`) SUCCESS на SHA `d428da4792e194ef67ba54cfed316071f4d63fd5`. Gradle ARM64 assemble и Upload APK завершились успешно.
+- Artifact ID `13873900908`, имя `abysside-branded-arm64-debug`, ZIP 150,140,300 bytes, SHA-256 `356beb1d2074b969fc862db0dbae85010f9e52b574bcee425b9a54db88e32ab1`, expiry `2026-11-18T16:38:22Z`. APK скачан и распакован; размер 256,242,376 bytes, SHA-256 `a0b48eaad7eb4d10e491339f648321b78ef39212fb28bb6ac11b953a2e3076aa`. Установка на устройство не выполнялась.
+- Run #264 включает только action/config model; UI/routing ещё отсутствуют. В нём была предыдущая производная иконки и первоначальный icon-only method.
+- Commit `54e326cd6ad22c80a855f15ed058fa45095d2b37` заменил иконку на правильный tile (row 2, column 4), поправил `setIconOnly` так, чтобы очищать измеряемый текст, сохранять/восстанавливать подпись и центрировать icon/avatar; исправил default action precedence (Feed wins over Contacts when Feed enabled).
+- Run #265 `43061326109` queued на SHA `54e326cd6ad22c80a855f15ed058fa45095d2b37`; ожидается Android compile и artifact upload. Не делать новые commits в custom/** пока run #265 не завершится.
+- Light Dialog Cards archive verified: 16,104 bytes, blob SHA `1d93cb6baa43c6598c4e8fdcc384db62fc3812d1`; source SHA `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`.
+- CompactNavPlus mismatch remains open: Library original is authoritative; current repo copy is an alternate and not byte-identical. Do not use it as exact source.
