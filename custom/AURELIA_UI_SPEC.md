@@ -130,3 +130,5 @@ The original nine separate icon assets were not present in the project or availa
 - Pinned upstream `PasscodeHelper` stores a salted single-SHA-256 hash in SharedPreferences; it is not a memory-hard KDF or a Keystore-backed vault.
 - Treat account passcode/hide as an application-level convenience/privacy barrier, not protection against a rooted or compromised device or offline guessing after preference extraction.
 - Any future hardening must preserve verification of legacy hashes and include an explicit migration/recovery path before replacing the upstream format.
+
+- System animation disable is respected through `ValueAnimator.areAnimatorsEnabled()` on API 26+; older Android uses the explicit Abysside reduced-motion setting.
