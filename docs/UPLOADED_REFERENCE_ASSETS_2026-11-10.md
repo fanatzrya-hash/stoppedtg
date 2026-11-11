@@ -137,3 +137,14 @@
 | 1000053950.jpg | file_0000000031d881f49e85851c701d20b9 | 67,598 bytes | Не вычислялся |
 | 1000053951.jpg | file_0000000038b48210baae5514979eb731 | 90,909 bytes | Не вычислялся |
 | 1000053951(1).jpg | file_00000000827881f48879c085e8c2efd8 | 90,909 bytes | 005968ae445de154d5bc7e245918f966e9183ff77b32a227130bf68cdf0d4b6d |
+
+
+## 9. Light Dialog Cards source (2026-11-11)
+
+- Original: `LightDialogCards_v1_5_1.plugin`.
+- Library file ID: `file_00000000366c8243a6ce8b61ea7661fd`.
+- Size: 94,791 bytes / 2,620 lines; SHA-256: `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`.
+- Python AST parse: successful.
+- Lossless repository archive: `assets/references/LightDialogCards_v1_5_1.plugin.bz2`; audit: `assets/references/LightDialogCards_AUDIT.md`.
+- Role: dialog-card appearance only. It is not the bottom navigation source; CompactNavPlus is the bottom navigation source.
+- The original remains in Library; the repository archive is bzip2-compressed to preserve the exact source bytes. Restore with `bzip2 -dc`.
