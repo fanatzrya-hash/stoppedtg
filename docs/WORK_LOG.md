@@ -141,3 +141,14 @@
 - Run #265 (`43061326109`) queued on this commit. No additional custom/** commits until it completes.
 - Verified Light Dialog Cards bzip2 archive integrity; 16,104 bytes, Git blob SHA `1d93cb6baa43c6598c4e8fdcc384db62fc3812d1`.
 - CompactNavPlus exact original is still only in Library; existing repository copy differs and is classified as alternate/legacy.
+
+
+## 2026-11-11 — run #264 artifact inspection and navigation/branding corrections
+
+- Run #264 (`43058516454`) SUCCESS; extracted artifact ZIP `abysside-branded-arm64-debug` (ID `13873900908`). APK size 256,242,376 bytes; SHA-256 `a0b48eaad7eb4d10e491339f648321b78ef39212fb28bb6ac11b953a2e3076aa`. Device installation not tested.
+- The build validates the six-slot action/config model compilation, but not a visible panel or action routing.
+- Found and corrected the icon source selection: user chose row 2, column 4, not column 3. New 512×512 WebP quality 85, 3,962 bytes, SHA-256 `749de078a1bebce0f6e121390da9a994123023919988cf8122fc7363039934c3`.
+- Commit `54e326cd6ad22c80a855f15ed058fa45095d2b37` replaces overlay icon, updates patcher hash, makes icon-only state reversible/measurable by clearing hidden label text and storing later setText updates, and gives Feed precedence over Contacts in default action selection.
+- Run #265 (`43061326109`) queued on this commit. No additional custom/** commits until it completes.
+- Verified Light Dialog Cards bzip2 archive integrity; 16,104 bytes, Git blob SHA `1d93cb6baa43c6598c4e8fdcc384db62fc3812d1`.
+- CompactNavPlus exact original is still only in Library; existing repository copy differs and is classified as alternate/legacy.
