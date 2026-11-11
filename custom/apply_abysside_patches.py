@@ -11,6 +11,8 @@ from pathlib import Path
 
 EXPECTED_UPSTREAM_COMMIT = "1ef789d2b3098d35f361988b86286bdfa3299dab"
 EXPECTED_ICON_SHA256 = "851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953"
+EXPECTED_NAV_ACTION_SHA256 = "23c00f442e339e380e92ce1ad20c5a91dfea590057aa49bee78000f2c6006309"
+EXPECTED_NAV_CONFIG_SHA256 = "d90b766236641efc7aa0d85c45a4ddd8e1e6ffd1897ee432b22067b0d794aa6b"
 APP_LABEL = "عيون الهاوية"
 
 
@@ -50,6 +52,34 @@ def replace_once(path: Path, old: str, new: str, description: str) -> bool:
     )
 
 
+def copy_overlay_source(
+    project_root: Path,
+    source_root: Path,
+    relative_path: Path,
+    expected_hash: str,
+    description: str,
+) -> None:
+    overlay_source = project_root / "custom/overlay" / relative_path
+    if not overlay_source.is_file():
+        fail("required Abysside source is missing: " + str(overlay_source))
+    actual_hash = sha256(overlay_source)
+    if actual_hash != expected_hash:
+        fail("Abysside source SHA-256 mismatch for " + description + ": " + actual_hash)
+
+    target = source_root / relative_path
+    if target.exists():
+        if sha256(target) == expected_hash:
+            print("OK (already copied) " + description)
+            return
+        fail("unexpected upstream collision for " + description + ": " + str(target))
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(overlay_source.read_bytes())
+    if sha256(target) != expected_hash:
+        fail("copied source verification failed for " + description)
+    print("COPIED " + description)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", required=True, type=Path, help="path to the checked-out ExteraGram source tree")
@@ -87,6 +117,18 @@ def main() -> None:
     icon_target.write_bytes(icon_source.read_bytes())
     if sha256(icon_target) != EXPECTED_ICON_SHA256:
         fail("copied icon verification failed")
+
+    navigation_source_root = Path("TMessagesProj/src/main/java/org/telegram/ui/Components/abysside")
+    copy_overlay_source(
+        project_root, source_root,
+        navigation_source_root / "AbyssideNavigationAction.java",
+        EXPECTED_NAV_ACTION_SHA256, "navigation action registry",
+    )
+    copy_overlay_source(
+        project_root, source_root,
+        navigation_source_root / "AbyssideNavigationConfig.java",
+        EXPECTED_NAV_CONFIG_SHA256, "six-slot navigation config",
+    )
 
     strings_main = resource_root / "values/strings.xml"
     strings_extera = resource_root / "values/strings_extera.xml"
@@ -181,7 +223,7 @@ def main() -> None:
     print("Abysside branding overlay applied.")
     print("Upstream commit: " + actual_commit)
     print("Icon SHA-256: " + EXPECTED_ICON_SHA256)
-    print("Scope: app label, launcher icon, icon-only GlassTabView API and Saved/Archive/Plugins icon types; no navigation routing or package ID changes.")
+    print("Scope: branding, icon-only GlassTabView API, Saved/Archive/Plugins icon types and six-slot action/config model; navigation routing/UI and package ID changes are not included.")
 
 
 if __name__ == "__main__":
