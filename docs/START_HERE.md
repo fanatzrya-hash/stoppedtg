@@ -62,3 +62,12 @@
 ## Правило состава проекта
 
 В активной ветке используется только официальный **ExteraGram** как исходная платформа. Не добавлять файлы, каталоги, код, зависимости или workflows других клиентов/форков. Посторонний каталог удалять целиком. При этом сохранять собственные функции и требования Abysside, документацию, выбранный брендинг и проверенные референсы, необходимые для разработки под ExteraGram. Перед изменениями проверять дерево и зависимости. Историю Git не переписывать без отдельного запроса.
+
+
+## Latest continuation checkpoint — 2026-11-11
+
+- Read docs/PROJECT.md, docs/STATUS.md, docs/CHANGELOG.md, docs/issues/ISSUES.md, docs/WORK_LOG.md, PROJECT_STATE.md, docs/design/ABYSSIDE_NAVIGATION_MODEL.md, assets/references/ASSET_CATALOG.md and plugin audits before continuing.
+- Run #264 SUCCESS; APK artifact inspected. Run #265 queued on commit 54e326cd6ad22c80a855f15ed058fa45095d2b37.
+- Correct icon selection is row 2, column 4; overlay replacement is committed, build pending.
+- Six-slot data model is in overlay and compiled by #264; actual six-page UI/editor/routing remain unfinished.
+- CompactNavPlus exact source remains in Library; GitHub copy mismatch is tracked in ASSET-003.
