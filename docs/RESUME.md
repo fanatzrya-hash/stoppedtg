@@ -99,3 +99,10 @@
 - Upstream per-account passcode uses salted single SHA-256 in SharedPreferences, not a memory-hard KDF/Keystore vault.
 - Не обещать защиту от root/украденных prefs; не менять формат без backward-compatible migration/recovery.
 - Полная оценка и возможная миграция остаются отдельной задачей.
+
+
+### MOTION-001 checkpoint
+- `AureliaPerformance.isReducedMotion(context)` now combines Aurelia preference with Android `ValueAnimator.areAnimatorsEnabled()` on API 26+.
+- Shimmer uses the shared gate; legacy Android keeps the custom preference fallback.
+- Code commit `a91448958d8cc25cceb9a90f6b79a3d4833b282d`; validation commit `67927313ada9acb65123fd17eb50a7b76ec94aef`.
+- Await source validation and test on Android 13 plus API 25/older.
