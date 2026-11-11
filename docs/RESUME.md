@@ -87,3 +87,9 @@
 - Строка «Защита аккаунтов» теперь заранее сообщает о необходимости включить основной пароль приложения, если `SharedConfig.passcodeHash` ещё пуст.
 - Code commit `450840470abc7e94b88fb07cc07351213e2f18cd`; validation assertion commit `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
 - Проверить новую validation run и Android compile; device acceptance всё ещё pending.
+
+
+### Latest account security source check
+- Validation run #129: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43052363096 — SUCCESS.
+- Validated SHA: `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
+- Проверки подтверждают только source-level wiring и native upstream anchors. Android compile/device acceptance pending.
