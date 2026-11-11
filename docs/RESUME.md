@@ -71,3 +71,11 @@
 - В `.github/workflows/build-android.yml` установка NASM теперь условная для `universal` и `x86_64`; default ARM64 не обращается к apt.
 - Исправление: commit `a168dc2906da12d221458cdd1a4f8f609fdb08c9`.
 - Следующее действие: проверить автоматически запущенный build на этом commit. Требуются Gradle assembleDebug, Upload APK и реальный artifact.
+
+
+## Текущий build candidate #253
+- Workflow fix commit: `a168dc2906da12d221458cdd1a4f8f609fdb08c9`.
+- Android Build #253: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43050460442
+- Run ID `43050460442`, job ID `130625822652`, статус `in_progress`.
+- На последней проверке выполняется checkout pinned upstream; все остальные шаги ожидают.
+- Следом проверить conditional NASM step: для default `arm64-v8a` он должен быть skipped. Gradle build и APK artifact пока не подтверждены.
