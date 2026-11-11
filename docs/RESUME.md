@@ -74,3 +74,10 @@
 - Validation run #121 (`43051657700`) SUCCESS на head `e016fae31b0022da86328f8cbdfab10d2fddd8cb`.
 - Source-level checks прошли; Android compile/device acceptance pending.
 - Текущий PR draft не сливать только на основании source validation.
+
+
+## Composer audit checkpoint
+- Подробная карта native composer: `docs/COMPOSER_AUDIT.md`.
+- Upstream pinned: `c83765c4151d50ba514325ddf0a3262769729dc6`.
+- Mic/video control is one native gesture/state container: tap toggles mode, 150ms hold starts recording, horizontal slide cancels, vertical slide locks. Send, bot-cancel, attach, emoji, AI Editor and rich-draft are separate controls/states.
+- Do not add separate mic/video click handlers that bypass native delegate APIs. Composer implementation remains pending until acceptance checklist passes.
