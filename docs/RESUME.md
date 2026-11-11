@@ -55,3 +55,15 @@
 7. Не добавлять секреты, API ID/hash, keystore или пароли.
 
 Не утверждать, что приложение готово по одному зелёному CI; установка на реальном устройстве остаётся отдельной проверкой.
+
+
+## Активная feature ветка: account security entry
+- Branch: `aurelia/account-security-entry`.
+- Кодовый commit: `bdb010808cda1cac996fd48c097749ed484e8803`.
+- Validation assertion commit: `9e85f8f90666d1a7d5c9de54a7e680ea3578372e`.
+- Acceptance spec commit: `0780c28a66dffad213cddfc111c4d7f399f9d3ab`.
+- В Aurelia settings добавлен пункт «Защита аккаунтов», который переиспользует `NekoPasscodeSettingsActivity`.
+- Upstream уже имеет per-account passcodes, account hiding и panic code. Не реализовывать дублирующую password storage.
+- Требуется основной Telegram passcode. Hide исключает аккаунт из account picker; не обещать криптографическую защиту устройства.
+- Следующий шаг: открыть draft PR в `aurelia/development`, дождаться validate workflow, проверить build #253 отдельно, затем исправить найденные compile/test failures и выполнить сценарии на устройстве.
+- Acceptance: set/remove per-account passcode, hide/unhide, switch away from hidden selected account, panic code, remove passcode clears hide flag, recovery path always available.
