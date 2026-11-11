@@ -61,6 +61,10 @@ jobs:
           grep -q 'AureliaAvatarGalleryActivity' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'new NekoPasscodeSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'import tw.nekomimi.nekogram.settings.NekoPasscodeSettingsActivity;' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'PasscodeHelper.setHideAccount(account, hide)' upstream/TMessagesProj/src/main/java/tw/nekomimi/nekogram/settings/NekoPasscodeSettingsActivity.java
+          grep -q 'new PasscodeActivity(PasscodeActivity.TYPE_SETUP_CODE, account)' upstream/TMessagesProj/src/main/java/tw/nekomimi/nekogram/settings/NekoPasscodeSettingsActivity.java
+          grep -q 'return hasPasscodeForAccount(account) && preferences.getBoolean("hide" + account, false);' upstream/TMessagesProj/src/main/java/tw/nekomimi/nekogram/helpers/PasscodeHelper.java
+          grep -q 'PasscodeHelper.isAccountHidden(a)' upstream/TMessagesProj/src/main/java/app/exteraless/drawer/DrawerAccountPickerView.java
           grep -q 'Защита аккаунтов' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'AureliaProfileHeroOverlay' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           grep -q 'DEFAULT_ACTIVE = "6"' upstream/TMessagesProj/src/main/kotlin/app/exteraless/pillstack/PillStackConfig.kt
