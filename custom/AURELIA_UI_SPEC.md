@@ -124,3 +124,9 @@ The original nine separate icon assets were not present in the project or availa
 ## Composer implementation guard
 - The source-level view/gesture map and acceptance checklist are maintained in `docs/COMPOSER_AUDIT.md`.
 - Mic/round-video currently share one native gesture state machine. Any visual separation must preserve delegate-based mode switching, recording, cancel, lock, scheduled send and accessibility. Separate microphone/video controls are not yet implemented.
+
+
+## Account passcode security limitation
+- Pinned upstream `PasscodeHelper` stores a salted single-SHA-256 hash in SharedPreferences; it is not a memory-hard KDF or a Keystore-backed vault.
+- Treat account passcode/hide as an application-level convenience/privacy barrier, not protection against a rooted or compromised device or offline guessing after preference extraction.
+- Any future hardening must preserve verification of legacy hashes and include an explicit migration/recovery path before replacing the upstream format.
