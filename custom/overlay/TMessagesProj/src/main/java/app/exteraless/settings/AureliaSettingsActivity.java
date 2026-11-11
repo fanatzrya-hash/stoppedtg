@@ -31,6 +31,7 @@ import tw.nekomimi.nekogram.config.ConfigItem;
 import tw.nekomimi.nekogram.filters.RegexFiltersSettingActivity;
 import tw.nekomimi.nekogram.settings.BaseNekoSettingsActivity;
 import tw.nekomimi.nekogram.settings.GhostModeActivity;
+import tw.nekomimi.nekogram.settings.NekoPasscodeSettingsActivity;
 import xyz.nextalone.nagram.NaConfig;
 
 /** Aurelia control center with persistent visual controls and native AyuGram settings. */
@@ -44,7 +45,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private int appearanceTitle, graphiteRow, shimmerRow, shimmerStyleRow, outlineModeRow, eyeStyleRow, effectStrengthRow, avatarGalleryRow, floatingNavRow;
     private int chatTitle, scrollHeaderRow;
-    private int privacyTitle, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow;
+    private int privacyTitle, ghostMasterRow, ghostReadRow, ghostOnlineRow, ghostTypingRow, ghostAdvancedRow, accountSecurityRow;
     private int ayuTitle, deletedRow, editsRow, filtersRow;
     private int animationTitle, reduceMotionRow;
     private int experimentalTitle, experimentalRow, conflictsRow, infoRow;
@@ -93,6 +94,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         ghostOnlineRow = addRow("ghostOnline");
         ghostTypingRow = addRow("ghostTyping");
         ghostAdvancedRow = addRow("ghostAdvanced");
+        accountSecurityRow = addRow("accountSecurity");
         addRow();
 
         ayuTitle = addRow("ayuFeatures");
@@ -237,6 +239,10 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
             listAdapter.notifyDataSetChanged();
         } else if (position == ghostAdvancedRow) {
             presentFragment(new GhostModeActivity());
+        } else if (position == accountSecurityRow) {
+            // Reuse the native NekoGram passcode manager: per-account lock/hide,
+            // panic code and account passcode lifecycle already live there.
+            presentFragment(new NekoPasscodeSettingsActivity());
         } else if (position == deletedRow) {
             toggle(view, NaConfig.INSTANCE.getEnableSaveDeletedMessages());
         } else if (position == editsRow) {
@@ -329,7 +335,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
 
     private boolean isCardRow(int position) {
         return position == shimmerStyleRow || position == avatarGalleryRow || position == ghostAdvancedRow
-                || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
+                || position == accountSecurityRow || position == conflictsRow || position == graphiteRow || position == shimmerRow || position == eyeStyleRow
                 || position == floatingNavRow || position == scrollHeaderRow || position == ghostMasterRow
                 || position == ghostReadRow || position == ghostOnlineRow || position == ghostTypingRow
                 || position == deletedRow || position == editsRow || position == filtersRow
@@ -378,7 +384,7 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
         @Override
         public int getItemViewType(int position) {
             if (position == appearanceTitle || position == chatTitle || position == privacyTitle
-                    || position == ghostAdvancedRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
+                    || position == ghostAdvancedRow || position == accountSecurityRow || position == ayuTitle || position == animationTitle || position == experimentalTitle || position == shimmerStyleRow || position == outlineModeRow || position == effectStrengthRow || position == avatarGalleryRow) {
                 return TYPE_TEXT;
             }
             if (position == infoRow) return TYPE_INFO_PRIVACY;
@@ -418,6 +424,8 @@ public final class AureliaSettingsActivity extends BaseNekoSettingsActivity {
                     cell.setTextAndValueAndIcon("Приватность", "Режим призрака и сетевые статусы", R.drawable.msg_fave, true);
                 } else if (position == ghostAdvancedRow) {
                     cell.setTextAndValueAndIcon("Дополнительные настройки", "История статусов и другие параметры", R.drawable.aurelia_ic_ghost, false);
+                } else if (position == accountSecurityRow) {
+                    cell.setTextAndValueAndIcon("Защита аккаунтов", "Пароль, скрытие и аварийный код", R.drawable.aurelia_ic_checks, false);
                 } else if (position == ayuTitle) {
                     cell.setTextAndValueAndIcon("Функции AyuGram", "Сохранение и фильтрация сообщений", R.drawable.aurelia_ic_ghost, true);
                 } else if (position == animationTitle) {
