@@ -67,3 +67,10 @@
 - Требуется основной Telegram passcode. Hide исключает аккаунт из account picker; не обещать криптографическую защиту устройства.
 - Следующий шаг: открыть draft PR в `aurelia/development`, дождаться validate workflow, проверить build #253 отдельно, затем исправить найденные compile/test failures и выполнить сценарии на устройстве.
 - Acceptance: set/remove per-account passcode, hide/unhide, switch away from hidden selected account, panic code, remove passcode clears hide flag, recovery path always available.
+
+
+### Последняя проверка PR #4
+- PR #4 открыт draft: https://github.com/fanatzrya-hash/stoppedtg/pull/4.
+- Validation run #121 (`43051657700`) SUCCESS на head `e016fae31b0022da86328f8cbdfab10d2fddd8cb`.
+- Source-level checks прошли; Android compile/device acceptance pending.
+- Текущий PR draft не сливать только на основании source validation.
