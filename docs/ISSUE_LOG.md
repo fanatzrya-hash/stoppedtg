@@ -70,3 +70,10 @@
 - **Root-cause check:** pinned upstream `TMessagesProj/jni/CMakeLists.txt` enables normal `ASM` for `arm64-v8a` and `armeabi-v7a`, and `ASM_NASM` only for other ABIs. The ExoPlayer FLAC README also identifies NASM as an x86 assembly optimization dependency. The default CI target is `arm64-v8a`.
 - **Fix:** commit `a168dc2906da12d221458cdd1a4f8f609fdb08c9` changes the workflow step to run only when `NATIVE_TARGET` is `universal` or `x86_64`. Default ARM64 builds no longer run apt update/install.
 - **Verification required:** next build must skip the NASM step for ARM64, configure SDK, run Gradle `:TMessagesProj:assembleDebug`, upload the APK and expose the artifact. This issue remains open until that evidence exists.
+
+
+### Build #253 — проверка исправления BUG-003
+- Новый run: `43050460442`, commit `a168dc2906da12d221458cdd1a4f8f609fdb08c9`.
+- На последней проверке job `130625822652` выполняет checkout pinned upstream; шаги workflow после checkout ожидают.
+- Шаг `Install NASM for x86 native builds` ещё не дошёл до выполнения. Ожидается его условный skip для default ARM64; это пока не подтверждено.
+- Artifact list пока пуст; Gradle и upload не выполнялись.
