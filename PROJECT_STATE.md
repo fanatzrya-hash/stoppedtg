@@ -110,3 +110,14 @@
 - Navigation visual/behavior constraints updated in `docs/design/ABYSSIDE_NAVIGATION_MODEL.md` commit `37c0b839e701de111750a273810d5e6e509bddbc`; exact default six actions/order intentionally unresolved.
 - Corrected navigation API run `42895042462`: patcher step passed, Gradle compile still in progress at last check.
 - Latest STATUS commit: `515dbf1c88d1176309ae7ac501ab805888fff8c3`; latest CHANGELOG commit: `9b968cb78b8ce9d2709bb28e2244471bc3939092`. ISSUE-0026 tracks the upload-step display name mismatch for the next workflow edit.
+
+
+## Latest verified checkpoint — 2026-11-11
+
+- Active branch remains `abysside/exteragram-base`; HEAD before this documentation sync `44839ff13c8863dcf3b0a9ab3df79ef685df5bd5`.
+- Run #250 (`42895042462`) SUCCESS; Gradle ARM64 assemble and upload completed. Artifact ID `13800253215`, ZIP digest `c29a183074d6dce03bb8d9ca30f1062eac23dab49958d5b5e6d44729ffade245`. This validates icon-only API compilation only.
+- `GlassTabView.setIconOnly` has been added to the source patch but is not called from `MainTabsActivity`; actual six-action panel, routing and editor remain unimplemented.
+- CompactNavPlus source is preserved at `assets/references/CompactNavPlus_Standalone_1.0.7.plugin` and is the bottom-panel reference.
+- Light Dialog Cards is a separate dialog-card reference. Original Library ID `file_00000000366c8243a6ce8b61ea7661fd`, SHA-256 `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`; lossless compressed source archived at `assets/references/LightDialogCards_v1_5_1.plugin.bz2`; audit at `assets/references/LightDialogCards_AUDIT.md`.
+- `custom/overlay/` still contains only the selected Abysside icon resource and README; no native Java/Kotlin feature implementation yet.
+- Next: implement the six-slot native action registry/navigation and separately design native dialog-card rendering. Do not port plugin runtime, DEX loaders or Python hooks.
