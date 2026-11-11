@@ -95,3 +95,18 @@
 - Исправление: добавить точную запись о пропуске NASM на ARM64, успешном SDK setup и текущем Gradle этапе; сохранить исторические сведения о предыдущих попытках как историю, не выдавая их за текущий статус.
 - Критерий закрытия: все три файла указывают один run/job/SHA и актуальный этап CI.
 - Статус: исправлено в этом документальном коммите; дальнейшие обновления обязательны при смене статуса CI.
+
+
+## SEC-001 — интеграция управления защитой аккаунтов в Aurelia
+
+- Приоритет: P1.
+- Источник: pinned upstream ExteraGram `c83765c4151d50ba514325ddf0a3262769729dc6`.
+- Проверены `tw/nekomimi/nekogram/helpers/PasscodeHelper.java`, `tw/nekomimi/nekogram/settings/NekoPasscodeSettingsActivity.java` и `app/exteraless/drawer/DrawerAccountPickerView.java`.
+- Установлено: базовая логика уже существует в upstream — индивидуальный passcode на аккаунт, скрытие аккаунта после установки passcode, panic code и настройка panic/logout policy. Drawer account picker исключает hidden accounts через `PasscodeHelper.isAccountHidden`.
+- Решение: не создавать параллельное хранилище паролей и не дублировать криптографию. В Aurelia control center добавлен переход в существующий `NekoPasscodeSettingsActivity`.
+- Изменён файл: `custom/overlay/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java`; добавлена строка «Защита аккаунтов» и открытие native manager.
+- Добавлены source validation assertions в `.github/workflows/validate-aurelia.yml`.
+- Acceptance contract дополнен prerequisite и тестами в `custom/AURELIA_UI_SPEC.md`.
+- Feature branch: `aurelia/account-security-entry`; code commit `bdb010808cda1cac996fd48c097749ed484e8803`; validation workflow commit `9e85f8f90666d1a7d5c9de54a7e680ea3578372e`; spec commit `0780c28a66dffad213cddfc111c4d7f399f9d3ab`.
+- Важное ограничение: native manager требует включённый основной Telegram passcode. Скрытие убирает аккаунт из account picker, но не является серверным удалением или криптографическим хранилищем от root/компрометации устройства.
+- Статус: код интегрирован в feature branch; PR validation и APK compile ещё не завершены; device verification pending. Не считать SEC-001 полностью закрытой до тестов set/remove, hide/unhide, switch-away, panic code и recovery.
