@@ -1,6 +1,6 @@
 # Abysside — текущий статус
 
-Дата обновления: 2026-11-10
+Дата обновления: 2026-11-11
 Репозиторий: fanatzrya-hash/stoppedtg
 Ветка: abysside/exteragram-base
 
@@ -30,16 +30,18 @@
 - Artifact expires 2026-11-17T20:17:43Z.
 - Не тестировались установка и запуск на физическом устройстве. Из-за package ID APK не предназначен для установки рядом с существующим ExteraGram.
 
-### Icon-only navigation API — CI выполняется
+### Icon-only navigation API — CI успешно завершён
 
-- Новый patcher commit 98d5ddc5c1043cccef49bac4b6b297991543cbf9 добавляет GlassTabView.setIconOnly(boolean) и static TabAnimation icon types SAVED, ARCHIVE, PLUGINS.
-- Corrected run 42895042462: checkout, guarded patcher, resource guard, JDK и Android SDK setup прошли success; Gradle ARM64 build выполняется.
-- Intermediate run 42895006190 отменён concurrency до выполнения patcher. Ошибка double-escaped newline anchor исправлена до corrected run.
-- Не считать icon-only API готовым до успешного Gradle compile и artifact inspection.
+- Кодовый commit: `98d5ddc5c1043cccef49bac4b6b297991543cbf9`.
+- Run `42895042462` (#250) — SUCCESS; job `130105988801`; checkout, guarded patcher, resource guard, JDK/SDK, Gradle ARM64 `assembleArm64Debug` и Upload APK прошли.
+- Artifact `abysside-branded-arm64-debug`, ID `13800253215`, ZIP size `150140885` bytes, digest `sha256:c29a183074d6dce03bb8d9ca30f1062eac23dab49958d5b5e6d44729ffade245`, expires `2026-11-17T20:36:55Z`.
+- Это подтверждает компиляцию добавленного `GlassTabView.setIconOnly(boolean)` и статических `SAVED`, `ARCHIVE`, `PLUGINS` TabAnimation types. APK этого run отдельно не скачивался/не инспектировался; физическое устройство не тестировалось.
+- Важное ограничение: `setIconOnly(true)` пока нигде не вызывается из `MainTabsActivity`; текущая панель визуально/функционально не заменена. Шесть native views по-прежнему используют взаимно исключающие destinations. Не называть панель готовой.
+- Intermediate run `42895006190` был отменён concurrency; ошибка double-escaped newline anchor исправлена до corrected run.
 
 ## Состояние кода и overlay
 
-- custom/overlay/ содержит один фирменный WebP и README; Java/Kotlin/XML feature code ещё не добавлен.
+- `custom/overlay/` содержит выбранный фирменный WebP и README; Java/Kotlin/XML feature code пока не добавлен. Patcher добавляет только методы/enum API в checkout во время CI.
 - custom/apply_abysside_patches.py существует. Сейчас он применяет branding, отключает upstream custom debug signing, добавляет icon-only API и статические иконки Saved/Archive/Plugins.
 - Workflow отслеживает custom/** и вызывает patcher до Gradle.
 - Полный action registry, шесть независимых destinations, editor порядка/действий и routing пока не реализованы.
@@ -58,7 +60,8 @@
 - Нижняя навигация ExteraGram 12.10.6 создаёт шесть GlassTabView, но Contacts/Feed и Calls/Settings взаимоисключающие; обычно одновременно видны четыре варианта. Для шести независимых слотов нужен action registry и отдельный selected-state model.
 - Plugin lifecycle: ExteraConfig.init → PluginsController.init → PythonPluginsEngine.init → initSdk → plugin_settings.init → loadPlugins на pluginsQueue. Таймер 5000ms относится к отложенному update check, а не к доказанной задержке загрузки. Нужны monotonic profiling markers. См. ISSUE-0012.
 - D8/R8 выдал 2739 Kotlin metadata warnings в branded run; предыдущая успешная baseline сборка имела 2779. Оба build run успешны/неблокирующие; см. ISSUE-0025 и ISSUE-0026.
-- CompactNavPlus reference содержит DEX/reflection loader; использовать только как статический reference, не переносить runtime loader.
+- CompactNavPlus reference сохранён в `assets/references/`; содержит DEX/reflection loader. Использовать только как статический reference, не переносить runtime loader.
+- Light Dialog Cards source сохранён в Library и lossless bzip2 archive `assets/references/LightDialogCards_v1_5_1.plugin.bz2`; SHA-256 original `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`; Python AST parse successful. Это отдельный диалоговый визуальный reference, не navigation.
 - Есть неразрешённое расхождение в описании позиции исходной иконки (второй ряд, третья/четвёртая колонка); текущую проверенную производную не менять без подтверждения пользователя.
 
 ## Матрица функций
@@ -77,11 +80,12 @@
 
 ## Ближайшие действия
 
-1. Дождаться результата run 42895042462 и проверить compile/artifact.
-2. После успешной проверки реализовать action registry и шесть независимых destinations, не меняя штатный layout/insets/blur lifecycle.
-3. Не фиксировать default set из шести действий до выбора пользователя; список доступных действий включает Chats, Contacts, Feed, Calls, Settings, Profile, Saved, Archive, Plugins.
-4. Решить Firebase config для com.abysside.messenger и собственный release signing.
-5. Продолжить функции по приоритету; каждую ошибку, проверку и commit записывать в issue register/changelog.
+1. Реализовать отдельный action registry и модель шести настраиваемых destinations, сохраняя штатные layout/insets/blur lifecycle.
+2. Проверить полный native routing для Chats, Contacts, Feed, Calls, Settings, Profile, Saved, Archive и Plugins; не угадывать preset из шести действий.
+3. Подключить реальный `setIconOnly(true)` только в корректной новой навигационной реализации, а не просто скрыть подписи у взаимоисключающих stock tabs.
+4. Отдельно спроектировать нативный renderer карточек диалогов по аудиту Light Dialog Cards.
+5. Решить Firebase config для `com.abysside.messenger` и собственный release signing.
+6. Продолжить функции по приоритету; каждую ошибку, проверку и commit записывать в issue register/changelog.
 
 ## Правила
 
