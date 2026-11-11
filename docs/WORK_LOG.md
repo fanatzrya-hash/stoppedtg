@@ -77,3 +77,10 @@
 - Для ARM64 шаг пропускается, устраняя apt/DNS зависимость без отключения native compilation.
 - Commit: `a168dc2906da12d221458cdd1a4f8f609fdb08c9`.
 - Commit автоматически инициирует новый Android Build; проверить его шаги и artifact. Код приложения не менялся.
+
+
+### Android Build #253 — автоматическая проверка BUG-003
+- После workflow commit `a168dc2906da12d221458cdd1a4f8f609fdb08c9` автоматически запущен Build #253 (`43050460442`).
+- На последней проверке выполняется checkout закреплённого upstream; job `130625822652` in_progress.
+- Шаг conditional NASM install ещё pending. Проверить, что он пропущен на ARM64, затем проследить SDK, Gradle assembleDebug и artifact upload.
+- Код приложения не менялся; изменён только workflow, чтобы не вмешиваться в исходники до получения APK.
