@@ -63,3 +63,11 @@
 - Validation #120 (`43036510944`) завершился успешно: все 8 основных шагов пройдены.
 - Android Build #251 (`43036511152`) запущен автоматически после изменения overlay. При последней проверке выполнялся шаг 3 `Checkout pinned exteraless source`; Gradle ещё не стартовал.
 - Повторная ручная сборка не запускалась; наблюдается автоматический push-triggered run.
+
+
+## 2026-11-11 — устранение блокировки Ccache в CI
+- Android Build #251 завершился FAILURE на шаге 10 `Set up Ccache`; лог подтвердил временную DNS-ошибку Ubuntu apt mirror, а не ошибку Java/Gradle.
+- Шаги Gradle, SDK, APK build и upload были пропущены; artifacts отсутствуют.
+- В `.github/workflows/build-android.yml` удалён необязательный `hendrikmuhs/ccache-action@v1.2.23` и связанные CCACHE env vars. Это устраняет внешнюю apt-зависимость на критическом пути сборки.
+- Commit: `5fb082bbde280705041e312d59d326c56f3b6db5`.
+- Следующее действие: проверить автоматически запущенный build на новом commit; анализировать дальнейшие ошибки по реальным логам.
