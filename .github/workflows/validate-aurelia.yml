@@ -60,6 +60,7 @@ jobs:
           test -s upstream/TMessagesProj/src/main/res/drawable-nodpi/aurelia_avatar_atlas.webp
           grep -q 'AureliaAvatarGalleryActivity' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'new NekoPasscodeSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'import tw.nekomimi.nekogram.settings.NekoPasscodeSettingsActivity;' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'Защита аккаунтов' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'AureliaProfileHeroOverlay' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           grep -q 'DEFAULT_ACTIVE = "6"' upstream/TMessagesProj/src/main/kotlin/app/exteraless/pillstack/PillStackConfig.kt
