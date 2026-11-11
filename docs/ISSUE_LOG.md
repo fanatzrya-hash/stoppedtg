@@ -37,3 +37,11 @@
 | 2026-11-11 | BUG-001 | Найден точный дефект в overlay и сопоставлен с compiler log | Исправление запланировано, требуется CI |
 
 BUG-001 исправлена в commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`: повторное объявление удалено, существующая переменная `prefs` используется повторно. Ошибка остаётся в статусе **исправлена в коде / CI-проверка ожидается**. Закрыть её можно только после успешной компиляции и доступного APK artifact.
+
+### Проверка после исправления (2026-11-11)
+- Исправление сохранено в commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`.
+- Validation #120, run ID `43036510944`: **SUCCESS**, все 8 основных проверок завершились успешно.
+- Android Build #251, run ID `43036511152`: **IN_PROGRESS** на последней проверке; выполнялся шаг `Checkout pinned exteraless source` (шаг 3). Gradle и Upload APK ещё не запускались.
+- BUG-001: **исправлена в исходнике, ожидает подтверждения Android Build**.
+- Build run: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43036511152
+- Validation run: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43036510944
