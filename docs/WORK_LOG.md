@@ -159,3 +159,10 @@
 - Run #129 (`43052363096`) завершился SUCCESS на SHA `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
 - Успешно проверены: overlay/patch syntax, guarded patch application, Aurelia hooks, native Neko passcode manager entry, passcode setup call, hide flag semantics, account picker exclusion of hidden accounts, app-passcode prerequisite hint, generated source diff.
 - Это source validation; Android Java compilation и device flow ещё не выполнены.
+
+
+### SEC-003 — аудит криптографической стойкости account passcode
+- Проверен алгоритм в upstream `PasscodeHelper.java`: один salted SHA-256, salt 16 bytes, значение сохраняется в SharedPreferences.
+- Это не memory-hard KDF и не Keystore-backed vault; слабый пароль может быть атакован offline при извлечении prefs.
+- Нельзя незаметно менять алгоритм: требуется backward-compatible migration и recovery plan, иначе существующие аккаунты могут быть заблокированы.
+- Зафиксировано в ISSUE_LOG; на данном этапе только документирование, без рискованной модификации upstream.
