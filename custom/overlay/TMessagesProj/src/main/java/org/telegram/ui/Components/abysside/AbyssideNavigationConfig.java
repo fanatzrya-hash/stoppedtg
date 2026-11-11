@@ -76,13 +76,13 @@ public final class AbyssideNavigationConfig {
     ) {
         ArrayList<AbyssideNavigationAction> actions = new ArrayList<>(SLOT_COUNT);
         actions.add(AbyssideNavigationAction.CHATS);
-        if (contactsVisible) {
-            actions.add(AbyssideNavigationAction.CONTACTS);
-        } else if (feedVisible) {
+        if (feedVisible) {
             actions.add(AbyssideNavigationAction.FEED);
+        } else if (contactsVisible) {
+            actions.add(AbyssideNavigationAction.CONTACTS);
         } else {
-            // Keep the Contacts destination available even when its native
-            // ViewPager page is hidden by the current application settings.
+            // Keep Contacts available as a direct destination even when its
+            // native ViewPager page is hidden by current application settings.
             actions.add(AbyssideNavigationAction.CONTACTS);
         }
         actions.add(callsVisible

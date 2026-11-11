@@ -3,8 +3,8 @@
 В этой папке находятся проверенные ресурсы и исходники, которые patcher переносит в закреплённый исходный checkout.
 
 ## Текущее содержимое
-- branding: выбранная иконка Abysside в drawable-nodpi.
-- navigation model: AbyssideNavigationAction и AbyssideNavigationConfig. Это только стабильные action IDs и безопасное хранение шести уникальных слотов; UI editor и routing ещё не подключены.
+- Branding: launcher icon cropped from the user's explicit row 2, column 4 selection in 1000053938(2).png (hooded figure with one glowing eye).
+- Navigation model: AbyssideNavigationAction and AbyssideNavigationConfig. This is only the stable action ID registry and validated six-unique-slot storage; UI editor and routing are not connected yet.
 
 ## Правила
 - Не копировать plugin runtime, Python hooks, DEX loaders или reflection-based navigation.
