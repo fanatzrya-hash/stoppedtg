@@ -110,3 +110,12 @@
 - Feature branch: `aurelia/account-security-entry`; code commit `bdb010808cda1cac996fd48c097749ed484e8803`; validation workflow commit `9e85f8f90666d1a7d5c9de54a7e680ea3578372e`; spec commit `0780c28a66dffad213cddfc111c4d7f399f9d3ab`.
 - Важное ограничение: native manager требует включённый основной Telegram passcode. Скрытие убирает аккаунт из account picker, но не является серверным удалением или криптографическим хранилищем от root/компрометации устройства.
 - Статус: код интегрирован в feature branch; PR validation и APK compile ещё не завершены; device verification pending. Не считать SEC-001 полностью закрытой до тестов set/remove, hide/unhide, switch-away, panic code и recovery.
+
+
+### SEC-001 — source validation
+- PR #4: https://github.com/fanatzrya-hash/stoppedtg/pull/4
+- Validation run #121: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43051657700
+- Head SHA validated: `e016fae31b0022da86328f8cbdfab10d2fddd8cb`.
+- Все шаги validation SUCCESS: checkout pinned upstream, overlay apply, py_compile, guarded patch application, required-hook assertions, generated diff check.
+- Это подтверждает source-level интеграцию и чистоту generated diff; не подтверждает Android compilation или поведение на устройстве.
+- PR остаётся draft до Android compile/device acceptance.
