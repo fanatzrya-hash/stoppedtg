@@ -77,3 +77,21 @@
 - На последней проверке job `130625822652` выполняет checkout pinned upstream; шаги workflow после checkout ожидают.
 - Шаг `Install NASM for x86 native builds` ещё не дошёл до выполнения. Ожидается его условный skip для default ARM64; это пока не подтверждено.
 - Artifact list пока пуст; Gradle и upload не выполнялись.
+
+
+## 2026-11-11 — повторная проверка Build #253
+
+### BUG-003 — условная установка NASM: проверка пройдена для ARM64
+- Run: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43050460442
+- Build commit: `a168dc2906da12d221458cdd1a4f8f609fdb08c9`; job: `130625822652`.
+- Подтверждено: `Install NASM for x86 native builds` завершился со статусом `skipped` на стандартной конфигурации `arm64-v8a`. Это ожидаемое поведение, а не ошибка.
+- `Set up Android SDK` и `Configure Android SDK` — SUCCESS. `:TMessagesProj:assembleDebug` перешёл в `in_progress`.
+- На момент записи Gradle ещё выполняется; Upload APK pending, artifact list пуст. BUG-003 устранён на уровне workflow-условия, окончательное закрытие P0 pipeline зависит от результата сборки и upload.
+
+### DOC-002 — handoff-документы содержали устаревшие сведения о build #252/#253
+- Приоритет: P1.
+- Файлы: `docs/WORK_LOG.md`, `docs/ISSUE_LOG.md`, `docs/RESUME.md`.
+- Причина: старые записи продолжали указывать Build #252 или ранний checkout этап Build #253 как текущий, хотя #253 уже дошёл до Gradle assembleDebug.
+- Исправление: добавить точную запись о пропуске NASM на ARM64, успешном SDK setup и текущем Gradle этапе; сохранить исторические сведения о предыдущих попытках как историю, не выдавая их за текущий статус.
+- Критерий закрытия: все три файла указывают один run/job/SHA и актуальный этап CI.
+- Статус: исправлено в этом документальном коммите; дальнейшие обновления обязательны при смене статуса CI.
