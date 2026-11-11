@@ -58,3 +58,15 @@
 - Текущий шаг: `Install native build tools` — `in_progress`.
 - `Configure Android SDK`, `Build debug APK`, `Upload APK` пока pending.
 - Artifact ещё отсутствует; сборка не завершена.
+
+
+### BUG-003 — NASM installation blocked the ARM64 APK pipeline on apt DNS
+
+- **Priority:** P0 — blocks the default APK pipeline before Gradle.
+- **Workflow:** `.github/workflows/build-android.yml`, step `Install native build tools`.
+- **Run:** Android Build #252, run ID `43042776842`, job ID `130598681058`.
+- **Exact failure:** `sudo apt-get update` could not resolve the configured Ubuntu mirror (`Temporary failure resolving 'azure.archive.ubuntu.com'`); apt then could not download `nasm_2.16.01-1build1_amd64.deb` and exited with code 100.
+- **Downstream effect:** Android SDK configuration, Gradle APK build and artifact upload were skipped; artifact list is empty.
+- **Root-cause check:** pinned upstream `TMessagesProj/jni/CMakeLists.txt` enables normal `ASM` for `arm64-v8a` and `armeabi-v7a`, and `ASM_NASM` only for other ABIs. The ExoPlayer FLAC README also identifies NASM as an x86 assembly optimization dependency. The default CI target is `arm64-v8a`.
+- **Fix:** commit `a168dc2906da12d221458cdd1a4f8f609fdb08c9` changes the workflow step to run only when `NATIVE_TARGET` is `universal` or `x86_64`. Default ARM64 builds no longer run apt update/install.
+- **Verification required:** next build must skip the NASM step for ARM64, configure SDK, run Gradle `:TMessagesProj:assembleDebug`, upload the APK and expose the artifact. This issue remains open until that evidence exists.
