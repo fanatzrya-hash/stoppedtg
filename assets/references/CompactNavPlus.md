@@ -17,3 +17,8 @@
 Do not load this plugin or its embedded DEX in production. It is a Python runtime plugin tied to ExteraGram plugin APIs and class names. Use it only as a behavior/layout reference. Implement the required six configurable actions, state, animations and glass styling natively in Abysside's existing Java/Android navigation system.
 
 Preserve native account/folder semantics, avoid repeated view-tree scans and per-frame reflection, pause animation when detached/reduced-motion/low-RAM, and measure cold-start/frame cost.
+
+
+## Separate reference: Light Dialog Cards
+
+`LightDialogCards_v1_5_1.plugin` is a different plugin for dialog-row cards, not bottom navigation. Its source/audit are archived at `assets/references/LightDialogCards_v1_5_1.plugin.bz2` and `assets/references/LightDialogCards_AUDIT.md`. Do not conflate it with this CompactNavPlus navigation reference.
