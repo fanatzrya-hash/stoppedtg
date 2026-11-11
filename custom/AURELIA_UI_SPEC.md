@@ -119,3 +119,8 @@ The original nine separate icon assets were not present in the project or availa
 - Hiding an account removes it from the account picker; it is not server-side account deletion and does not protect data from a rooted/compromised device. Do not describe it as cryptographic vault protection.
 - Acceptance checks still required: set/remove passcode for one account, hide/unhide it, switch away from a hidden selected account, verify panic-code behavior, ensure removing a passcode also clears its hidden flag, and verify no account can be stranded without a visible route back.
 - Source integration is present on feature branch `aurelia/account-security-entry`; it is not yet merged into development or device-verified.
+
+
+## Composer implementation guard
+- The source-level view/gesture map and acceptance checklist are maintained in `docs/COMPOSER_AUDIT.md`.
+- Mic/round-video currently share one native gesture state machine. Any visual separation must preserve delegate-based mode switching, recording, cancel, lock, scheduled send and accessibility. Separate microphone/video controls are not yet implemented.
