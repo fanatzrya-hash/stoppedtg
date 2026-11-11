@@ -84,3 +84,25 @@
 - На последней проверке выполняется checkout закреплённого upstream; job `130625822652` in_progress.
 - Шаг conditional NASM install ещё pending. Проверить, что он пропущен на ARM64, затем проследить SDK, Gradle assembleDebug и artifact upload.
 - Код приложения не менялся; изменён только workflow, чтобы не вмешиваться в исходники до получения APK.
+
+
+## 2026-11-11 — Build #253 продвинут до Gradle assembleDebug
+
+### Проверка workflow
+- Run #253: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43050460442
+- Build SHA: `a168dc2906da12d221458cdd1a4f8f609fdb08c9`; job ID: `130625822652`.
+- Успешно: checkout config и pinned upstream, project overrides, py_compile, guarded patch application, JDK 21, Python 3.11, Chaquopy, Gradle, Android SDK setup и SDK configuration.
+- Условный шаг `Install NASM for x86 native builds` имеет conclusion `skipped` на default ARM64 — именно ожидаемый результат исправления BUG-003.
+- Текущий шаг: `:TMessagesProj:assembleDebug` — `in_progress`.
+- Upload APK ещё pending; artifact list пуст. APK не объявлять доступным.
+
+### Инженерная проверка исходников
+- Повторно прочитаны acceptance contract `custom/AURELIA_UI_SPEC.md`, control center, conflict scanner, performance policy и chat surface.
+- Вывод: conflict scanner read-only и безопасен, но пока только сообщает совпадающие ConfigItem keys; UI разрешения конфликтов не реализован и автоматическое изменение значений запрещено.
+- Вывод: plugin startup timing instrumentation уже добавлена guarded patch script: rescan duration, per-plugin load duration, total plugin load duration, native hook init и Python loader import. Оптимизацию/параллелизацию не делать до реальных измерений на устройстве.
+- Визуальные toggles не считать завершёнными без runtime проверки. Остаток из acceptance contract остаётся обязательным: полный composer, account lock/hide, profile stats/media cards, унификация экранов, conflict resolution, responsive/device checks, avatar high-res upload и startup optimization.
+
+### Следующее действие
+1. Дождаться результата Gradle assembleDebug Build #253 и прочитать failure logs при необходимости.
+2. При успехе подтвердить Upload APK и artifact metadata.
+3. После закрытия текущего build candidate начать следующий изолированный кодовый блок; не отменять текущую сборку новыми overlay/workflow коммитами.
