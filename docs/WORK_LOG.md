@@ -1,79 +1,53 @@
 # Abysside — журнал работ
 
-Последнее обновление: 2026-11-11  
-Репозиторий: `fanatzrya-hash/stoppedtg`  
+Последнее обновление: 2026-11-11
+Репозиторий: `fanatzrya-hash/stoppedtg`
 Ветка: `aurelia/development`
 
-## Правила ведения журнала
+## Постоянные правила
+1. Каждое изменение фиксировать с файлами, целью, commit SHA и проверкой.
+2. Любую ошибку, включая документационные несоответствия, заносить в `ISSUE_LOG.md`.
+3. Не закрывать задачу без проверяемого результата.
+4. Не объявлять APK готовым без успешного upload и видимого artifact.
+5. Не помещать Telegram API ID/hash, Firebase secrets, keystore или пароли в Git.
+6. После существенных изменений синхронизировать `RESUME.md`.
 
-1. Записывать каждое изменение: цель, файлы, commit SHA, результат проверки.
-2. Записывать каждую ошибку в `ISSUE_LOG.md` с точным путём и причиной из лога.
-3. Не отмечать задачу завершённой без проверки.
-4. Не считать приложение готовым без доступного APK artifact.
-5. Не добавлять Telegram API ID/hash, Firebase secrets, keystore или пароли в Git.
-6. После каждого существенного изменения обновлять `RESUME.md`.
+## 2026-11-11 — восстановление и продолжение разработки
 
-## 2026-11-11 — восстановление контекста и аудит сборки
-
-### Репозиторий и состояние
-- Проверен приватный репозиторий `fanatzrya-hash/stoppedtg`.
+### Репозиторий
+- Репозиторий: `fanatzrya-hash/stoppedtg`.
 - Рабочая ветка: `aurelia/development`.
-- Последний commit ветки: `6a56a251d71934772ec8697e841b841adfec9629` — `Avoid overwriting native RecyclerView tags`.
-- Commit изменял `custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaChatSurface.java`: удалена запись служебной строки в RecyclerView tag, чтобы не перезаписывать нативные теги.
+- Upstream ExteraGram закреплён на `c83765c4151d50ba514325ddf0a3262769729dc6`.
+- На момент текущей проверки HEAD ветки: `03361ecaacf54a8cd1fb4019b80253d1a3af1b22` (обновление документации после исправления CI workflow).
+- Код приложения находится в `custom/overlay/`; guarded patch script — `custom/apply_aurelia_patches.py`.
 
-### CI-аудит
-- Android Build #149, run ID `42592784868`: FAILURE.
-- Validation #119: SUCCESS, 8 проверок.
-- В Build #149 шаги 1–14 прошли; шаг 15 `Build debug APK` упал; шаг 16 `Upload APK` пропущен.
-- Gradle task: `:TMessagesProj:compileDebugJavaWithJavac`.
-- Точная причина: повторное объявление `prefs` в `AureliaPerformance.shimmerAlphaMax()`, строка 94.
-- Список artifacts Build #149 пуст.
-- Ссылка на build: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42592784868
-- Ссылка на validation: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/42592784821
+### Предыдущие блокеры и исправления
+- BUG-001: повторное объявление `prefs` исправлено в `AureliaPerformance.java`, commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`. Validation #120 (`43036510944`) успешен.
+- BUG-002: удалён необязательный Ccache action, который блокировал сборку при DNS/apt outage. Commit `5fb082bbde280705041e312d59d326c56f3b6db5`.
 
-### Найденный исходник
-- Ошибка находится в собственном overlay-файле `custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java`.
-- Этот файл копируется в upstream на шаге `Apply project overrides`, поэтому лог показывает путь внутри временной папки runner `upstream/...`, но исправлять нужно именно файл в нашем репозитории.
-- В методе `shimmerAlphaMax()` переменная `prefs` объявлена в начале метода и ошибочно объявлена второй раз перед чтением `effect_strength`.
-- Безопасное исправление: удалить второе объявление и использовать существующую переменную.
+### Android Build #252 — фактическое состояние
+- Run: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43042776842
+- Build SHA: `5fb082bbde280705041e312d59d326c56f3b6db5`.
+- Успешно: checkout конфигурации, checkout pinned upstream, overlay, проверка синтаксиса patch script, применение патчей, JDK 21, Python 3.11, Chaquopy setup, Gradle setup.
+- На 2026-11-11 14:55 UTC выполняется `Set up Android SDK`.
+- Ожидают: native build tools, SDK configuration, `:TMessagesProj:assembleDebug`, Upload APK.
+- Artifact list пока пуст; это не означает upload failure, так как шаг ещё не достигнут.
 
-### Дизайн/функциональные решения, уже отражённые в коде
-- Графитовая/тёмная визуальная база, glass surfaces, капсульная панель чата, оформление composer-кнопок и заголовка.
-- Shimmer profiles и strength управляются настройками `aurelia_ui`.
-- Сохранение нативных обработчиков Telegram для кнопок отправки, микрофона и вложений.
-- Изменения интерфейса накладываются на закреплённую upstream-базу через `custom/overlay` и `custom/apply_aurelia_patches.py`.
+### Аудит исходников и спецификации
+- Проверены workflow build и validation, patch script, `AureliaPerformance.java`, `AureliaStyle.java`, `AureliaWallpaperDrawable.java`, `AureliaProfileHeroOverlay.java`, `AureliaChatSurface.java`, UI specification.
+- В Build #252 шаги overlay и patch script уже прошли успешно; это подтверждает применение guarded patches, но не Java/Kotlin compilation.
+- Спецификация `custom/AURELIA_UI_SPEC.md` честно помечает незавершённые части: полный composer, responsive/device checks, профильные stats/media cards, унификация остальных экранов, разрешение конфликтов настроек, avatar upload, измеренная оптимизация plugin startup.
+- Никакие новые функции не объявляются завершёнными только по наличию исходников.
+- В ходе этого аудита код приложения не менялся: не добавлять непроверенный риск в текущий build candidate.
 
-### Следующие работы по приоритету
-1. Исправить BUG-001 в overlay.
-2. Проверить validation workflow и новый Android Build, вызванный изменением исходника.
-3. Подтвердить Upload APK и наличие artifact.
-4. После получения APK — проверить установку/запуск на реальном Android-устройстве.
-5. Продолжить аудит и реализацию функций Abysside; документировать каждый файл и проверку.
+### Документация
+- Обнаружена устаревшая точка остановки в трёх журналах (DOC-001): они ссылались на старый HEAD и неверно описывали стадию Build #252.
+- Обновляются `ISSUE_LOG.md`, `WORK_LOG.md`, `RESUME.md` с единым фактическим состоянием.
 
-
-## 2026-11-11 — исправление BUG-001
-- Файл: `custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java`.
-- Изменение: удалено повторное `SharedPreferences prefs = preferences();` в `shimmerAlphaMax()`; повторно используется переменная, объявленная выше.
-- Commit: `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`.
-- Результат на момент записи: исходник исправлен и сохранён в ветке; CI-проверка должна подтвердить исправление. APK пока не подтверждён.
-
-
-## 2026-11-11 — проверка CI после исправления
-- Новый commit с исправлением: `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`.
-- Validation #120 (`43036510944`) завершился успешно: все 8 основных шагов пройдены.
-- Android Build #251 (`43036511152`) запущен автоматически после изменения overlay. При последней проверке выполнялся шаг 3 `Checkout pinned exteraless source`; Gradle ещё не стартовал.
-- Повторная ручная сборка не запускалась; наблюдается автоматический push-triggered run.
-
-
-## 2026-11-11 — устранение блокировки Ccache в CI
-- Android Build #251 завершился FAILURE на шаге 10 `Set up Ccache`; лог подтвердил временную DNS-ошибку Ubuntu apt mirror, а не ошибку Java/Gradle.
-- Шаги Gradle, SDK, APK build и upload были пропущены; artifacts отсутствуют.
-- В `.github/workflows/build-android.yml` удалён необязательный `hendrikmuhs/ccache-action@v1.2.23` и связанные CCACHE env vars. Это устраняет внешнюю apt-зависимость на критическом пути сборки.
-- Commit: `5fb082bbde280705041e312d59d326c56f3b6db5`.
-- Следующее действие: проверить автоматически запущенный build на новом commit; анализировать дальнейшие ошибки по реальным логам.
-
-## 2026-11-11 — Android Build #252
-- После исправления workflow commit `5fb082bbde280705041e312d59d326c56f3b6db5` автоматически стартовал Android Build #252 (`43042776842`).
-- На последней проверке run находится `in_progress`; выполняется шаг 3 checkout закреплённого upstream. Gradle и Upload APK ещё не запускались.
-- Ссылка: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43042776842
-- Validation для этого commit в последнем списке runs не обнаружен; не приписывать к нему старый Validation #120.
+## Следующие приоритеты
+1. Дождаться завершения Build #252; при ошибке извлечь полный лог упавшего шага, записать точный путь/причину и исправить.
+2. При успехе проверить artifact name, размер, срок хранения и фактический APK.
+3. Проверить следующий Validation run отдельно, не переносить SUCCESS с другого SHA.
+4. После получения APK — установка и запуск на Android-устройстве.
+5. Дальше закрывать оставшиеся пункты спецификации небольшими изолированными изменениями с CI-проверками.
+6. По plugin startup сначала собрать timings на реальном устройстве; не делать оптимизацию вслепую.
