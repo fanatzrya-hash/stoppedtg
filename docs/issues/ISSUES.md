@@ -360,3 +360,11 @@
 - Correct tile visually verified: hooded figure with one glowing eye. Crop x=920..1225, y=320..625, resize 512×512 WebP.
 - Correct derivative prepared: 8,152 bytes, SHA-256 6e6ee44f854e522ef4ac2b60eb736c66a000eab09696b10d3e504f4128ebd4bd.
 - Status: correction prepared locally; replace overlay drawable and patcher expected hash after current build #264 finishes. Do not ship the old crop.
+
+
+## ASSET-003 — CompactNavPlus repository copy differs from user's uploaded source
+
+- Приоритет: P1 (reference integrity; предотвращение переноса не той версии панели).
+- User's authoritative Library file: file_00000000b4ac824384646f0840bd22fb, 82,583 bytes, SHA-256 8d33b5c953d614ff5809d69c36d0942b3c531f80dab23b4952dfd543e184c82c.
+- Existing GitHub file at assets/references/CompactNavPlus_Standalone_1.0.7.plugin: 81,107 text characters, blob SHA e7ae9d7f5fb01d0b6019382600b0e213da480992. It is not byte-identical to the upload.
+- The Library original remains intact. Keep the GitHub copy as an alternate/legacy reference and do not use it as the exact plugin source. A lossless archive of the exact upload is still pending.
