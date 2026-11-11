@@ -10,7 +10,7 @@ Date: 2026-11-11
 - Size: 94,791 bytes; 2,620 lines.
 - SHA-256 of original source: `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`.
 - Python AST parse: SUCCESS (source parses as Python).
-- Repository archive: `assets/references/LightDialogCards_v1_5_1.plugin.bz2`; this is a lossless bzip2-compressed copy of the original source. Restore with `bzip2 -dc LightDialogCards_v1_5_1.plugin.bz2 > LightDialogCards_v1_5_1.plugin`.
+- Repository archive: `assets/references/LightDialogCards_v1_5_1.plugin.bz2`; lossless bzip2 copy, 16,104 bytes; Git blob SHA `1d93cb6baa43c6598c4e8fdcc384db62fc3812d1` (matches local git hash-object); bzip2 integrity test: OK. Restore with `bzip2 -dc LightDialogCards_v1_5_1.plugin.bz2 > LightDialogCards_v1_5_1.plugin`.
 - Archive commit: `82f993fb281e1a6c43231fd0da6ec8557288c35b`.
 - Compressed source is not an app runtime dependency. The original uncompressed source remains in the user's Library as well.
 
