@@ -16,7 +16,7 @@
 
 | Файл | Library file ID | Размер | Статус |
 |---|---|---:|---|
-| CompactNavPlus_Standalone_1.0.7 (1).plugin | file_00000000b4ac824384646f0840bd22fb | 82,583 B | Основной референс нижней панели; исходник в assets/references/CompactNavPlus_Standalone_1.0.7.plugin |
+| CompactNavPlus_Standalone_1.0.7 (1).plugin | file_00000000b4ac824384646f0840bd22fb | 82,583 B | Основной референс нижней панели; оригинал Library 82,583 B / SHA-256 8d33b5c953d614ff5809d69c36d0942b3c531f80dab23b4952dfd543e184c82c. Текущая GitHub-копия отличается (81,107 chars, blob e7ae9d7f...); точный архив ещё не загружен |
 | CompactNavPlus_Standalone_1.0.7 (1)(1).plugin | file_00000000057c821084de616967a74a99 | 82,583 B | Дубликат загрузки; оставить в Library |
 | LightDialogCards_v1_5_1.plugin | file_00000000366c8243a6ce8b61ea7661fd | 94,791 B | Референс карточек диалогов; lossless archive assets/references/LightDialogCards_v1_5_1.plugin.bz2 |
 | abysside_exteragram_panel_v3.zip | file_0000000089bc820ab174b9841d8d4960 | 13,461 B | Исторический черновик панели |
@@ -129,3 +129,8 @@
 - Дополнительный глаз в треснувшем обсидиане — отдельный референс, не launcher icon.
 - Старые APK и скриншоты остаются в Library и не подменяют актуальный код/дизайн.
 - При новой загрузке сразу добавить строку сюда, сохранить Library file ID, размер и SHA-256, затем решить, требуется ли копия в assets/branding или assets/references.
+
+
+## CompactNavPlus integrity note
+
+The Library upload and the currently committed file with the same base name are not byte-identical. Do not use the repository copy as an exact source archive. Authoritative source: Library ID file_00000000b4ac824384646f0840bd22fb, 82,583 bytes, SHA-256 8d33b5c953d614ff5809d69c36d0942b3c531f80dab23b4952dfd543e184c82c. Existing repository blob: e7ae9d7f5fb01d0b6019382600b0e213da480992, 81,107 text characters. Exact byte-for-byte GitHub archive remains pending.
