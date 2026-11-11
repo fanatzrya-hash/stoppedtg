@@ -148,3 +148,11 @@
 - Lossless repository archive: `assets/references/LightDialogCards_v1_5_1.plugin.bz2`; audit: `assets/references/LightDialogCards_AUDIT.md`.
 - Role: dialog-card appearance only. It is not the bottom navigation source; CompactNavPlus is the bottom navigation source.
 - The original remains in Library; the repository archive is bzip2-compressed to preserve the exact source bytes. Restore with `bzip2 -dc`.
+
+
+## 10. Light Dialog Cards archive integrity
+
+- Exact original source SHA-256: 0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5.
+- Lossless bzip2 archive: assets/references/LightDialogCards_v1_5_1.plugin.bz2, 16,104 bytes.
+- Local git hash-object and repository blob SHA match: 1d93cb6baa43c6598c4e8fdcc384db62fc3812d1.
+- bzip2 integrity test passed.
