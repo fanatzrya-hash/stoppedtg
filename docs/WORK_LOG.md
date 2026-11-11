@@ -146,3 +146,10 @@
 - Вывод: четыре независимые кнопки нельзя добавить поверх старого UI без изменения state machine; это риск для voice/video recording, scheduled send, cancel/lock, permissions и accessibility.
 - Создан `docs/COMPOSER_AUDIT.md` (commit `2312a3ef346e02ab07027d5c2b59ee1e233253aa`) с точной картой, безопасной последовательностью и acceptance checklist.
 - Код composer не менялся в этом проходе. Следующий шаг — отдельный refactor с сохранением delegate APIs и device tests.
+
+
+### SEC-002 — UX-подсказка prerequisite
+- Добавлен динамический subtitle для строки «Защита аккаунтов»: если `SharedConfig.passcodeHash` пуст, показывается «Сначала включите пароль приложения»; иначе — доступные per-account возможности.
+- Причина: native manager требует основной app passcode и показывает собственный bulletin, но control center должен объяснять prerequisite до перехода.
+- Добавлена grep-проверка текста подсказки в validation workflow.
+- Commits: `450840470abc7e94b88fb07cc07351213e2f18cd`, `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
