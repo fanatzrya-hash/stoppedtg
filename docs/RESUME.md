@@ -93,3 +93,9 @@
 - Validation run #129: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43052363096 — SUCCESS.
 - Validated SHA: `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
 - Проверки подтверждают только source-level wiring и native upstream anchors. Android compile/device acceptance pending.
+
+
+### Security caveat SEC-003
+- Upstream per-account passcode uses salted single SHA-256 in SharedPreferences, not a memory-hard KDF/Keystore vault.
+- Не обещать защиту от root/украденных prefs; не менять формат без backward-compatible migration/recovery.
+- Полная оценка и возможная миграция остаются отдельной задачей.
