@@ -151,3 +151,9 @@
 - проверено на реальном устройстве.
 
 После каждого значимого этапа обновлять STATUS и CHANGELOG. Устойчивые требования обновлять в PROJECT. Всегда сохранять handoff в PROJECT_STATE.
+
+
+### Latest implementation checkpoint
+- Correct launcher image is row 2, column 4 from the user's original grid. The previous row 2, column 3 crop was incorrect and has been replaced in the overlay (commit 54e326cd6ad22c80a855f15ed058fa45095d2b37).
+- Light Dialog Cards is a separate dialog-card reference; its exact source is archived losslessly in assets/references/LightDialogCards_v1_5_1.plugin.bz2.
+- CompactNavPlus exact upload is still in Library; the same-named repository copy is not byte-identical and is not authoritative.
