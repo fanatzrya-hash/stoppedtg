@@ -130,3 +130,12 @@
 - Решение: сначала задокументировать hierarchy и acceptance checks; сохранять native delegate/state APIs, не заменять существующий gesture handler.
 - Подробный аудит: `docs/COMPOSER_AUDIT.md`, commit `2312a3ef346e02ab07027d5c2b59ee1e233253aa`.
 - Статус: аудит завершён; composer refactor не начат, поведение не менялось.
+
+
+### SEC-002 — подсказка о предварительном включении общего пароля
+- Файл: `custom/overlay/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java`.
+- Причина UX-риска: native `NekoPasscodeSettingsActivity` не позволяет настраивать account passcodes, пока не включён основной Telegram passcode; без пояснения пользователь мог считать, что строка защиты не работает.
+- Исправление: subtitle пункта «Защита аккаунтов» теперь проверяет `SharedConfig.passcodeHash` и показывает «Сначала включите пароль приложения» либо описание доступных возможностей.
+- Validation assertion добавлен в `.github/workflows/validate-aurelia.yml`.
+- Code commit: `450840470abc7e94b88fb07cc07351213e2f18cd`; validation commit: `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
+- Статус: source change сделан; новая validation и Android compile ожидаются.
