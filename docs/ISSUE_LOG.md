@@ -139,3 +139,10 @@
 - Validation assertion добавлен в `.github/workflows/validate-aurelia.yml`.
 - Code commit: `450840470abc7e94b88fb07cc07351213e2f18cd`; validation commit: `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
 - Статус: source change сделан; новая validation и Android compile ожидаются.
+
+
+### SEC-001/SEC-002 — повторная source validation после UX-подсказки
+- Validation run #129: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43052363096
+- Run SHA: `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
+- Результат: SUCCESS; включая новые проверки native passcode activity, account hide flag, account picker filtering и текста prerequisite.
+- Кодовая ветка после этого SHA содержит только последующие документационные изменения; Android compile/device checks по-прежнему pending.
