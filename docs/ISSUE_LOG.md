@@ -45,3 +45,15 @@ BUG-001 исправлена в commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf
 - BUG-001: **исправлена в исходнике, ожидает подтверждения Android Build**.
 - Build run: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43036511152
 - Validation run: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43036510944
+
+
+### BUG-002 — установка Ccache блокирует сборку при сбое DNS/Ubuntu mirror
+- **Статус:** исправление CI внесено; требуется новый успешный build.
+- **Приоритет:** P0 — блокирует запуск Gradle.
+- **Файл:** `.github/workflows/build-android.yml`
+- **Упавший шаг:** `Set up Ccache` (шаг 10) в Android Build #251, run ID `43036511152`.
+- **Причина из логов:** action `hendrikmuhs/ccache-action@v1.2.23` пытался установить ccache через apt; runner не смог разрешить `azure.archive.ubuntu.com`: `Temporary failure resolving 'azure.archive.ubuntu.com'`; apt завершился кодом 100.
+- **Последствие:** Gradle, Android SDK, Build debug APK и Upload APK были пропущены. Artifact отсутствует.
+- **Исправление:** удалён необязательный Ccache action и неиспользуемые CCACHE env-переменные. Кэш оптимизации не должен блокировать сборку APK.
+- **Commit исправления:** `5fb082bbde280705041e312d59d326c56f3b6db5`.
+- **Проверка закрытия:** новый Android Build должен пройти setup, Gradle assembleDebug и Upload APK; проверить фактический artifact.
