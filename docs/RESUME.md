@@ -81,3 +81,9 @@
 - Upstream pinned: `c83765c4151d50ba514325ddf0a3262769729dc6`.
 - Mic/video control is one native gesture/state container: tap toggles mode, 150ms hold starts recording, horizontal slide cancels, vertical slide locks. Send, bot-cancel, attach, emoji, AI Editor and rich-draft are separate controls/states.
 - Do not add separate mic/video click handlers that bypass native delegate APIs. Composer implementation remains pending until acceptance checklist passes.
+
+
+### Account security UX refinement
+- Строка «Защита аккаунтов» теперь заранее сообщает о необходимости включить основной пароль приложения, если `SharedConfig.passcodeHash` ещё пуст.
+- Code commit `450840470abc7e94b88fb07cc07351213e2f18cd`; validation assertion commit `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
+- Проверить новую validation run и Android compile; device acceptance всё ещё pending.
