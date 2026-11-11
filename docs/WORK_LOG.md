@@ -153,3 +153,9 @@
 - Причина: native manager требует основной app passcode и показывает собственный bulletin, но control center должен объяснять prerequisite до перехода.
 - Добавлена grep-проверка текста подсказки в validation workflow.
 - Commits: `450840470abc7e94b88fb07cc07351213e2f18cd`, `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
+
+
+### Validation run #129 — account security assertions
+- Run #129 (`43052363096`) завершился SUCCESS на SHA `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
+- Успешно проверены: overlay/patch syntax, guarded patch application, Aurelia hooks, native Neko passcode manager entry, passcode setup call, hide flag semantics, account picker exclusion of hidden accounts, app-passcode prerequisite hint, generated source diff.
+- Это source validation; Android Java compilation и device flow ещё не выполнены.
