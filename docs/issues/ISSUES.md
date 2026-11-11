@@ -350,3 +350,13 @@
 - Дополнительный риск: setText() called after enabling icon-only must update a saved label rather than reveal/measure text; disabling icon-only must restore the latest label.
 - Fix: add iconOnly flag and saved label field; setText() stores the value while icon-only; setIconOnly(true) saves current label, clears measured TextView text, hides label and centers icon/avatar; setIconOnly(false) restores saved label and standard icon layout.
 - Status: identified during source review; do not claim icon-only UI acceptance. Fix will be applied after current build #264 completes to avoid cancelling the active build.
+
+
+## ASSET-002 — launcher icon crop did not match user's selected tile
+
+- Приоритет: P1 branding correctness.
+- Source: Library image 1000053938(2).png, 1536×1536, file ID file_0000000069b481f4bb756531402eb2fc.
+- User's explicit selection: row 2, column 4. The repository README/crop described row 2, column 3; the existing WebP SHA-256 851850ba409787b939fcf29c4d9bf46448b7d751283ac54b542f3a0ba1815953 is therefore not the selected image.
+- Correct tile visually verified: hooded figure with one glowing eye. Crop x=920..1225, y=320..625, resize 512×512 WebP.
+- Correct derivative prepared: 8,152 bytes, SHA-256 6e6ee44f854e522ef4ac2b60eb736c66a000eab09696b10d3e504f4128ebd4bd.
+- Status: correction prepared locally; replace overlay drawable and patcher expected hash after current build #264 finishes. Do not ship the old crop.
