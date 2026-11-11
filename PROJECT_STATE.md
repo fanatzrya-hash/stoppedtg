@@ -136,3 +136,13 @@ The authoritative uploaded source is Library ID file_00000000b4ac824384646f0840b
 - Icon-only patch now clears hidden label text, preserves later label updates and restores normal layout; compile pending run #265.
 - Six-slot action/config model is compiled by run #264, but UI editor, six ViewPager pages and action routing are not implemented.
 - CompactNavPlus authoritative original remains in Library ID `file_00000000b4ac824384646f0840bd22fb`; exact GitHub archive pending due mismatch with existing repository copy.
+
+
+## 2026-11-11 — latest build and source correction checkpoint
+
+- Run #264 (`43058516454`) SUCCESS; artifact ID `13873900908`; extracted APK SHA-256 `a0b48eaad7eb4d10e491339f648321b78ef39212fb28bb6ac11b953a2e3076aa`. Device install not tested.
+- Run #265 (`43061326109`) queued for commit `54e326cd6ad22c80a855f15ed058fa45095d2b37`.
+- Correct launcher tile is row 2, column 4. Overlay now contains 512×512 WebP (3,962 bytes, quality 85, SHA-256 `749de078a1bebce0f6e121390da9a994123023919988cf8122fc7363039934c3`).
+- Icon-only patch now clears hidden label text, preserves later label updates and restores normal layout; compile pending run #265.
+- Six-slot action/config model is compiled by run #264, but UI editor, six ViewPager pages and action routing are not implemented.
+- CompactNavPlus authoritative original remains in Library ID `file_00000000b4ac824384646f0840bd22fb`; exact GitHub archive pending due mismatch with existing repository copy.
