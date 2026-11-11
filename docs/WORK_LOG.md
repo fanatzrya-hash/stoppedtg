@@ -71,3 +71,9 @@
 - В `.github/workflows/build-android.yml` удалён необязательный `hendrikmuhs/ccache-action@v1.2.23` и связанные CCACHE env vars. Это устраняет внешнюю apt-зависимость на критическом пути сборки.
 - Commit: `5fb082bbde280705041e312d59d326c56f3b6db5`.
 - Следующее действие: проверить автоматически запущенный build на новом commit; анализировать дальнейшие ошибки по реальным логам.
+
+## 2026-11-11 — Android Build #252
+- После исправления workflow commit `5fb082bbde280705041e312d59d326c56f3b6db5` автоматически стартовал Android Build #252 (`43042776842`).
+- На последней проверке run находится `in_progress`; выполняется шаг 3 checkout закреплённого upstream. Gradle и Upload APK ещё не запускались.
+- Ссылка: https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43042776842
+- Validation для этого commit в последнем списке runs не обнаружен; не приписывать к нему старый Validation #120.
