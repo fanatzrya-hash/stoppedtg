@@ -59,6 +59,8 @@ jobs:
           grep -q 'AVATAR_COUNT = 41' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaAvatarGalleryActivity.java
           test -s upstream/TMessagesProj/src/main/res/drawable-nodpi/aurelia_avatar_atlas.webp
           grep -q 'AureliaAvatarGalleryActivity' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'new NekoPasscodeSettingsActivity()' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
+          grep -q 'Защита аккаунтов' upstream/TMessagesProj/src/main/java/app/exteraless/settings/AureliaSettingsActivity.java
           grep -q 'AureliaProfileHeroOverlay' upstream/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity2.java
           grep -q 'DEFAULT_ACTIVE = "6"' upstream/TMessagesProj/src/main/kotlin/app/exteraless/pillstack/PillStackConfig.kt
           grep -q 'activePillsRaw.String() == "5,6"' upstream/TMessagesProj/src/main/kotlin/app/exteraless/pillstack/PillStackConfig.kt
