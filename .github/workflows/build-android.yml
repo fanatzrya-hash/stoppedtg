@@ -89,7 +89,11 @@ jobs:
         with:
           packages: "build-tools;36.0.0 ndk;27.2.12479018 platforms;android-37.0"
 
-      - name: Install native build tools
+      # NASM is only needed by the x86/x86_64 native assembly path.
+      # The primary arm64-v8a build uses the NDK ARM assembler directly, so
+      # do not make its critical path depend on Ubuntu apt/DNS availability.
+      - name: Install NASM for x86 native builds
+        if: env.NATIVE_TARGET == 'universal' || env.NATIVE_TARGET == 'x86_64'
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends --yes nasm
