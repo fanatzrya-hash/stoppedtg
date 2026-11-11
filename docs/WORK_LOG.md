@@ -49,3 +49,10 @@
 3. Подтвердить Upload APK и наличие artifact.
 4. После получения APK — проверить установку/запуск на реальном Android-устройстве.
 5. Продолжить аудит и реализацию функций Abysside; документировать каждый файл и проверку.
+
+
+## 2026-11-11 — исправление BUG-001
+- Файл: `custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java`.
+- Изменение: удалено повторное `SharedPreferences prefs = preferences();` в `shimmerAlphaMax()`; повторно используется переменная, объявленная выше.
+- Commit: `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`.
+- Результат на момент записи: исходник исправлен и сохранён в ветке; CI-проверка должна подтвердить исправление. APK пока не подтверждён.
