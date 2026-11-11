@@ -8,7 +8,7 @@ on:
       - "custom/overlay/**"
       - "custom/*.py"
   pull_request:
-    branches: [main]
+    branches: [main, aurelia/development]
     paths:
       - ".github/workflows/build-android.yml"
       - "custom/overlay/**"
