@@ -136,3 +136,13 @@
 - Validation run #121 (`43051657700`) завершился SUCCESS; проверены overlay apply, patch script syntax, guarded patches, required hooks и `git diff --check`.
 - Валидированный head на момент run: `e016fae31b0022da86328f8cbdfab10d2fddd8cb`.
 - Android compilation и device behavior ещё не проверены. PR не сливать до проверки основной сборки и соответствующих acceptance сценариев.
+
+
+## 2026-11-11 — COMPOSER-001: аудит архитектуры нативного composer
+
+- Проверен pinned upstream `ChatActivityEnterView.java` и реальные hierarchy/gesture callbacks.
+- Установлено, что mic/video — единый native `audioVideoButtonContainer` с режимным переключением через delegate, 150ms hold, cancel-by-horizontal-slide и lock-by-vertical-slide.
+- `sendButton` и `cancelBotButton` — отдельные native controls; attachment, emoji, AI Editor и rich draft тоже имеют отдельные callbacks/state.
+- Вывод: четыре независимые кнопки нельзя добавить поверх старого UI без изменения state machine; это риск для voice/video recording, scheduled send, cancel/lock, permissions и accessibility.
+- Создан `docs/COMPOSER_AUDIT.md` (commit `2312a3ef346e02ab07027d5c2b59ee1e233253aa`) с точной картой, безопасной последовательностью и acceptance checklist.
+- Код composer не менялся в этом проходе. Следующий шаг — отдельный refactor с сохранением delegate APIs и device tests.
