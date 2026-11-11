@@ -115,3 +115,11 @@
 - Архивный commit `82f993fb281e1a6c43231fd0da6ec8557288c35b`; audit commit `cf8574f5df102ac3acc83d2db91ad682cdd1a31e`.
 - Plugin audit found DialogCell draw/update/isOnline hooks, Theme hooks, 90×90 avatar snapshots, two-worker background blur, bounded caches, and per-visible-cell vsync animation. Native port must preserve row behavior, recycle/lifecycle restoration and reduced-motion; do not port Python hooks/reflection/runtime.
 - Next: implement the native six-action navigation architecture against exact 12.10.6 source, then separately port dialog card renderer after measuring frame cost. Keep plugin source references immutable.
+
+
+## 2026-11-11 — branding source selection corrected
+
+- Re-opened the original 5×5 image sheet 1000053938(2).png from Library and visually verified the user's selection: row 2, column 4 (hooded figure with one glowing eye).
+- Found repository branding documentation and current derived WebP described row 2, column 3. This was an asset-selection mismatch; the user's selection did not change.
+- Prepared correct 512×512 WebP from crop x=920..1225, y=320..625. Size 8,152 bytes; SHA-256 6e6ee44f854e522ef4ac2b60eb736c66a000eab09696b10d3e504f4128ebd4bd.
+- Pending: replace overlay icon and patcher expected hash after build #264 finishes, then run a new Android build.
