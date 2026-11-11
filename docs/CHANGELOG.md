@@ -1,4 +1,12 @@
 
+## 2026-11-11 — Correct launcher icon selection
+
+- Corrected the documented user selection to row 2, column 4 of 1000053938(2).png.
+- Prepared a new 512×512 WebP crop (8,152 bytes; SHA-256 6e6ee44f854e522ef4ac2b60eb736c66a000eab09696b10d3e504f4128ebd4bd). The previous row-2/column-3 derivative must not be shipped.
+- Repository replacement is pending current build #264 to avoid cancelling CI.
+
+---
+
 
 ## 2026-11-11 — Corrected CI status, reference archive and second plugin audit
 
