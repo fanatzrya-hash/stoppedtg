@@ -121,3 +121,8 @@
 - Light Dialog Cards is a separate dialog-card reference. Original Library ID `file_00000000366c8243a6ce8b61ea7661fd`, SHA-256 `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`; lossless compressed source archived at `assets/references/LightDialogCards_v1_5_1.plugin.bz2`; audit at `assets/references/LightDialogCards_AUDIT.md`.
 - `custom/overlay/` still contains only the selected Abysside icon resource and README; no native Java/Kotlin feature implementation yet.
 - Next: implement the six-slot native action registry/navigation and separately design native dialog-card rendering. Do not port plugin runtime, DEX loaders or Python hooks.
+
+
+## Source integrity warning — CompactNavPlus
+
+The authoritative uploaded source is Library ID file_00000000b4ac824384646f0840bd22fb (82,583 bytes; SHA-256 8d33b5c953d614ff5809d69c36d0942b3c531f80dab23b4952dfd543e184c82c). The existing GitHub file with the same base name is a different 81,107-character copy (blob e7ae9d7f5fb01d0b6019382600b0e213da480992). It is retained as an alternate reference only. Exact source archival to GitHub is pending; keep the Library original.
