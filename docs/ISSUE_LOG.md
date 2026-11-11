@@ -146,3 +146,14 @@
 - Run SHA: `7cf837d4c07b47f0b21ed6e7ac9cb1d4a8aff283`.
 - Результат: SUCCESS; включая новые проверки native passcode activity, account hide flag, account picker filtering и текста prerequisite.
 - Кодовая ветка после этого SHA содержит только последующие документационные изменения; Android compile/device checks по-прежнему pending.
+
+
+## SEC-003 — upstream account passcode uses salted SHA-256, not a memory-hard KDF
+
+- Приоритет: P1 security limitation (inherited upstream; not introduced by Abysside).
+- Файл: pinned upstream `TMessagesProj/src/main/java/tw/nekomimi/nekogram/helpers/PasscodeHelper.java`.
+- Подтверждение: `checkPasscodeHash()` computes one SHA-256 over salt + UTF-8 passcode + salt; `setPasscodeForAccount()` stores the salt and hash in `nekopasscode` SharedPreferences.
+- Риск: при извлечении prefs с устройства короткий/слабый пароль может быть подвержен offline guessing. Это не эквивалент Android Keystore-backed vault или memory-hard password hashing.
+- Решение на текущем этапе: не менять upstream passcode storage без миграционного плана, иначе можно заблокировать доступ к уже защищённым аккаунтам. В UI/документации не обещать защиту от root/компрометации устройства; рекомендовать уникальный длинный пароль и основной системный lock.
+- Дальнейшая задача: исследовать совместимый migration design к Android Keystore/PBKDF2/scrypt/Argon2, сохранить проверку старых hashes и иметь recovery path до любой замены.
+- Статус: ограничение задокументировано; код не менялся.
