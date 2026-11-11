@@ -107,3 +107,36 @@ GlassTabView уже имеет:
 ## Не считать готовым
 
 Ни один пункт выше пока не является реализованной функцией. Текущий patcher реализует только branding layer. Этот документ фиксирует архитектуру, чтобы не переносить старый семислотовый panel draft и не ломать navigation model ExteraGram.
+
+
+## 2026-11-11 — implementation checkpoint and confirmed native routes
+
+### Added source model (not yet UI)
+- Overlay source: custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/abysside/AbyssideNavigationAction.java.
+- Overlay source: custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/abysside/AbyssideNavigationConfig.java.
+- Stable IDs: chats, contacts, feed, calls, settings, profile, saved, archive, plugins.
+- Config validates exactly six unique actions and persists them in the isolated SharedPreferences file abysside_navigation, key slot_actions_v1. Invalid/missing data falls back to a safe default; no existing upstream preferences are overwritten.
+- Patcher copies both source files only after SHA-256 verification. Current build run #264 is compiling this source model.
+- UI editor, MainTabsActivity integration and action routing are not implemented yet.
+
+### Confirmed native fragment construction
+- MainTabsActivity.createBaseFragmentAt currently maps the 3/4 native ViewPager pages to Chats, either Contacts or Feed, either Calls or Settings, and Profile.
+- ContactsActivity(Bundle), CallLogActivity(Bundle), SettingsActivity(Bundle), ProfileActivity(Bundle, ...) and FeedActivity(Bundle) are existing native destinations.
+- Profile requires current account client user ID plus my_profile=true and hasMainTabs flag.
+- Saved Messages uses ChatActivity(Bundle) with user_id=current account client user ID and checkCanOpenChat before presenting.
+- Archive uses DialogsActivity(Bundle) with folderId=1.
+- FeedActivity.presentFeed(MainTabsActivity) handles the tablet right-layout path; otherwise it presents FeedActivity.
+- PluginsActivity is the existing first-party plugin manager fragment. Its class is com.exteragram.messenger.plugins.ui.PluginsActivity in the pinned source; this is a host-specific implementation detail, not an Abysside package name.
+- MainTabsActivityControllerImpl is an inner class that synchronizes parent tab visibility and account selector; child fragments that support it should receive a controller tied to their slot index.
+
+### Important issue found during source review
+- MainTabsLayout measures every visible GlassTabView through measureTextWidth(). GlassTabView.measureTextWidth() measures textView text even if the TextView is GONE.
+- The current first setIconOnly implementation only hides the TextView; it does not clear/store the label. Thus the icon-only API compiles but does not yet produce correct equal-width icon-only slots and is not reversible safely after a later setText call.
+- Before invoking the API, update it to preserve the original label, clear the measured text while icon-only, retain future setText updates in the saved label, restore it when icon-only is disabled, and center image/avatar in both modes.
+- MainTabsLayout.checkVisualWidth() casts child views to GlassTabView; custom slot views must remain GlassTabView or the layout implementation must be deliberately adapted.
+
+### Integration direction
+- Use six real ViewPager destinations, not six icons mapped onto the existing 3/4-page indexToPosition() collisions.
+- Build six GlassTabView instances from the validated action list; preserve a separate mapping from slot index to action ID.
+- Update unread counters, contacts permission badge, swipe selection, start page, back-to-Chats behavior, bottom insets, blur, FAB/update offsets, tablet layout, account switching and page recreation together.
+- Default action preset must reflect the native visible choice: Feed takes precedence when enabled, otherwise Contacts; Calls when enabled, otherwise Settings; plus Chats, Profile, Saved and Archive. Plugins remains available as a replacement action in the editor. Do not use Contacts when Feed is enabled because the native tab visibility logic gives Feed precedence.
