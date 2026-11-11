@@ -340,3 +340,13 @@
 - `LightDialogCards_v1_5_1.plugin` audited and archived losslessly as `assets/references/LightDialogCards_v1_5_1.plugin.bz2`. SHA-256 `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`; Python AST parse successful. Audit `assets/references/LightDialogCards_AUDIT.md`.
 - Distinguish references: CompactNavPlus = bottom navigation; Light Dialog Cards = dialog list cards.
 - Remaining: inspect artifact contents/device behavior; implement six-slot action registry and native dialog-card renderer; package ID/Firebase/release signing blockers remain.
+
+
+## NAV-004 — icon-only GlassTabView still measures hidden label text
+
+- Приоритет: P1 (layout correctness; обнаружено до включения API в UI).
+- Файл upstream: TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java; layout: TMessagesProj/src/main/java/org/telegram/ui/MainTabsLayout.java.
+- Причина: GlassTabView.measureTextWidth() measures textView.getText() regardless of TextView visibility. Existing setIconOnly(boolean) only sets GONE and changes icon layout params, so MainTabsLayout continues assigning widths based on hidden labels.
+- Дополнительный риск: setText() called after enabling icon-only must update a saved label rather than reveal/measure text; disabling icon-only must restore the latest label.
+- Fix: add iconOnly flag and saved label field; setText() stores the value while icon-only; setIconOnly(true) saves current label, clears measured TextView text, hides label and centers icon/avatar; setIconOnly(false) restores saved label and standard icon layout.
+- Status: identified during source review; do not claim icon-only UI acceptance. Fix will be applied after current build #264 completes to avoid cancelling the active build.
