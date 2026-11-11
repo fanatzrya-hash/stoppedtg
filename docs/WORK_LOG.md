@@ -106,3 +106,26 @@
 1. Дождаться результата Gradle assembleDebug Build #253 и прочитать failure logs при необходимости.
 2. При успехе подтвердить Upload APK и artifact metadata.
 3. После закрытия текущего build candidate начать следующий изолированный кодовый блок; не отменять текущую сборку новыми overlay/workflow коммитами.
+
+
+## 2026-11-11 — блок SEC-001: вход в управление защитой аккаунтов
+
+### Аудит upstream
+- Просмотрены pinned upstream `DrawerAccountPickerView.java`, `PasscodeHelper.java`, `NekoPasscodeSettingsActivity.java`, `UserConfig.java` и смежные файлы.
+- Найдено, что upstream уже содержит per-account passcode и hide logic: `PasscodeHelper.isAccountHidden()`, `setHideAccount()`, `setPasscodeForAccount()`, `removePasscodeForAccount()`; account picker исключает hidden accounts.
+- Native manager даёт настройку индивидуального passcode, hide, allow-panic и panic code. Перед использованием нужен основной Telegram passcode.
+- Принято архитектурное решение: reuse upstream manager; не писать второй passcode/hash implementation.
+
+### Реализация
+- Создана изолированная ветка `aurelia/account-security-entry`, чтобы не прерывать активный Build #253 в `aurelia/development`.
+- В `AureliaSettingsActivity.java` добавлен пункт «Защита аккаунтов» в раздел приватности, который открывает `NekoPasscodeSettingsActivity`.
+- Добавлена проверка feature hook в `.github/workflows/validate-aurelia.yml`.
+- Acceptance contract расширен: prerequisite, границы безопасности и обязательные сценарии.
+- Commits: code `bdb010808cda1cac996fd48c097749ed484e8803`; validation `9e85f8f90666d1a7d5c9de54a7e680ea3578372e`; spec `0780c28a66dffad213cddfc111c4d7f399f9d3ab`.
+
+### Проверки и ограничения
+- Source anchors заменялись только при точном совпадении одного ожидаемого фрагмента.
+- Подтверждено чтением upstream, что вызываемый activity существует и реализует native flow.
+- Build #253 в основной ветке не затрагивался.
+- Пока не выполнены: CI PR validation, Android Java compilation для новой строки, установка на устройство и функциональные тесты lock/hide/recovery.
+- Не заявлять, что сама функция защиты уже протестирована. На текущем этапе добавлен вход в существующую реализацию.
