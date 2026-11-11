@@ -109,3 +109,13 @@ All icons are 24dp vector drawables with 1.75dp rounded strokes. Their white sou
 | `aurelia_ic_checks` | Settings-conflict check row |
 
 The original nine separate icon assets were not present in the project or available Library files, so this vector set was recreated from the written specification and wired into the corresponding controls.
+
+
+## Account security and hidden accounts
+- The Aurelia control center exposes a dedicated `Защита аккаунтов` entry.
+- It reuses the pinned upstream `NekoPasscodeSettingsActivity` and `PasscodeHelper` instead of introducing a second password store or duplicate lock logic.
+- Existing native behavior includes per-account passcodes, optional account hiding after a passcode is set, panic code support, and per-account panic/logout policy.
+- The native manager requires the app-level Telegram passcode to be enabled first; if it is not enabled, the existing screen directs the user to Telegram privacy/passcode settings. This prerequisite must be made clear in UX and tested.
+- Hiding an account removes it from the account picker; it is not server-side account deletion and does not protect data from a rooted/compromised device. Do not describe it as cryptographic vault protection.
+- Acceptance checks still required: set/remove passcode for one account, hide/unhide it, switch away from a hidden selected account, verify panic-code behavior, ensure removing a passcode also clears its hidden flag, and verify no account can be stranded without a visible route back.
+- Source integration is present on feature branch `aurelia/account-security-entry`; it is not yet merged into development or device-verified.
