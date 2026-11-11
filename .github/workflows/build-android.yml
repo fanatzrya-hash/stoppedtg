@@ -37,10 +37,6 @@ jobs:
     timeout-minutes: 120
     env:
       NATIVE_TARGET: ${{ inputs.abi || 'arm64-v8a' }}
-      CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
-      CCACHE_HARDLINK: "true"
-      CCACHE_NOHASHDIR: "true"
-      CCACHE_MAXSIZE: "2G"
     steps:
       - name: Checkout project configuration
         uses: actions/checkout@v4
@@ -81,10 +77,9 @@ jobs:
       - name: Configure Chaquopy Python
         run: echo "CHAQUOPY_BUILD_PYTHON=$(which python3.11)" >> "$GITHUB_ENV"
 
-      - name: Set up Ccache
-        uses: hendrikmuhs/ccache-action@v1.2.23
-        with:
-          key: stoppedtg-android-ndk
+      # Ccache is intentionally disabled: its action installs a system package
+      # through apt, which can fail on transient runner DNS/mirror outages.
+      # A cache optimization must never block the actual Android build.
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
