@@ -1,4 +1,12 @@
 
+## 2026-11-11 — CompactNavPlus source integrity correction
+
+- Discovered that the existing GitHub copy (81,107 characters, blob e7ae9d7f...) differs from the user's 82,583-byte Library upload (SHA-256 8d33b5c9...).
+- The original remains preserved in Library; the GitHub copy is now classified as alternate/legacy and must not be treated as the exact source.
+- Exact byte-for-byte repository archive remains pending.
+
+---
+
 ## 2026-11-11 — Correct launcher icon selection
 
 - Corrected the documented user selection to row 2, column 4 of 1000053938(2).png.
