@@ -129,3 +129,10 @@
 - Build #253 в основной ветке не затрагивался.
 - Пока не выполнены: CI PR validation, Android Java compilation для новой строки, установка на устройство и функциональные тесты lock/hide/recovery.
 - Не заявлять, что сама функция защиты уже протестирована. На текущем этапе добавлен вход в существующую реализацию.
+
+
+### Результат source validation SEC-001
+- PR #4 открыт как draft: https://github.com/fanatzrya-hash/stoppedtg/pull/4.
+- Validation run #121 (`43051657700`) завершился SUCCESS; проверены overlay apply, patch script syntax, guarded patches, required hooks и `git diff --check`.
+- Валидированный head на момент run: `e016fae31b0022da86328f8cbdfab10d2fddd8cb`.
+- Android compilation и device behavior ещё не проверены. PR не сливать до проверки основной сборки и соответствующих acceptance сценариев.
