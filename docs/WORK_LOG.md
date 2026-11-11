@@ -57,3 +57,23 @@
 - Повторная проверка подтвердила: Android SDK setup завершился SUCCESS.
 - Текущий шаг `Install native build tools` всё ещё `in_progress`; Gradle build и artifact upload ещё не начались.
 - Код не менялся, чтобы не отменять/не загрязнять текущий build candidate.
+
+
+## 2026-11-11 — исправление BUG-003 и новый build candidate
+
+### Разбор Build #252
+- Android Build #252 (`43042776842`) завершился FAILURE на `Install native build tools`; все этапы до него, включая Android SDK setup, прошли.
+- Лог подтвердил DNS failure Ubuntu apt mirror: `Temporary failure resolving 'azure.archive.ubuntu.com'`; установка `nasm` завершилась кодом 100.
+- Gradle и Upload APK не запускались; artifact отсутствует.
+
+### Проверка необходимости NASM
+- В pinned upstream `TMessagesProj/jni/CMakeLists.txt` архитектуры `arm64-v8a`/ `armeabi-v7a` используют обычный NDK ASM; остальные ABI выбирают `ASM_NASM`.
+- Upstream ExoPlayer FLAC README указывает NASM как зависимость для x86 assembly optimizations.
+- Текущий CI default — `arm64-v8a`; поэтому установка NASM не нужна на основном пути.
+
+### Исправление
+- Файл: `.github/workflows/build-android.yml`.
+- Изменено: шаг переименован в `Install NASM for x86 native builds` и выполняется только для `NATIVE_TARGET == universal` или `x86_64`.
+- Для ARM64 шаг пропускается, устраняя apt/DNS зависимость без отключения native compilation.
+- Commit: `a168dc2906da12d221458cdd1a4f8f609fdb08c9`.
+- Commit автоматически инициирует новый Android Build; проверить его шаги и artifact. Код приложения не менялся.
