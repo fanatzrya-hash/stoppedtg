@@ -1,4 +1,13 @@
 
+## 2026-11-11 — icon selection and icon-only measurement correction
+
+- Corrected launcher icon to the user's selected second-row, fourth-column tile; overlay WebP 512×512, SHA-256 `749de078a1bebce0f6e121390da9a994123023919988cf8122fc7363039934c3`.
+- Updated GlassTabView icon-only API to clear measured text, preserve label updates and restore normal layout when disabled.
+- Corrected default navigation action precedence: Feed when enabled, otherwise Contacts.
+- Run #264 successful; run #265 queued to validate the corrected source.
+
+---
+
 ## 2026-11-11 — CompactNavPlus source integrity correction
 
 - Discovered that the existing GitHub copy (81,107 characters, blob e7ae9d7f...) differs from the user's 82,583-byte Library upload (SHA-256 8d33b5c9...).
