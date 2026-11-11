@@ -157,3 +157,14 @@
 - Решение на текущем этапе: не менять upstream passcode storage без миграционного плана, иначе можно заблокировать доступ к уже защищённым аккаунтам. В UI/документации не обещать защиту от root/компрометации устройства; рекомендовать уникальный длинный пароль и основной системный lock.
 - Дальнейшая задача: исследовать совместимый migration design к Android Keystore/PBKDF2/scrypt/Argon2, сохранить проверку старых hashes и иметь recovery path до любой замены.
 - Статус: ограничение задокументировано; код не менялся.
+
+
+## MOTION-001 — decorative shimmer ignored Android system animation disable setting
+
+- Приоритет: P1 accessibility/performance.
+- Файл: `custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java`.
+- Причина: `shouldAnimateShimmer()` учитывал только пользовательский `reduce_motion` и энергосбережение, а `isReducedMotion()` не проверял системное отключение анимаций Android.
+- Исправление: централизованный `isReducedMotion(context)` теперь также проверяет `ValueAnimator.areAnimatorsEnabled()` на API 26+; shimmer gate вызывает этот метод. На старых Android сохраняется явная настройка Abysside.
+- Validation assertions добавлены в `.github/workflows/validate-aurelia.yml`.
+- Commits: code `a91448958d8cc25cceb9a90f6b79a3d4833b282d`; validation `67927313ada9acb65123fd17eb50a7b76ec94aef`.
+- Статус: исправление внесено; source validation и Android compile ожидаются.
