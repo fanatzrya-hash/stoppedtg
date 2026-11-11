@@ -140,3 +140,11 @@ GlassTabView уже имеет:
 - Build six GlassTabView instances from the validated action list; preserve a separate mapping from slot index to action ID.
 - Update unread counters, contacts permission badge, swipe selection, start page, back-to-Chats behavior, bottom insets, blur, FAB/update offsets, tablet layout, account switching and page recreation together.
 - Default action preset must reflect the native visible choice: Feed takes precedence when enabled, otherwise Contacts; Calls when enabled, otherwise Settings; plus Chats, Profile, Saved and Archive. Plugins remains available as a replacement action in the editor. Do not use Contacts when Feed is enabled because the native tab visibility logic gives Feed precedence.
+
+
+## Follow-up — icon-only sizing correction and current CI
+
+- Run #264 compiled the initial model but did not test visible panel behavior.
+- Source commit `54e326cd6ad22c80a855f15ed058fa45095d2b37` updates the patcher to add reversible icon-only state: hidden text is cleared so GlassTabView.measureTextWidth returns zero; later setText calls update the stored label; disabling icon-only restores the label and normal tab style.
+- Default actions now choose Feed over Contacts whenever Feed is enabled, matching native visibility precedence.
+- Run #265 `43061326109` is queued; do not declare the layout fixed until its Android build succeeds and the panel is actually wired into MainTabsActivity.
