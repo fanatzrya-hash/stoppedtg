@@ -377,3 +377,12 @@
 - NAV-004: patcher now adds saved-label/iconOnly state; `setText` updates saved label while icon-only, `setIconOnly` clears measured text, hides label and centers image/avatar, false restores label and normal layout. Status: source patch committed, compile pending run #265.
 - NAV-005: default action selection must prioritize Feed over Contacts because native tab visibility gives Feed precedence. Config corrected; run #265 will compile it.
 - ASSET-003 remains open: uploaded CompactNavPlus file differs from existing GitHub copy; original remains in Library, exact repository archive still pending.
+
+
+## 2026-11-11 — follow-up verification and fixes
+
+- Run #264 `43058516454` SUCCESS; artifact ID `13873900908`; extracted APK SHA-256 `a0b48eaad7eb4d10e491339f648321b78ef39212fb28bb6ac11b953a2e3076aa`. Device install remains untested.
+- ASSET-002: corrected crop from row 2, column 4 committed in `54e326cd6ad22c80a855f15ed058fa45095d2b37`; correct 512×512 WebP SHA-256 `749de078a1bebce0f6e121390da9a994123023919988cf8122fc7363039934c3`. Status: source corrected, run #265 compile pending.
+- NAV-004: patcher now adds saved-label/iconOnly state; `setText` updates saved label while icon-only, `setIconOnly` clears measured text, hides label and centers image/avatar, false restores label and normal layout. Status: source patch committed, compile pending run #265.
+- NAV-005: default action selection must prioritize Feed over Contacts because native tab visibility gives Feed precedence. Config corrected; run #265 will compile it.
+- ASSET-003 remains open: uploaded CompactNavPlus file differs from existing GitHub copy; original remains in Library, exact repository archive still pending.
