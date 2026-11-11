@@ -56,3 +56,10 @@
 3. После каждого существенного изменения обновлять WORK_LOG и RESUME.
 4. Не запускать ручные повторные сборки без необходимости; использовать автоматические CI runs от коммитов.
 5. APK выдавать только при успешном upload и наличии artifact; после этого отдельно отметить, что device install ещё не проверен.
+
+
+## Самое свежее состояние Build #252
+- Android SDK setup: SUCCESS.
+- `Install native build tools`: `in_progress`.
+- `Configure Android SDK`, `Build debug APK`, `Upload APK`: pending.
+- Artifact пока отсутствует. Сначала дождаться этой сборки, не запускать новую поверх неё.
