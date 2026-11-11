@@ -119,3 +119,14 @@
 - Все шаги validation SUCCESS: checkout pinned upstream, overlay apply, py_compile, guarded patch application, required-hook assertions, generated diff check.
 - Это подтверждает source-level интеграцию и чистоту generated diff; не подтверждает Android compilation или поведение на устройстве.
 - PR остаётся draft до Android compile/device acceptance.
+
+
+## COMPOSER-001 — native composer uses a combined audio/video gesture state machine
+
+- Приоритет: P1.
+- Файл upstream: `TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java`, pinned SHA `c83765c4151d50ba514325ddf0a3262769729dc6`.
+- Аудит подтвердил: `audioVideoButtonContainer` содержит native touch state machine; короткое нажатие может переключать voice/round-video через `delegate.onSwitchRecordMode`, hold запускает запись, горизонтальный жест отменяет, вертикальный жест блокирует запись. Отдельно существуют `sendButton`, `cancelBotButton`, attachment, emoji, AI Editor и rich-draft preview.
+- Риск: добавление двух новых иконок с прямыми MediaController/CameraController listeners может сломать запись, cancel, lock, schedule, permissions, paid-message confirmation и accessibility.
+- Решение: сначала задокументировать hierarchy и acceptance checks; сохранять native delegate/state APIs, не заменять существующий gesture handler.
+- Подробный аудит: `docs/COMPOSER_AUDIT.md`, commit `2312a3ef346e02ab07027d5c2b59ee1e233253aa`.
+- Статус: аудит завершён; composer refactor не начат, поведение не менялось.
