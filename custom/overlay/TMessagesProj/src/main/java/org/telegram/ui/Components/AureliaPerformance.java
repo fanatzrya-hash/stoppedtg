@@ -40,8 +40,8 @@ public final class AureliaPerformance {
 
     public static boolean shouldAnimateShimmer(Context context) {
         SharedPreferences prefs = preferences();
-        if (prefs != null && (!prefs.getBoolean("shimmer_enabled", true)
-                || prefs.getBoolean("reduce_motion", false))) return false;
+        if (prefs != null && !prefs.getBoolean("shimmer_enabled", true)) return false;
+        if (isReducedMotion(context)) return false;
         // Graphite mode disables backdrop blur, not the shimmer itself.
         // Keep motion available on older Android versions, but respect low-RAM
         // devices and system battery saver to avoid unnecessary frame work.
@@ -65,7 +65,18 @@ public final class AureliaPerformance {
 
     public static boolean isReducedMotion(Context context) {
         SharedPreferences prefs = preferences();
-        return prefs != null && prefs.getBoolean("reduce_motion", false);
+        if (prefs != null && prefs.getBoolean("reduce_motion", false)) return true;
+        // Respect Android's system-wide "remove/disable animations" setting as well.
+        // ValueAnimator.areAnimatorsEnabled() is available from API 26; older versions
+        // keep the explicit Aurelia preference as the deterministic fallback.
+        if (context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                return !android.animation.ValueAnimator.areAnimatorsEnabled();
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+        return false;
     }
 
     public static boolean experimentalEffectsEnabled() {
