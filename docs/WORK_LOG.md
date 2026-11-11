@@ -166,3 +166,12 @@
 - Это не memory-hard KDF и не Keystore-backed vault; слабый пароль может быть атакован offline при извлечении prefs.
 - Нельзя незаметно менять алгоритм: требуется backward-compatible migration и recovery plan, иначе существующие аккаунты могут быть заблокированы.
 - Зафиксировано в ISSUE_LOG; на данном этапе только документирование, без рискованной модификации upstream.
+
+
+## 2026-11-11 — MOTION-001: системное reduced-motion поведение
+- Аудит показал, что декоративный shimmer учитывал только локальный toggle `reduce_motion`, не системный выключатель анимаций Android.
+- Исправлен `AureliaPerformance.isReducedMotion(Context)`: пользовательский toggle остаётся главным, на API 26+ дополнительно учитывается `ValueAnimator.areAnimatorsEnabled()`.
+- `shouldAnimateShimmer` использует централизованный reduced-motion gate; это распространяется на composer/dialog outlines и tabs, которые используют эту политику.
+- На Android ниже API 26 сохраняется fallback на явную настройку Abysside.
+- Добавлены validation greps. Commits: `a91448958d8cc25cceb9a90f6b79a3d4833b282d`, `67927313ada9acb65123fd17eb50a7b76ec94aef`.
+- Runtime/device проверка системного "Remove animations" ещё нужна.
