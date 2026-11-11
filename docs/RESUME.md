@@ -50,3 +50,10 @@ Android Build #149 завершился ошибкой компиляции Java
 - README дополнен ссылками на этот handoff, журнал ошибок и журнал работ.
 - Последний commit ветки на момент фиксации документации: `ed0d1072cf3455fe6e7cd292a2a845ab2bbe0521` (README/docs only; не меняет исходник исправления).
 - Исходный код исправления BUG-001 находится в commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`.
+
+
+## Новая точка продолжения — CI Ccache
+- BUG-001: повторное объявление `prefs` устранено в исходнике commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`; Validation #120 успешен.
+- Android Build #251 затем упал не на Java, а на шаге `Set up Ccache`: DNS failure при установке пакета ccache через Ubuntu apt mirror. Gradle не запускался.
+- BUG-002 исправлена в workflow commit `5fb082bbde280705041e312d59d326c56f3b6db5`: Ccache отключён как необязательная оптимизация, мешавшая сборке.
+- Следующий шаг: проверить Build run, созданный commit `5fb082bb...`; подтвердить Gradle, Upload APK и artifact. APK пока не подтверждён.
