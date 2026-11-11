@@ -36,3 +36,11 @@ Android Build #149 завершился ошибкой компиляции Java
 - Изменён только `custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/AureliaPerformance.java`: удалено повторное объявление `prefs`.
 - Следующий шаг: проверить автоматические GitHub Actions runs для этого commit, дождаться Validation и Android Build; сверить все шаги и наличие artifact.
 - Не закрывать BUG-001 и не объявлять APK готовым до успешного Gradle, Upload APK и подтверждённого artifact.
+
+
+## Актуальное состояние CI (2026-11-11)
+- Исправление BUG-001 в commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`.
+- Validation #120: **успешно**, run https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43036510944.
+- Android Build #251: **выполняется**, run https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43036511152.
+- На последней проверке Build выполнял checkout закреплённого upstream; Gradle и Upload APK ещё не стартовали.
+- После продолжения сначала перепроверить run #251 и его job steps. Затем проверить artifacts. Не объявлять APK готовым без artifact.
