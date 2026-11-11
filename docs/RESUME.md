@@ -44,3 +44,9 @@ Android Build #149 завершился ошибкой компиляции Java
 - Android Build #251: **выполняется**, run https://github.com/fanatzrya-hash/stoppedtg/actions/runs/43036511152.
 - На последней проверке Build выполнял checkout закреплённого upstream; Gradle и Upload APK ещё не стартовали.
 - После продолжения сначала перепроверить run #251 и его job steps. Затем проверить artifacts. Не объявлять APK готовым без artifact.
+
+
+## Служебная фиксация актуального HEAD
+- README дополнен ссылками на этот handoff, журнал ошибок и журнал работ.
+- Последний commit ветки на момент фиксации документации: `ed0d1072cf3455fe6e7cd292a2a845ab2bbe0521` (README/docs only; не меняет исходник исправления).
+- Исходный код исправления BUG-001 находится в commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf`.
