@@ -101,3 +101,17 @@
 - Artifact exteragram-arm64-baseline, ID 13798296287, размер 150,130,503 bytes, срок хранения до 2026-11-17 19:58 UTC.
 - Это чистая baseline сборка, package ID com.exteragram.messenger, без overlay Abysside; не финальный APK.
 - ISSUE-0014 закрыта. ISSUE-0013 остаётся открытой для восстановления/обновления до более нового upstream.
+
+
+## 2026-11-11 — Corrected CI status, reference archive and second plugin audit
+
+- Проверено полное дерево ветки `abysside/exteragram-base` через recursive Git tree: 43 entries, `truncated=false`. В active tree нет чужих клиентских каталогов; структура содержит только ExteraGram build config, Abysside docs/assets/overlay.
+- HEAD до этой синхронизации: `44839ff13c8863dcf3b0a9ab3df79ef685df5bd5`.
+- Run `42895042462` (#250) был ошибочно записан как in progress в старом STATUS; фактически он завершился SUCCESS. Gradle ARM64 build и Upload APK успешны.
+- Artifact `abysside-branded-arm64-debug`, ID `13800253215`, ZIP 150,140,885 bytes, SHA-256 `c29a183074d6dce03bb8d9ca30f1062eac23dab49958d5b5e6d44729ffade245`, expiry 2026-11-17T20:36:55Z.
+- Подтверждена компиляция `GlassTabView.setIconOnly(boolean)` и static Saved/Archive/Plugins icon types. Важно: API пока не вызывается из `MainTabsActivity`, routing/6-slot UI отсутствуют; не считать нижнюю панель готовой.
+- Получен и исследован `LightDialogCards_v1_5_1.plugin`: 94,791 bytes, 2,620 lines, SHA-256 `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`; Python AST parse successful.
+- Источник правильно классифицирован как dialog-card styling reference, отдельно от CompactNavPlus. Сохранён lossless bzip2 archive `assets/references/LightDialogCards_v1_5_1.plugin.bz2`; original remains in Library. Audit: `assets/references/LightDialogCards_AUDIT.md`.
+- Архивный commit `82f993fb281e1a6c43231fd0da6ec8557288c35b`; audit commit `cf8574f5df102ac3acc83d2db91ad682cdd1a31e`.
+- Plugin audit found DialogCell draw/update/isOnline hooks, Theme hooks, 90×90 avatar snapshots, two-worker background blur, bounded caches, and per-visible-cell vsync animation. Native port must preserve row behavior, recycle/lifecycle restoration and reduced-motion; do not port Python hooks/reflection/runtime.
+- Next: implement the native six-action navigation architecture against exact 12.10.6 source, then separately port dialog card renderer after measuring frame cost. Keep plugin source references immutable.
