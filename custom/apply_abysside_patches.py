@@ -171,15 +171,51 @@ def main() -> None:
     )
 
     glass_tab_view = source_root / "TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java"
-    field_anchor = """    private final TextView textView;\n"""
-    field_replacement = """    private boolean iconOnly;\n    private CharSequence iconOnlyOriginalText;\n    private final TextView textView;\n"""
+    field_anchor = """    private final TextView textView;
+"""
+    field_replacement = """    private boolean iconOnly;
+    private CharSequence iconOnlyOriginalText;
+    private final TextView textView;
+"""
     replace_once(glass_tab_view, field_anchor, field_replacement, "add reversible icon-only state")
 
     method_anchor = """    public void setText(CharSequence charSequence) {
         this.textView.setText(charSequence);
     }
 """
-    method_replacement = """    public void setText(CharSequence charSequence) {\n        if (this.iconOnly) {\n            this.iconOnlyOriginalText = charSequence;\n        } else {\n            this.textView.setText(charSequence);\n        }\n    }\n\n    public void setIconOnly(boolean iconOnly) {\n        if (this.iconOnly == iconOnly) {\n            return;\n        }\n        this.iconOnly = iconOnly;\n        BackupImageView avatar = this.backupImageView;\n        if (iconOnly) {\n            this.iconOnlyOriginalText = this.textView.getText();\n            this.textView.setText(\"\");\n            this.textView.setVisibility(View.GONE);\n            this.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24.0f, 17, 0.0f, 0.0f, 0.0f, 0.0f));\n            if (avatar != null) {\n                avatar.setLayoutParams(LayoutHelper.createFrame(22, 22.0f, 17, 0.0f, 0.0f, 0.0f, 0.0f));\n            }\n        } else {\n            this.textView.setVisibility(View.VISIBLE);\n            this.textView.setText(this.iconOnlyOriginalText);\n            this.iconOnlyOriginalText = null;\n            setMainTabStyle();\n        }\n        requestLayout();\n        invalidate();\n    }\n"""\n    replace_once(glass_tab_view, method_anchor, method_replacement, "add public icon-only tab API")
+    method_replacement = """    public void setText(CharSequence charSequence) {
+        if (this.iconOnly) {
+            this.iconOnlyOriginalText = charSequence;
+        } else {
+            this.textView.setText(charSequence);
+        }
+    }
+
+    public void setIconOnly(boolean iconOnly) {
+        if (this.iconOnly == iconOnly) {
+            return;
+        }
+        this.iconOnly = iconOnly;
+        BackupImageView avatar = this.backupImageView;
+        if (iconOnly) {
+            this.iconOnlyOriginalText = this.textView.getText();
+            this.textView.setText("");
+            this.textView.setVisibility(View.GONE);
+            this.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24.0f, 17, 0.0f, 0.0f, 0.0f, 0.0f));
+            if (avatar != null) {
+                avatar.setLayoutParams(LayoutHelper.createFrame(22, 22.0f, 17, 0.0f, 0.0f, 0.0f, 0.0f));
+            }
+        } else {
+            this.textView.setVisibility(View.VISIBLE);
+            this.textView.setText(this.iconOnlyOriginalText);
+            this.iconOnlyOriginalText = null;
+            setMainTabStyle();
+        }
+        requestLayout();
+        invalidate();
+    }
+"""
+    replace_once(glass_tab_view, method_anchor, method_replacement, "add public icon-only tab API")
 
     enum_anchor = "        FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),\n        CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),"
     enum_replacement = "        FEED(0, R.drawable.ic_feed_filled, R.drawable.ic_feed, -1, -1),\n        SAVED(TabAnimationType.STATIC, R.drawable.msg_saved),\n        ARCHIVE(TabAnimationType.STATIC, R.drawable.msg_archive),\n        PLUGINS(TabAnimationType.STATIC, R.drawable.msg_plugins),\n        CHECKLIST(R.raw.tab_checklist, R.raw.tab_checklist_reverse),"
