@@ -332,3 +332,11 @@
 - Влияние: вводит в заблуждение в GitHub Actions UI; на содержимое APK не влияет.
 - Решение: переименовать step в `Upload Abysside-branded baseline APK` при следующем изменении workflow, чтобы не отменять текущую сборку.
 - Статус: Обнаружено; косметическое несоответствие.
+
+## 2026-11-11 — Corrected run #250 and reference archive
+
+- Run `42895042462` (#250) completed SUCCESS; Gradle ARM64 build and artifact upload passed. Artifact ID `13800253215`, ZIP digest `c29a183074d6dce03bb8d9ca30f1062eac23dab49958d5b5e6d44729ffade245`.
+- `GlassTabView.setIconOnly(boolean)` and Saved/Archive/Plugins icon enum values compile. The method is not yet invoked by `MainTabsActivity`; no complete six-action panel or routing exists.
+- `LightDialogCards_v1_5_1.plugin` audited and archived losslessly as `assets/references/LightDialogCards_v1_5_1.plugin.bz2`. SHA-256 `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`; Python AST parse successful. Audit `assets/references/LightDialogCards_AUDIT.md`.
+- Distinguish references: CompactNavPlus = bottom navigation; Light Dialog Cards = dialog list cards.
+- Remaining: inspect artifact contents/device behavior; implement six-slot action registry and native dialog-card renderer; package ID/Firebase/release signing blockers remain.
