@@ -57,3 +57,10 @@ BUG-001 исправлена в commit `62fb6d4a014d7b591ce97ef5dda25fdc0772f5bf
 - **Исправление:** удалён необязательный Ccache action и неиспользуемые CCACHE env-переменные. Кэш оптимизации не должен блокировать сборку APK.
 - **Commit исправления:** `5fb082bbde280705041e312d59d326c56f3b6db5`.
 - **Проверка закрытия:** новый Android Build должен пройти setup, Gradle assembleDebug и Upload APK; проверить фактический artifact.
+
+### Проверка BUG-002 после исправления (2026-11-11)
+- Android Build #252, run ID `43042776842`, commit `5fb082bbde280705041e312d59d326c56f3b6db5`: **IN_PROGRESS**.
+- На последней проверке выполнен checkout конфигурации, выполняется шаг 3 `Checkout pinned exteraless source`; все последующие шаги, включая Gradle и Upload APK, ожидают.
+- Artifact пока не опубликован (сборка ещё не дошла до upload).
+- Проверка Validation на commit `5fb082bb...` в списке последних запусков пока не обнаружена; предыдущий Validation #120 относится к commit `62fb6d4...`.
+- BUG-002 остаётся открытой до успешного Build #252 с artifact.
