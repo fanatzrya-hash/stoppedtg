@@ -63,3 +63,11 @@
 - `Install native build tools`: `in_progress`.
 - `Configure Android SDK`, `Build debug APK`, `Upload APK`: pending.
 - Artifact пока отсутствует. Сначала дождаться этой сборки, не запускать новую поверх неё.
+
+
+## Новое исправление сборки — BUG-003
+- Build #252 упал на apt install nasm из-за DNS недоступности Ubuntu mirror; Gradle не стартовал.
+- Проверен pinned upstream: ARM64 использует NDK ASM; NASM нужен только для x86/x86_64 пути.
+- В `.github/workflows/build-android.yml` установка NASM теперь условная для `universal` и `x86_64`; default ARM64 не обращается к apt.
+- Исправление: commit `a168dc2906da12d221458cdd1a4f8f609fdb08c9`.
+- Следующее действие: проверить автоматически запущенный build на этом commit. Требуются Gradle assembleDebug, Upload APK и реальный artifact.
