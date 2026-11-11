@@ -51,3 +51,10 @@
 1. Ошибка сборки закрывается только после исправления и успешного соответствующего CI шага.
 2. APK считается полученным только при успешных Gradle assembleDebug, Upload APK и наличии скачиваемого artifact.
 3. Физическая установка/запуск — отдельная проверка, не подменяется CI.
+
+
+## Обновление Build #252 — 2026-11-11
+- Шаг `Set up Android SDK` завершился успешно.
+- Текущий шаг: `Install native build tools` — `in_progress`.
+- `Configure Android SDK`, `Build debug APK`, `Upload APK` пока pending.
+- Artifact ещё отсутствует; сборка не завершена.
