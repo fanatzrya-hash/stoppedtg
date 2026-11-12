@@ -69,6 +69,7 @@ This map describes the canonical branch only. Do not infer that a similarly name
 | `docs/exteragram/PLUGIN_REFERENCE_AUDITS.md` | Consolidated audits and native-port requirements for the supplied navigation and dialog-card plugin references. |
 | `docs/exteragram/BUILD_AND_ISSUE_HISTORY.md` | Historical build failures, issue evidence, CI lessons and acceptance/closure rules. |
 | `docs/exteragram/ASSET_CATALOG.md` | Recovered asset provenance and links to existing reference assets. |
+| `docs/exteragram/THIRD_PARTY_AND_LICENSE_NOTES.md` | Recovered source provenance, plugin permission and release compliance warnings. |
 | `docs/exteragram/reference-assets/eye-avatar-atlas.webp` | Recovered 41-eye preview atlas; reference-only, not packaged in the app. |
 
 ## Current implementation inventory
