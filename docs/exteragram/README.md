@@ -18,6 +18,7 @@ This folder consolidates useful project knowledge recovered from two temporary d
 - [Build and issue history](BUILD_AND_ISSUE_HISTORY.md)
 - [Recovered assets](ASSET_CATALOG.md)
 - [Third-party and license notes](THIRD_PARTY_AND_LICENSE_NOTES.md)
+- [Full recovered source documents](recovered/) — historical logs/specifications retained verbatim except neutralized legacy identity labels.
 
 ## Recovered source snapshots
 
