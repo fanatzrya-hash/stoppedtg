@@ -21,6 +21,8 @@
 - `docs/features/` — реестр функций и дорожная карта.
 - `docs/UPSTREAM_AUDIT_2026-11-10.md` — проверенные пути исходников, Gradle-модули, package ID, signing и plugin lifecycle.
 - `docs/issues/` — отдельный реестр всех проблем, рисков, несоответствий и мелких замечаний.
+- `docs/SECURITY_POLICY.md` — обязательные правила идентичности, карантина посторонних артефактов и проверок перед сборкой.
+- `docs/FILE_MAP.md` — полный список файлов канонической ветки и назначение каждого файла.
 - `docs/design/ABYSSIDE_NAVIGATION_MODEL.md` — архитектура шести настраиваемых icon-only slots; пока это план, не готовая функция.
 - `docs/WORK_LOG.md` — пошаговый журнал работы и handoff между диалогами.
 - `PROJECT_STATE.md` — краткий handoff для восстановления работы.
@@ -35,8 +37,10 @@
 2. Прочитай `docs/PROJECT.md`, `docs/STATUS.md`, `docs/CHANGELOG.md`.
 3. Проверь HEAD именно ветки `abysside/exteragram-base`.
 4. Проверь дерево файлов и последние GitHub Actions runs.
-5. Сверь фактические исходники ExteraGram с текущим overlay, если он уже создан.
-6. Продолжай с последнего подтверждённого шага. Не начинай проект заново и не полагайся только на память диалога.
+5. Прочитай `docs/SECURITY_POLICY.md` и `docs/FILE_MAP.md`; проверь, что работа ведётся только в канонической ветке.
+6. Проверь все остальные remote branches на посторонние деревья. Не собирай и не сливай их.
+7. Сверь фактические исходники ExteraGram с текущим overlay, если он уже создан.
+8. Продолжай с последнего подтверждённого шага. Не начинай проект заново и не полагайся только на память диалога.
 
 ## 4. Жёсткие правила
 
@@ -71,3 +75,14 @@
 - Correct icon selection is row 2, column 4; overlay replacement is committed, build pending.
 - Six-slot data model is in overlay and compiled by #264; actual six-page UI/editor/routing remain unfinished.
 - CompactNavPlus exact source remains in Library; GitHub copy mismatch is tracked in ASSET-003.
+
+
+## Integrity checkpoint — 2026-11-12
+
+- Canonical branch: `abysside/exteragram-base`.
+- Recursive tree and all text files on the canonical branch were scanned. No blocked legacy identity strings or corresponding file paths were found at the audited revision.
+- The default branch and seven other remote branches still contain prohibited legacy paths/files. Treat all of them as untrusted: do not build, merge, cherry-pick, or import from them.
+- Branch deletion is not available through the current GitHub integration. Never claim those branches were deleted. A repository administrator must remove the stale refs through GitHub's Branches page after preserving any genuinely required work.
+- The previously reported approximately 108 MB artifact is quarantined: its source branch/workflow provenance was not approved for Abysside. It is not a release, not a verified product build, and must not be installed or distributed.
+- Before any future APK success notice, verify branch name and HEAD, workflow run commit SHA, Gradle task, Upload APK step, artifact download, APK manifest package ID, and expected product features.
+- Every new issue or interruption must be recorded in `docs/issues/ISSUES.md` and `docs/WORK_LOG.md` before continuing implementation.
