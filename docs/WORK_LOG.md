@@ -180,3 +180,14 @@
 - Updated `docs/START_HERE.md` and `docs/FILE_MAP.md` to point to and inventory the archive.
 - No Android source code or build workflow was changed; no APK build was started.
 - Current branch list after owner action: canonical branch plus two temporary archive branches. Both temporary branches can be deleted after the user confirms the archive is sufficient.
+
+## 2026-11-12 — новый аудит кода, CI и исправление hash drift
+
+- Повторно проверены каноническая ветка, актуальное дерево, patcher, overlay Java-классы, workflow, issue register и навигационная архитектура.
+- Live branch listing: одна ветка `abysside/exteragram-base`; recursive tree 76 entries, truncated=false.
+- Важное исправление старой документации: overlay уже содержит `AbyssideNavigationAction.java` и `AbyssideNavigationConfig.java`; patcher переносит их в pinned upstream. Они задают action registry и хранение шести уникальных слотов, но не создают видимую панель/editor/routing.
+- Run #264 (`43058516454`) реально прошёл guarded patcher, Gradle ARM64 `assembleArm64Debug` и upload artifact ID `13873900908`; log confirms `BUILD SUCCESSFUL in 8m 56s`. Установка/запуск на устройстве не проверены.
+- Runs #265 и #266 упали до Gradle на stale expected SHA-256 config source. Run #266 log подтвердил actual hash `d442fa601c91d22ef46282a63e463e56437c4218bc77e5dc16dc692900901e46` против старой константы patcher.
+- Обновлена константа в `custom/apply_abysside_patches.py`, commit `0e45734d782d6250422b9a6f99e9b878fc397e29`; run #267 (`43263306114`) выполняется. Создана ISSUE-0028. Исправление пока ожидает CI подтверждения.
+- Новый просмотр upstream MainTabsActivity выявил ключевое ограничение: шесть GlassTabView создаются, но indexToPosition() связывает пары вкладок с одними и теми же ViewPager destinations. Простая перестановка иконок не создаст шесть независимых страниц. Нужен action dispatcher и отдельный route/state design; extra routes должны сохранять штатный fragment stack, account switching и нижнюю панель без разрушения lifecycle.
+- Следующий этап — дождаться #267, затем сделать минимальный безопасный vertical slice для реального UI/routing. Не расширять feature scope и не менять package ID до решения Firebase config.
