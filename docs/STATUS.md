@@ -120,7 +120,7 @@
 
 ## Integrity recovery status — 2026-11-12
 
-<badge>Current working branch only</badge>
+**Current working branch only**
 
 - Canonical branch: `abysside/exteragram-base`.
 - Recursive tree and all text files on this branch were scanned. No prohibited legacy identity strings or matching legacy paths were found at the audited HEAD.
