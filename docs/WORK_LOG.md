@@ -167,3 +167,16 @@
 - Added ISSUE-0027 to `docs/issues/ISSUES.md`; this issue remains open until stale remote refs are removed and the release provenance gate is enforced.
 - No Android source code was changed. No new Android build was started. No APK is being presented as ready.
 - Next: remove stale remote refs via GitHub Branches UI after preserving any unique required work; then audit the canonical workflow's package ID and implement the next Abysside feature from the documented roadmap. Update this journal and ISSUE-0027 with every result.
+
+
+## 2026-11-12 — consolidate all recovered project information
+
+- Confirmed GitHub default branch is `abysside/exteragram-base`; `main` has been removed by the repository owner.
+- Recovered project requirements, engineering audits, issue/work logs, handoff notes, plugin audits, source/license warnings and a preview image from the two temporary branches.
+- Created the single archive folder `docs/exteragram/` with a navigation index, consolidated current-use summaries, full historical snapshots under `docs/exteragram/recovered/`, and a reference-only image under `docs/exteragram/reference-assets/`.
+- Preserved the recovered 14,811-byte WebP atlas byte-for-byte (Git blob SHA `edd33103df08171da7fe56a7b8f18e044a726f88`). It is not an active app resource.
+- Preserved full issue log, work log, two UI-spec snapshots, composer audit, plugin audit, resume/handoff, identity migration and third-party notices. Legacy identity labels were neutralized in these historical copies; historical records are explicitly marked as non-current and not proof of implementation.
+- Existing original plugin reference files remain in `assets/references/`; the archive documents their separate roles and porting risks.
+- Updated `docs/START_HERE.md` and `docs/FILE_MAP.md` to point to and inventory the archive.
+- No Android source code or build workflow was changed; no APK build was started.
+- Current branch list after owner action: canonical branch plus two temporary archive branches. Both temporary branches can be deleted after the user confirms the archive is sufficient.
