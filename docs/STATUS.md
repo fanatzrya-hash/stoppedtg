@@ -150,3 +150,13 @@ At the time of this initial audit, stale remote branches remained. The repositor
 - The old statements in this document about seven stale branches, two remaining archive branches, or branch deletion being blocked are obsolete and superseded by this live check.
 - APK/package status remains unchanged: the verified branded baseline APK uses `com.exteragram.messenger`; target package `com.abysside.messenger` is not yet achieved. No new APK build or device test was performed in this cleanup verification.
 - Next work: reconcile any remaining historical documentation drift, then resume implementation from the current verified source/CI state. Do not start a build merely for repository cleanup.
+
+## Актуальная инженерная сверка — 2026-11-12 (заменяет устаревшие checkpoint выше)
+
+- Live HEAD после исправления patcher: `0e45734d782d6250422b9a6f99e9b878fc397e29` (документальные коммиты могут идти поверх него).
+- Единственная remote branch: `abysside/exteragram-base`; recursive tree последнего проверенного HEAD: 76 entries, не truncated.
+- Фактическое содержимое overlay: выбранная WebP-иконка + `AbyssideNavigationAction.java` + `AbyssideNavigationConfig.java`. Эти Java-классы реально копируются guarded patcher-ом в upstream source.
+- Run #264 (`43058516454`) прошёл patcher, Gradle ARM64 `assembleArm64Debug` и artifact upload. Это подтверждает компиляцию action/config model и icon-only API, но не готовый UI, routing или device install.
+- Runs #265 (`43061326109`) и #266 (`43061831524`) завершились failure на patcher до Gradle из-за stale SHA-256 для NavigationConfig. Исправлено в commit `0e45734d782d6250422b9a6f99e9b878fc397e29`; run #267 (`43263306114`) запущен и на момент записи выполняется. Не считать исправление проверенным до завершения.
+- Следующие приоритеты: (1) подтвердить #267; (2) реализовать/проверить UI и маршрутизацию шести действий, сохранив native ViewPager lifecycle, blur, insets и account switching; (3) отдельно разблокировать package ID `com.abysside.messenger` через Firebase registration/config или обоснованный Firebase-disabled debug вариант; (4) только затем готовить release signing.
+- Важно: предыдущие фразы в этом файле, где говорится, что overlay содержит только WebP или что первым шагом остаётся удаление веток, устарели и заменены этой сверкой. Установка на физическом устройстве всё ещё не подтверждена.
