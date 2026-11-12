@@ -116,3 +116,24 @@
 - Run #265 `43061326109` queued на SHA `54e326cd6ad22c80a855f15ed058fa45095d2b37`; ожидается Android compile и artifact upload. Не делать новые commits в custom/** пока run #265 не завершится.
 - Light Dialog Cards archive verified: 16,104 bytes, blob SHA `1d93cb6baa43c6598c4e8fdcc384db62fc3812d1`; source SHA `0d4cd4a608bc6e9b6aab35f3ae25e6b3f89149a32f9cfba5b677e4bdfff181e5`.
 - CompactNavPlus mismatch remains open: Library original is authoritative; current repo copy is an alternate and not byte-identical. Do not use it as exact source.
+
+
+## Integrity recovery status — 2026-11-12
+
+<badge>Current working branch only</badge>
+
+- Canonical branch: `abysside/exteragram-base`.
+- Recursive tree and all text files on this branch were scanned. No prohibited legacy identity strings or matching legacy paths were found at the audited HEAD.
+- Default branch plus seven other remote branches still contain prohibited legacy paths/files/workflows. They are untrusted and must not be used. See ISSUE-0027.
+- Deleting remote branch refs is not supported by the available GitHub integration. Do not claim full repository cleanup. Administrator deletion through GitHub is still required.
+- The previously reported approximately 108 MB artifact is quarantined. It is not a verified Abysside APK and must not be installed or distributed.
+- No new Android build was started in this audit. No new APK is ready.
+- Added `docs/SECURITY_POLICY.md` and `docs/FILE_MAP.md`; updated `docs/START_HERE.md`, `README.md`, `docs/issues/ISSUES.md`, `docs/WORK_LOG.md`, and `docs/CHANGELOG.md`.
+
+## Current implementation checkpoint
+
+- Confirmed product: Abysside — عيون الهاوية.
+- Platform source: official ExteraGram only.
+- Target application ID: `com.abysside.messenger`; any APK with a different manifest ID is not a release-ready Abysside package.
+- Current CI workflow is a branded baseline build, not proof that the full product or requested features are implemented.
+- Next priority: finish repository ref cleanup; then verify the actual manifest/package ID and workflow provenance before feature work or any build-success claim.
