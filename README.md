@@ -13,7 +13,7 @@ Abysside — отдельный Android-клиент на единственно
 - Владелец/репозиторий: `fanatzrya-hash/stoppedtg`
 - Рабочая ветка: `abysside/exteragram-base`
 - Единственная исходная платформа: [ExteraGram](https://github.com/thebadinteger/exteraGram)
-- Application ID: `com.abysside.messenger`
+- Target application ID: `com.abysside.messenger` (not yet present in the verified baseline APK; current verified APK still uses `com.exteragram.messenger`).
 - Арабское имя приложения: `عيون الهاوية`
 
 ## Папки проекта
