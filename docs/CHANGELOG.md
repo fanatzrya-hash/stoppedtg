@@ -259,3 +259,10 @@
 - Added ISSUE-0027: the canonical branch is clean, but the default branch and seven other remote refs still contain prohibited legacy files. Branch deletion is not available through the current integration; no deletion is claimed.
 - The previously reported approximately 108 MB artifact is quarantined and is not accepted as an Abysside release because branch/workflow provenance and APK identity were not verified.
 - No Android source changes or new build were made in this checkpoint.
+
+
+## 2026-11-12 — recovered project archive
+
+- Consolidated project specifications, engineering audits, issue/build history, plugin reference audits, compliance notes and recovered image into `docs/exteragram/`.
+- Added full historical snapshots under `docs/exteragram/recovered/`; marked them historical and neutralized retired identity labels.
+- Updated START_HERE and FILE_MAP. No Android source or build workflow changes.
