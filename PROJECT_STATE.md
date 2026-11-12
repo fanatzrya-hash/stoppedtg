@@ -146,3 +146,19 @@ The authoritative uploaded source is Library ID file_00000000b4ac824384646f0840b
 - Icon-only patch now clears hidden label text, preserves later label updates and restores normal layout; compile pending run #265.
 - Six-slot action/config model is compiled by run #264, but UI editor, six ViewPager pages and action routing are not implemented.
 - CompactNavPlus authoritative original remains in Library ID `file_00000000b4ac824384646f0840bd22fb`; exact GitHub archive pending due mismatch with existing repository copy.
+
+
+## 2026-11-12 — mandatory project integrity handoff
+
+- Product: Abysside — عيون الهاوية.
+- Official platform: ExteraGram only.
+- Repository: `fanatzrya-hash/stoppedtg`.
+- Canonical working branch: `abysside/exteragram-base`.
+- Target package ID: `com.abysside.messenger`.
+- Read first: `docs/START_HERE.md`, `docs/SECURITY_POLICY.md`, `docs/FILE_MAP.md`, `docs/PROJECT.md`, `docs/STATUS.md`, `docs/issues/ISSUES.md`, `docs/WORK_LOG.md`.
+- Canonical branch recursive tree and all text files were scanned: no prohibited legacy names/paths found on that branch at audit time.
+- Default branch and seven other remote refs still contain prohibited legacy files. ISSUE-0027 tracks this P0. Available GitHub integration cannot delete refs; do not claim they were removed and do not use those branches.
+- Previous approximately 108 MB artifact is quarantined, provenance/package ID unverified; not an Abysside release.
+- No Android build was started during this audit. Do not send an APK success notice without branch+commit+workflow+artifact+manifest verification.
+- Last documentation checkpoint commits: SECURITY_POLICY `ea0e12378f05fd0a6450425b2a646926b88bfe63`; FILE_MAP `ff6477e5576e72282fe8b52f73c44c0ae8f67eca`; START_HERE `20fc226c7ffdc546ced8dac00df910f4f0dbcf31`; README `7b4b295c9477017d450ae995dca156b241cb925d`; ISSUE_LOG `9a009d271f80ccaf9a438545b98f54cdf460eeaa`; WORK_LOG `0500375f697663715d31c7af7fe014067d44fbfa`; CHANGELOG `066a664bbb4ec5c70cd2fb6575cbf6742e89a1be`; STATUS `9a78d8c3aeb9cfdbaf09c0d6f49e39e87202ac48` (then markdown label correction).
+- Next: remove untrusted remote branch refs through GitHub after reviewing unique work; then proceed from the current navigation implementation checkpoint and update the issue/work logs on every step.
