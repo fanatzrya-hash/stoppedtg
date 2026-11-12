@@ -30,6 +30,7 @@
 - `custom/apply_abysside_patches.py` — существующий guarded-patcher для первого branding layer: Arabic label и launcher icon. Он закреплён за ExteraGram 12.10.6 commit `1ef789d2b3098d35f361988b86286bdfa3299dab`.
 - `.github/workflows/build-android.yml` — единственная основная сборка.
 - `assets/branding/` и `assets/references/` — изображения, оригиналы и технические референсы.
+- `docs/exteragram/` — единый архив всей полезной информации, восстановленной из временных веток: требования, инженерные аудиты, журнал ошибок/сборок, аудиты плагинов и сохранённый визуальный reference asset. Перед удалением временных веток сверять, что нужные материалы уже есть в этой папке.
 
 ## 3. Обязательный порядок при каждом новом чате
 
@@ -76,6 +77,13 @@
 - Six-slot data model is in overlay and compiled by #264; actual six-page UI/editor/routing remain unfinished.
 - CompactNavPlus exact source remains in Library; GitHub copy mismatch is tracked in ASSET-003.
 
+
+## Recovered project archive — 2026-11-12
+
+- Consolidated the useful requirements, engineering findings, composer/account-security audits, plugin reference findings, historical build/issue records and one recovered image into `docs/exteragram/`.
+- The original supplied plugin reference files remain in `assets/references/`; the archive documents how they differ and how to port them safely.
+- The recovered image is stored under `docs/exteragram/reference-assets/` and is reference-only, not an active app resource.
+- The temporary source branches can be deleted only after the user confirms this archive is sufficient. Do not copy old source overlays or workflows from those branches.
 
 ## Integrity checkpoint — 2026-11-12
 
