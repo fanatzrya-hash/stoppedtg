@@ -148,6 +148,5 @@ At the time of this initial audit, stale remote branches remained. The repositor
 - Recursive tree fetched from the live canonical HEAD: 76 entries, not truncated; 51 tracked file paths.
 - The recovered project information from the two temporary branches is retained under `docs/exteragram/` (including full historical documents and one reference-only image). Historical copies are not current implementation status.
 - The old statements in this document about seven stale branches, two remaining archive branches, or branch deletion being blocked are obsolete and superseded by this live check.
-- Latest verified repository HEAD at this checkpoint: `2ec324ee6de813736c7567988bed3a8dddb25009`.
 - APK/package status remains unchanged: the verified branded baseline APK uses `com.exteragram.messenger`; target package `com.abysside.messenger` is not yet achieved. No new APK build or device test was performed in this cleanup verification.
 - Next work: reconcile any remaining historical documentation drift, then resume implementation from the current verified source/CI state. Do not start a build merely for repository cleanup.
