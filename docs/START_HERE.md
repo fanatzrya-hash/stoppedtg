@@ -85,3 +85,12 @@
 - Do not repeat the old branch cleanup instructions below; this checkpoint supersedes all earlier cleanup notes.
 - The recovered historical documents are not current implementation status. Root `docs/STATUS.md`, `docs/PROJECT.md`, `docs/WORK_LOG.md` and `docs/issues/ISSUES.md` remain authoritative for current state.
 - No APK is considered a separate Abysside install until its manifest package ID is verified as `com.abysside.messenger`.
+
+## Current continuation checkpoint — 2026-11-12
+
+- Canonical branch and only remote branch: `abysside/exteragram-base`.
+- Read the latest section at the end of `docs/STATUS.md` before relying on older checkpoints; some older text says overlay contains only WebP, which is no longer true.
+- Current overlay includes the navigation action enum and six-slot config model, plus icon resource. These classes compile in run #264; they do not implement visible UI/editor/routing.
+- Run #264 succeeded through Gradle ARM64 assemble and artifact upload. Runs #265/#266 failed before Gradle because the patcher had a stale expected SHA for NavigationConfig. Fixed in commit `0e45734d782d6250422b9a6f99e9b878fc397e29`; run #267 is the validation run and must be checked before further code changes.
+- Keep package ID `com.abysside.messenger` as a release gate; no Firebase app config is currently available. Do not relabel a `com.exteragram.messenger` APK as a separate Abysside install.
+- Preserve the original navigation lifecycle. The upstream six visual tab views share ViewPager destinations; do not implement six actions by blindly remapping indexes.
