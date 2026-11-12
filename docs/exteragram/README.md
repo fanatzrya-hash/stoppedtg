@@ -17,6 +17,7 @@ This folder consolidates useful project knowledge recovered from two temporary d
 - [Plugin and visual reference audits](PLUGIN_REFERENCE_AUDITS.md)
 - [Build and issue history](BUILD_AND_ISSUE_HISTORY.md)
 - [Recovered assets](ASSET_CATALOG.md)
+- [Third-party and license notes](THIRD_PARTY_AND_LICENSE_NOTES.md)
 
 ## Recovered source snapshots
 
