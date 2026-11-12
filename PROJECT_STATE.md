@@ -171,3 +171,12 @@ The authoritative uploaded source is Library ID file_00000000b4ac824384646f0840b
 - Live recursive tree at the verification checkpoint had 76 entries (including tree nodes), not truncated, and 51 tracked files.
 - The current verified branded baseline APK still uses `com.exteragram.messenger`; target `com.abysside.messenger` remains outstanding. No new build/device test was run during cleanup.
 - Old cleanup notes earlier in this handoff are superseded by this section. Continue only on the single canonical branch.
+
+## Актуальное состояние на 2026-11-12 — supersedes older implementation claims
+
+- Overlay содержит WebP, `AbyssideNavigationAction.java` и `AbyssideNavigationConfig.java`; это action registry и модель хранения шести уникальных слотов. Они не являются готовой панелью, экраном редактирования или маршрутизацией.
+- Run #264 (`43058516454`) подтвердил успешный patcher + Gradle ARM64 assemble + artifact upload на commit `d428da4792e194ef67ba54cfed316071f4d63fd5`. APK package ID остался `com.exteragram.messenger`; физическое устройство не тестировалось.
+- Runs #265/#266 упали до Gradle из-за hash mismatch для navigation config; исправление patcher сохранено commit `0e45734d782d6250422b9a6f99e9b878fc397e29`; run #267 (`43263306114`) ожидает CI подтверждения.
+- Навигационная реализация требует не только icon-only views: текущий upstream `indexToPosition()` объединяет несколько визуальных tabs в одни ViewPager pages. Сначала нужен безопасный dispatcher/routing plan с сохранением штатных lifecycle, blur, insets и account switching.
+- Целевой package `com.abysside.messenger` по-прежнему заблокирован отсутствующей Firebase app config. Собственный release signing также не настроен.
+- Не использовать старые утверждения в предыдущих секциях о том, что overlay не содержит Java source вообще, или что удаление старых веток ещё не выполнено: эти сведения устарели. Актуальный журнал — `docs/STATUS.md`, проблемы — `docs/issues/ISSUES.md`.
