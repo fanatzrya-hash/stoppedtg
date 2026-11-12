@@ -168,6 +168,6 @@ The authoritative uploaded source is Library ID file_00000000b4ac824384646f0840b
 
 - Verified branch listing: exactly one branch remains, `abysside/exteragram-base`; it is the default branch. The former default and two temporary archive branches are deleted.
 - All useful project notes recovered from the temporary branches are stored in `docs/exteragram/`; historical copies are clearly marked and are not current implementation status.
-- Live recursive tree at verified HEAD `67c481a2764810cdc4385347b732b164295af09e` had 76 entries (including tree nodes), not truncated, and 50 tracked files.
+- Live recursive tree at verified HEAD `2ec324ee6de813736c7567988bed3a8dddb25009` had 76 entries (including tree nodes), not truncated, and 51 tracked files.
 - The current verified branded baseline APK still uses `com.exteragram.messenger`; target `com.abysside.messenger` remains outstanding. No new build/device test was run during cleanup.
 - Old cleanup notes earlier in this handoff are superseded by this section. Continue only on the single canonical branch.
