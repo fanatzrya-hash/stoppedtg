@@ -137,3 +137,13 @@
 - Target application ID: `com.abysside.messenger`; any APK with a different manifest ID is not a release-ready Abysside package.
 - Current CI workflow is a branded baseline build, not proof that the full product or requested features are implemented.
 - Next priority: finish repository ref cleanup; then verify the actual manifest/package ID and workflow provenance before feature work or any build-success claim.
+
+
+## Archive consolidation update — 2026-11-12
+
+- The repository owner switched the default branch to `abysside/exteragram-base` and removed `main`.
+- All reviewed project requirements, engineering findings, historical issue/work logs, UI specs, plugin audits, compliance notes and the recovered preview image have been consolidated under `docs/exteragram/`.
+- Full historical documents are retained under `docs/exteragram/recovered/`; these are evidence/history only, not current status or approved source code.
+- The archive index is `docs/exteragram/README.md`. The active continuation instructions and file map link to it.
+- Two temporary source branches remain solely as the original recovery sources. The user may delete them after confirming the archive is sufficient.
+- No Android source change, build workflow change or new APK build occurred during this archive operation.
