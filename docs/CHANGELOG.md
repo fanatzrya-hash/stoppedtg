@@ -266,3 +266,10 @@
 - Consolidated project specifications, engineering audits, issue/build history, plugin reference audits, compliance notes and recovered image into `docs/exteragram/`.
 - Added full historical snapshots under `docs/exteragram/recovered/`; marked them historical and neutralized retired identity labels.
 - Updated START_HERE and FILE_MAP. No Android source or build workflow changes.
+
+## 2026-11-12 — исправлена рассинхронизация навигационного overlay
+
+- Повторная проверка подтвердила, что action registry и six-slot config уже присутствуют в overlay и компилировались в run #264; ранее встречавшиеся формулировки «overlay содержит только WebP» больше неактуальны.
+- Runs #265/#266 остановились до Gradle из-за неверной ожидаемой SHA-256 суммы config source. Константа в guarded patcher обновлена на фактический hash; commit `0e45734d782d6250422b9a6f99e9b878fc397e29`.
+- Run #267 запущен для проверки исправления. До его завершения нет нового подтверждённого APK.
+- Создана ISSUE-0028; детали, логи и критерии закрытия записаны в `docs/issues/ISSUES.md`.
