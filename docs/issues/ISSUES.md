@@ -35,6 +35,7 @@
 | ISSUE-0025 | P2 | D8/R8 выдаёт массовые предупреждения Kotlin metadata | Подтверждено non-blocking: run 42892227821 success |
 | ISSUE-0026 | P3 | Название upload step не соответствует branded artifact | Обнаружено; исправить в следующем workflow update |
 | ISSUE-0027 | P0 | Загрязнённые remote branches и неподтверждённый APK artifact | Каноническая ветка проверена; остальные refs в карантине, удаление refs заблокировано отсутствием API |
+| ISSUE-0028 | P1 | Patcher / navigation source integrity | Исправлено в коде; CI #267 выполняется |
 
 ---
 
@@ -419,3 +420,14 @@
 - Project information recovered from the two temporary branches is preserved under `docs/exteragram/`.
 - **Remote branch cleanup portion: closed — live branch listing verified.**
 - **Unverified ~108 MB artifact portion: remains quarantined** until provenance/package/feature checks can be completed. Do not distribute or install it.
+
+
+## ISSUE-0028 — рассинхронизация SHA-256 navigation config в guarded patcher
+
+- Дата обнаружения: 2026-11-12.
+- Приоритет: P1 для CI; не влияет на APK, уже собранный run #264.
+- Область: `custom/apply_abysside_patches.py`, `custom/overlay/TMessagesProj/src/main/java/org/telegram/ui/Components/abysside/AbyssideNavigationConfig.java`.
+- Наблюдение: run #266 (`43061831524`, commit `16abfc462bf378a70ccb67677662c74762ead86e`) остановился на шаге guarded patcher до JDK/Gradle. Лог показал ожидаемую SHA `1c87ddab17e7cae90296e9769e5065f2545a29f86a00f0b35dddd7fd38ad306c` против фактической `d442fa601c91d22ef46282a63e463e56437c4218bc77e5dc16dc692900901e46` для config source.
+- Повторная проверка run #264 (`43058516454`) подтвердила, что overlay с action/config model, icon-only API и типами иконок прошёл patcher, Gradle `assembleArm64Debug` и upload APK: `BUILD SUCCESSFUL in 8m 56s`. Artifact ID `13873900908`; это compile validation модели и API, не готовая панель и не отдельный package ID.
+- Исправление: commit `0e45734d782d6250422b9a6f99e9b878fc397e29` синхронизировал ожидаемую SHA-256 с фактическим содержимым config source. Новый CI run #267 (`43263306114`) выполняется; до его завершения исправление не считать проверенным.
+- Статус: кодовая причина исправлена; ожидается подтверждение run #267. Если он пройдёт, проверить patcher, Gradle и artifact; если нет — разобрать следующий конкретный лог до изменения исходников.
