@@ -132,7 +132,7 @@
 - `docs/CHANGELOG.md` — хронология.
 - `docs/features/` — функции и roadmap.
 - `custom/overlay/` — собственные изменения для проверенной версии ExteraGram.
-- `custom/apply_abysside_patches.py` — будущий guarded-патчер; не создавать до source audit.
+- `custom/apply_abysside_patches.py` — существующий guarded-патчер branding layer; сверять его реальное поведение с текущим файлом и CI.
 - `.github/workflows/build-android.yml` — контрольная сборка ExteraGram.
 - `assets/branding/` — фирменные материалы.
 - `assets/references/` — оригинальные технические референсы.
