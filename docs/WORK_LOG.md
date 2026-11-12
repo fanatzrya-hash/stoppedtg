@@ -152,3 +152,18 @@
 - Run #265 (`43061326109`) queued on this commit. No additional custom/** commits until it completes.
 - Verified Light Dialog Cards bzip2 archive integrity; 16,104 bytes, Git blob SHA `1d93cb6baa43c6598c4e8fdcc384db62fc3812d1`.
 - CompactNavPlus exact original is still only in Library; existing repository copy differs and is classified as alternate/legacy.
+
+
+## 2026-11-12 — project integrity audit and recovery rules
+
+- Reconfirmed the only working product is **Abysside — عيون الهاوية**, based on the official ExteraGram Android source. Canonical repository: `fanatzrya-hash/stoppedtg`; canonical branch: `abysside/exteragram-base`.
+- Audited the canonical branch recursively (54 tree entries) and scanned every text file. No prohibited legacy identity strings or matching legacy paths were found in this branch at the audited HEAD.
+- Audited remote branch trees. The default branch and seven other remote branches still contain prohibited legacy paths/resources/workflows. Marked these refs untrusted in ISSUE-0027; do not build, merge, cherry-pick, or import from them.
+- The GitHub integration exposes file updates and ref updates but no branch-delete operation. No branch refs were falsely reported as deleted. Manual branch deletion by a repository administrator remains required after any needed work is preserved.
+- Quarantined the previously reported approximately 108 MB artifact. Its provenance was not verified against the canonical branch, product package ID, or feature state; it is not an Abysside release and must not be distributed or installed.
+- Added `docs/SECURITY_POLICY.md` with blocked-artifact policy and mandatory pre-build gates.
+- Added `docs/FILE_MAP.md` listing every tracked file in the canonical branch and its purpose.
+- Updated `docs/START_HERE.md` and `README.md` so every future session must read the policy/file map and verify branch provenance before work.
+- Added ISSUE-0027 to `docs/issues/ISSUES.md`; this issue remains open until stale remote refs are removed and the release provenance gate is enforced.
+- No Android source code was changed. No new Android build was started. No APK is being presented as ready.
+- Next: remove stale remote refs via GitHub Branches UI after preserving any unique required work; then audit the canonical workflow's package ID and implement the next Abysside feature from the documented roadmap. Update this journal and ISSUE-0027 with every result.
