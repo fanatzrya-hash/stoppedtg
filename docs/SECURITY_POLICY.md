@@ -41,3 +41,12 @@
 ## Recovery rule
 
 If the canonical branch, workflow, or artifact provenance is uncertain, stop before modifying code or announcing a successful build. Re-read `docs/START_HERE.md`, `docs/PROJECT.md`, `docs/STATUS.md`, `docs/issues/ISSUES.md`, `docs/WORK_LOG.md`, and this policy, then verify the live GitHub state.
+
+
+## Live branch cleanup verification — 2026-11-12
+
+- Rechecked the GitHub repository after the owner removed the temporary refs.
+- Exactly one branch remains: `abysside/exteragram-base`; it is the default branch.
+- The prior audit statements that other branches remain, or that branch deletion is unavailable, are historical and superseded by this result.
+- Recovered project knowledge is archived under `docs/exteragram/`; do not use recovered historical source snippets as current implementation without revalidation.
+- The previously quarantined APK remains unapproved until its own provenance and identity are verified.
