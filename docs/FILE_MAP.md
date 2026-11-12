@@ -2,9 +2,9 @@
 
 Audited branch: `abysside/exteragram-base`  
 Repository: `fanatzrya-hash/stoppedtg`  
-Audit date: 2026-11-12
+Audit date: 2026-11-12 (reverified after temporary branch deletion)
 
-This map describes the canonical branch only. Do not infer that a similarly named file on another branch is trusted.
+This map describes the sole remaining canonical branch. Live GitHub verification confirms no other remote branches remain.
 
 ## Root
 
