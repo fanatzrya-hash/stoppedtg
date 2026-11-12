@@ -395,21 +395,21 @@
 - Приоритет: P0 — целостность проекта и достоверность поставки.
 - Каноническая ветка: `abysside/exteragram-base`.
 - Проверка: recursive Git tree и все текстовые файлы канонической ветки проверены. На проверенном HEAD нет запрещённых старых идентификаторов или соответствующих им путей.
-- Обнаружено: default branch и семь других remote branches содержат запрещённые старые каталоги, классы, ресурсы и/или workflow-файлы. Эти refs считаются PROHIBITED / UNTRUSTED и помещены в логический карантин: не собирать, не сливать, не cherry-pick и не импортировать из них.
+- Историческое наблюдение на дату первичной проверки: default branch и семь других remote branches содержали запрещённые старые каталоги, классы, ресурсы и/или workflow-файлы. Эти refs впоследствии удалены владельцем репозитория; актуальный результат указан в финальном обновлении ниже.
 - Артефакт около 108 MB, упомянутый в предыдущем уведомлении, связан с непроверенным контекстом ветки/workflow. Не доказано, что это Abysside, его package ID и набор функций не подтверждены. Артефакт не является релизом, не распространять и не устанавливать.
 - Причина повторения: предыдущая проверка следила не за канонической веткой и не проверяла происхождение APK до объявления успеха.
 - Меры: добавлены `docs/SECURITY_POLICY.md` и `docs/FILE_MAP.md`; обновлены правила `docs/START_HERE.md` и README. Перед каждым build-success сообщением требуется проверить repository, branch, HEAD SHA, workflow commit, Gradle step, Upload APK, загруженный artifact, manifest package ID и функциональный состав.
-- Ограничение инструмента: доступная GitHub-интеграция не предоставляет операцию удаления remote branch refs. Поэтому refs не удалены и не должны считаться удалёнными. Их удаление требует GitHub Branches UI/API с правами администратора. Не переписывать их содержимое и не терять уникальные изменения без отдельного резервного аудита.
-- Статус: каноническая ветка чистая по содержимому на момент аудита; остальные refs остаются в карантине; удаление refs заблокировано.
+- На момент первичной проверки интеграция не позволяла удалить refs самостоятельно; пользователь выполнил удаление вручную. Актуальный результат подтверждён live branch listing в финальном обновлении ниже.
+- Статус: очистка remote refs закрыта; карантин ранее неподтверждённого APK остаётся открытым до отдельной проверки.
 
 
 ### ISSUE-0027 update — 2026-11-12
 
 - Default branch is now confirmed as `abysside/exteragram-base`; `main` has been removed by the repository owner.
 - Useful project records and the recovered preview image from the two temporary branches have been consolidated into `docs/exteragram/`, including full historical logs/specifications under `docs/exteragram/recovered/`.
-- The two temporary branches remain as source snapshots only. They can be deleted after user confirmation that the archive contains the needed project information.
-- The canonical branch remains the only branch approved for development. Do not import source code or workflows from the temporary branches.
-- Branch deletion through the current integration is unavailable; the user must delete the two remaining refs in GitHub Branches UI.
+- The two temporary branches have now been deleted by the user; the live GitHub branch listing contains only `abysside/exteragram-base`.
+- The canonical branch is the only branch approved for development. The recovered project knowledge is retained under `docs/exteragram/`.
+- Remote branch cleanup is complete; the unverified APK provenance check remains separate.
 
 
 ### ISSUE-0027 final update — 2026-11-12
