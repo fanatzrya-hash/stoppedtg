@@ -9,7 +9,7 @@
 - Продукт: Abysside
 - Арабское имя: `عيون الهاوية`
 - Единственная исходная платформа: ExteraGram — https://github.com/thebadinteger/exteraGram
-- Целевой package ID: `com.abysside.messenger`; фактический package ID текущего branded APK: `com.exteragram.messenger`. Переход заблокирован отсутствием Firebase app config для Abysside (ISSUE-0024).
+- Целевой package ID: `com.abysside.messenger`; фактический package ID последнего проверенного branded APK: `com.exteragram.messenger`. Отдельная установка Abysside ещё не подтверждена; Firebase app config отсутствует (ISSUE-0024).
 
 ## Порядок старта
 
@@ -162,3 +162,12 @@ The authoritative uploaded source is Library ID file_00000000b4ac824384646f0840b
 - No Android build was started during this audit. Do not send an APK success notice without branch+commit+workflow+artifact+manifest verification.
 - Last documentation checkpoint commits: SECURITY_POLICY `ea0e12378f05fd0a6450425b2a646926b88bfe63`; FILE_MAP `ff6477e5576e72282fe8b52f73c44c0ae8f67eca`; START_HERE `20fc226c7ffdc546ced8dac00df910f4f0dbcf31`; README `7b4b295c9477017d450ae995dca156b241cb925d`; ISSUE_LOG `9a009d271f80ccaf9a438545b98f54cdf460eeaa`; WORK_LOG `0500375f697663715d31c7af7fe014067d44fbfa`; CHANGELOG `066a664bbb4ec5c70cd2fb6575cbf6742e89a1be`; STATUS `9a78d8c3aeb9cfdbaf09c0d6f49e39e87202ac48` (then markdown label correction).
 - Next: remove untrusted remote branch refs through GitHub after reviewing unique work; then proceed from the current navigation implementation checkpoint and update the issue/work logs on every step.
+
+
+## Live repository state — 2026-11-12
+
+- Verified branch listing: exactly one branch remains, `abysside/exteragram-base`; it is the default branch. The former default and two temporary archive branches are deleted.
+- All useful project notes recovered from the temporary branches are stored in `docs/exteragram/`; historical copies are clearly marked and are not current implementation status.
+- Live recursive tree at verified HEAD `67c481a2764810cdc4385347b732b164295af09e` had 76 entries (including tree nodes), not truncated, and 50 tracked files.
+- The current verified branded baseline APK still uses `com.exteragram.messenger`; target `com.abysside.messenger` remains outstanding. No new build/device test was run during cleanup.
+- Old cleanup notes earlier in this handoff are superseded by this section. Continue only on the single canonical branch.
