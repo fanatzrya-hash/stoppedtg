@@ -249,3 +249,13 @@
 - Удалён лишний брендовый ресурс, не относящийся к Abysside; сохранён фирменный ресурс Abysside.
 - Зафиксировано правило: единственная исходная платформа — официальный ExteraGram; в репозитории допустимы только исходники/ресурсы ExteraGram, собственные функции и оформление Abysside, документация и проверенные референсы, необходимые для разработки под ExteraGram.
 - Не удалять пользовательские требования, референсы и историю решений только из-за того, что функции ещё не реализованы.
+
+
+## 2026-11-12 — canonical identity and repository integrity checkpoint
+
+- Added `docs/SECURITY_POLICY.md` defining the canonical product identity, prohibited-artifact quarantine, and pre-build verification gates.
+- Added `docs/FILE_MAP.md` documenting all tracked files in the canonical branch.
+- Updated `docs/START_HERE.md` and `README.md` to require integrity checks and use the file map before continuing work.
+- Added ISSUE-0027: the canonical branch is clean, but the default branch and seven other remote refs still contain prohibited legacy files. Branch deletion is not available through the current integration; no deletion is claimed.
+- The previously reported approximately 108 MB artifact is quarantined and is not accepted as an Abysside release because branch/workflow provenance and APK identity were not verified.
+- No Android source changes or new build were made in this checkpoint.
