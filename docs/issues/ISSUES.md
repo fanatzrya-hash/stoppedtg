@@ -34,6 +34,7 @@
 | ISSUE-0024 | P1 | Для отдельного package ID отсутствует Firebase app config Abysside | Обнаружено |
 | ISSUE-0025 | P2 | D8/R8 выдаёт массовые предупреждения Kotlin metadata | Подтверждено non-blocking: run 42892227821 success |
 | ISSUE-0026 | P3 | Название upload step не соответствует branded artifact | Обнаружено; исправить в следующем workflow update |
+| ISSUE-0027 | P0 | Загрязнённые remote branches и неподтверждённый APK artifact | Каноническая ветка проверена; остальные refs в карантине, удаление refs заблокировано отсутствием API |
 
 ---
 
@@ -386,3 +387,17 @@
 - NAV-004: patcher now adds saved-label/iconOnly state; `setText` updates saved label while icon-only, `setIconOnly` clears measured text, hides label and centers image/avatar, false restores label and normal layout. Status: source patch committed, compile pending run #265.
 - NAV-005: default action selection must prioritize Feed over Contacts because native tab visibility gives Feed precedence. Config corrected; run #265 will compile it.
 - ASSET-003 remains open: uploaded CompactNavPlus file differs from existing GitHub copy; original remains in Library, exact repository archive still pending.
+
+
+## ISSUE-0027 — загрязнённые remote branches и неподтверждённый APK artifact
+
+- Дата: 2026-11-12.
+- Приоритет: P0 — целостность проекта и достоверность поставки.
+- Каноническая ветка: `abysside/exteragram-base`.
+- Проверка: recursive Git tree и все текстовые файлы канонической ветки проверены. На проверенном HEAD нет запрещённых старых идентификаторов или соответствующих им путей.
+- Обнаружено: default branch и семь других remote branches содержат запрещённые старые каталоги, классы, ресурсы и/или workflow-файлы. Эти refs считаются PROHIBITED / UNTRUSTED и помещены в логический карантин: не собирать, не сливать, не cherry-pick и не импортировать из них.
+- Артефакт около 108 MB, упомянутый в предыдущем уведомлении, связан с непроверенным контекстом ветки/workflow. Не доказано, что это Abysside, его package ID и набор функций не подтверждены. Артефакт не является релизом, не распространять и не устанавливать.
+- Причина повторения: предыдущая проверка следила не за канонической веткой и не проверяла происхождение APK до объявления успеха.
+- Меры: добавлены `docs/SECURITY_POLICY.md` и `docs/FILE_MAP.md`; обновлены правила `docs/START_HERE.md` и README. Перед каждым build-success сообщением требуется проверить repository, branch, HEAD SHA, workflow commit, Gradle step, Upload APK, загруженный artifact, manifest package ID и функциональный состав.
+- Ограничение инструмента: доступная GitHub-интеграция не предоставляет операцию удаления remote branch refs. Поэтому refs не удалены и не должны считаться удалёнными. Их удаление требует GitHub Branches UI/API с правами администратора. Не переписывать их содержимое и не терять уникальные изменения без отдельного резервного аудита.
+- Статус: каноническая ветка чистая по содержимому на момент аудита; остальные refs остаются в карантине; удаление refs заблокировано.
