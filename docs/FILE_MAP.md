@@ -72,6 +72,21 @@ This map describes the canonical branch only. Do not infer that a similarly name
 | `docs/exteragram/THIRD_PARTY_AND_LICENSE_NOTES.md` | Recovered source provenance, plugin permission and release compliance warnings. |
 | `docs/exteragram/reference-assets/eye-avatar-atlas.webp` | Recovered 41-eye preview atlas; reference-only, not packaged in the app. |
 
+
+### Full historical documents under `docs/exteragram/recovered/`
+
+| Path | Purpose |
+|---|---|
+| `RECOVERED_ISSUE_LOG.md` | Full historical issue register, fixes, evidence and unresolved acceptance checks. |
+| `RECOVERED_WORK_LOG.md` | Full chronological work log recovered from the temporary development snapshot. |
+| `RECOVERED_UI_SPEC_FULL.md` | Full historical Abysside UI/feature acceptance specification. |
+| `RECOVERED_SECOND_UI_SPEC_SNAPSHOT.md` | Second UI specification snapshot, retained to preserve differences between revisions. |
+| `RECOVERED_COMPOSER_AUDIT.md` | Full native composer hierarchy, gesture-state audit and acceptance checklist. |
+| `RECOVERED_LIGHT_DIALOG_CARDS_AUDIT.md` | Full dialog-card plugin source audit and native-port risks. |
+| `RECOVERED_RESUME.md` | Historical handoff and continuation notes; superseded by current root handoff docs. |
+| `RECOVERED_IDENTITY_MIGRATION.md` | Historical migration checklist and source-provenance distinctions. |
+| `RECOVERED_THIRD_PARTY_NOTICES.md` | Historical third-party license and attribution notes. |
+
 ## Current implementation inventory
 
 - Build workflow and branding patcher exist.
