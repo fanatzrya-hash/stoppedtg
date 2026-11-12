@@ -147,3 +147,15 @@
 - The archive index is `docs/exteragram/README.md`. The active continuation instructions and file map link to it.
 - Two temporary source branches remain solely as the original recovery sources. The user may delete them after confirming the archive is sufficient.
 - No Android source change, build workflow change or new APK build occurred during this archive operation.
+
+
+## Live repository verification — 2026-11-12 (supersedes earlier cleanup status)
+
+- GitHub API rechecked after the user's deletion: exactly one remote branch exists, `abysside/exteragram-base`; it is also the repository default branch.
+- `main`, `abysside/identity-cleanup` and `abysside/plugin-imports` are no longer present in the branch listing.
+- Recursive tree fetched from the live canonical HEAD: 76 entries, not truncated; 50 tracked file paths.
+- The recovered project information from the two temporary branches is retained under `docs/exteragram/` (including full historical documents and one reference-only image). Historical copies are not current implementation status.
+- The old statements in this document about seven stale branches, two remaining archive branches, or branch deletion being blocked are obsolete and superseded by this live check.
+- Latest verified repository HEAD at this checkpoint: `67c481a2764810cdc4385347b732b164295af09e`.
+- APK/package status remains unchanged: the verified branded baseline APK uses `com.exteragram.messenger`; target package `com.abysside.messenger` is not yet achieved. No new APK build or device test was performed in this cleanup verification.
+- Next work: reconcile any remaining historical documentation drift, then resume implementation from the current verified source/CI state. Do not start a build merely for repository cleanup.
