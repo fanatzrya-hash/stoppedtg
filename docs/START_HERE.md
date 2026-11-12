@@ -7,8 +7,8 @@
 - Продукт: **Abysside**.
 - Арабское название: **عيون الهاوية**.
 - Единственная исходная платформа: **ExteraGram** — https://github.com/thebadinteger/exteraGram
-- Android package: `com.abysside.messenger`.
-- Это отдельное приложение со своими данными, устанавливаемое рядом с оригинальным приложением.
+- Целевой Android package: `com.abysside.messenger`.
+- В последнем проверенном branded baseline APK фактический package пока `com.exteragram.messenger`; отдельная установка рядом с оригиналом ещё не подтверждена.
 - Не подключать и не использовать исходники других Telegram-клиентов.
 
 ## 2. Единственный источник проектной памяти
@@ -30,7 +30,7 @@
 - `custom/apply_abysside_patches.py` — существующий guarded-patcher для первого branding layer: Arabic label и launcher icon. Он закреплён за ExteraGram 12.10.6 commit `1ef789d2b3098d35f361988b86286bdfa3299dab`.
 - `.github/workflows/build-android.yml` — единственная основная сборка.
 - `assets/branding/` и `assets/references/` — изображения, оригиналы и технические референсы.
-- `docs/exteragram/` — единый архив всей полезной информации, восстановленной из временных веток: требования, инженерные аудиты, журнал ошибок/сборок, аудиты плагинов и сохранённый визуальный reference asset. Перед удалением временных веток сверять, что нужные материалы уже есть в этой папке.
+- `docs/exteragram/` — единый архив восстановленных требований, инженерных аудитов, исторических журналов, аудитов плагинов и reference image. Его документы помечены как исторические там, где они не отражают текущее состояние.
 
 ## 3. Обязательный порядок при каждом новом чате
 
@@ -39,7 +39,7 @@
 3. Проверь HEAD именно ветки `abysside/exteragram-base`.
 4. Проверь дерево файлов и последние GitHub Actions runs.
 5. Прочитай `docs/SECURITY_POLICY.md` и `docs/FILE_MAP.md`; проверь, что работа ведётся только в канонической ветке.
-6. Проверь все остальные remote branches на посторонние деревья. Не собирай и не сливай их.
+6. Проверь, что в репозитории осталась только одна ветка `abysside/exteragram-base`; если список веток изменился, остановись и проверь новые refs.
 7. Сверь фактические исходники ExteraGram с текущим overlay, если он уже создан.
 8. Продолжай с последнего подтверждённого шага. Не начинай проект заново и не полагайся только на память диалога.
 
@@ -78,19 +78,10 @@
 - CompactNavPlus exact source remains in Library; GitHub copy mismatch is tracked in ASSET-003.
 
 
-## Recovered project archive — 2026-11-12
+## Repository cleanup verification — 2026-11-12
 
-- Consolidated the useful requirements, engineering findings, composer/account-security audits, plugin reference findings, historical build/issue records and one recovered image into `docs/exteragram/`.
-- The original supplied plugin reference files remain in `assets/references/`; the archive documents how they differ and how to port them safely.
-- The recovered image is stored under `docs/exteragram/reference-assets/` and is reference-only, not an active app resource.
-- The temporary source branches can be deleted only after the user confirms this archive is sufficient. Do not copy old source overlays or workflows from those branches.
-
-## Integrity checkpoint — 2026-11-12
-
-- Canonical branch: `abysside/exteragram-base`.
-- Recursive tree and all text files on the canonical branch were scanned. No blocked legacy identity strings or corresponding file paths were found at the audited revision.
-- The default branch and seven other remote branches still contain prohibited legacy paths/files. Treat all of them as untrusted: do not build, merge, cherry-pick, or import from them.
-- Branch deletion is not available through the current GitHub integration. Never claim those branches were deleted. A repository administrator must remove the stale refs through GitHub's Branches page after preserving any genuinely required work.
-- The previously reported approximately 108 MB artifact is quarantined: its source branch/workflow provenance was not approved for Abysside. It is not a release, not a verified product build, and must not be installed or distributed.
-- Before any future APK success notice, verify branch name and HEAD, workflow run commit SHA, Gradle task, Upload APK step, artifact download, APK manifest package ID, and expected product features.
-- Every new issue or interruption must be recorded in `docs/issues/ISSUES.md` and `docs/WORK_LOG.md` before continuing implementation.
+- GitHub currently lists exactly one branch: `abysside/exteragram-base`; it is also the default branch.
+- The temporary source branches and `main` are deleted. The useful project records recovered from them are preserved under `docs/exteragram/`.
+- Do not repeat the old branch cleanup instructions below; this checkpoint supersedes all earlier cleanup notes.
+- The recovered historical documents are not current implementation status. Root `docs/STATUS.md`, `docs/PROJECT.md`, `docs/WORK_LOG.md` and `docs/issues/ISSUES.md` remain authoritative for current state.
+- No APK is considered a separate Abysside install until its manifest package ID is verified as `com.abysside.messenger`.
