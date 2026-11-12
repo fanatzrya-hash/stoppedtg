@@ -36,3 +36,25 @@ The recovered notes say its palette and pearl/rainbow treatment may inform share
 - The Light Dialog Cards compressed reference is already in `assets/references/LightDialogCards_v1_5_1.plugin.bz2`.
 - Existing reference catalogue and audits remain the source of truth for checksums and file provenance.
 - Do not confuse the two plugin references or treat either one as implemented app functionality.
+
+
+## Light Dialog Cards — recovered technical details
+
+The separate dialog-card reference was audited as a Python plugin, not as native Android source. Its observed behavior:
+- hooks dialog screen resume and theme rebuild paths;
+- hooks dialog-cell drawing, updates and online-state checks;
+- draws rounded translucent chat-card surfaces with animated gradient/pearl borders;
+- supports online-state border, muted-chat dimming, blur/lighten/darken, stroke width/opacity, presets and animation toggles;
+- caches reflected fields, class profiles, geometry, shaders, paints, bitmaps and online status;
+- uses a bounded two-worker executor, bounded queues/caches and rate-limited exception logging;
+- centralizes animation through a parent/list drawing hook rather than invalidating every cell independently.
+
+Native-port constraints:
+- do not carry over Python host hooks, reflection assumptions or plugin lifecycle;
+- map the exact current DialogCell and theme lifecycle in pinned ExteraGram source;
+- avoid reflection, allocations, bitmap blur and Python callbacks in hot drawing paths;
+- preserve selection, pinned, unread, folder, archive, swipe, ripple, mute and accessibility states;
+- test multiple accounts and cache invalidation;
+- measure frame time, allocations, cache hit rate, blur work and memory on long dialog lists.
+
+The source metadata did not declare a license. Keep it as private research input; do not redistribute or incorporate a derivative until permission/license terms are verified. This audit is not evidence that the effect has been ported or device-tested.
