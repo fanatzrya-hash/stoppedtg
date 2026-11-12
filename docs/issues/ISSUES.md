@@ -410,3 +410,12 @@
 - The two temporary branches remain as source snapshots only. They can be deleted after user confirmation that the archive contains the needed project information.
 - The canonical branch remains the only branch approved for development. Do not import source code or workflows from the temporary branches.
 - Branch deletion through the current integration is unavailable; the user must delete the two remaining refs in GitHub Branches UI.
+
+
+### ISSUE-0027 final update — 2026-11-12
+
+- Live GitHub branch listing now contains exactly one branch: `abysside/exteragram-base`, which is also the default branch.
+- The user deleted `main`, `abysside/identity-cleanup` and `abysside/plugin-imports`; none appears in the current branch listing.
+- Project information recovered from the two temporary branches is preserved under `docs/exteragram/`.
+- **Remote branch cleanup portion: closed — live branch listing verified.**
+- **Unverified ~108 MB artifact portion: remains quarantined** until provenance/package/feature checks can be completed. Do not distribute or install it.
