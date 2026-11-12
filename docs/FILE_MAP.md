@@ -59,6 +59,18 @@ This map describes the canonical branch only. Do not infer that a similarly name
 | `docs/issues/ISSUES.md` | Permanent issue/risk register. Closed issues remain recorded. |
 | `docs/issues/README.md` | Rules for issue IDs, priority, evidence, status, and closure. |
 
+## `docs/exteragram/` — recovered project archive
+
+| Path | Purpose |
+|---|---|
+| `docs/exteragram/README.md` | Archive index, provenance, usage rules and trust/status policy. |
+| `docs/exteragram/UI_AND_FEATURE_SPEC.md` | Recovered Abysside UI requirements, navigation, composer, account protection, profile and plugin-startup requirements. |
+| `docs/exteragram/ENGINEERING_AUDITS.md` | Composer, account-security, animation, blur and build-pipeline engineering findings. |
+| `docs/exteragram/PLUGIN_REFERENCE_AUDITS.md` | Consolidated audits and native-port requirements for the supplied navigation and dialog-card plugin references. |
+| `docs/exteragram/BUILD_AND_ISSUE_HISTORY.md` | Historical build failures, issue evidence, CI lessons and acceptance/closure rules. |
+| `docs/exteragram/ASSET_CATALOG.md` | Recovered asset provenance and links to existing reference assets. |
+| `docs/exteragram/reference-assets/eye-avatar-atlas.webp` | Recovered 41-eye preview atlas; reference-only, not packaged in the app. |
+
 ## Current implementation inventory
 
 - Build workflow and branding patcher exist.
