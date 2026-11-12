@@ -118,17 +118,9 @@
 - CompactNavPlus mismatch remains open: Library original is authoritative; current repo copy is an alternate and not byte-identical. Do not use it as exact source.
 
 
-## Integrity recovery status — 2026-11-12
+## Historical integrity recovery status — 2026-11-12 (superseded)
 
-**Current working branch only**
-
-- Canonical branch: `abysside/exteragram-base`.
-- Recursive tree and all text files on this branch were scanned. No prohibited legacy identity strings or matching legacy paths were found at the audited HEAD.
-- Default branch plus seven other remote branches still contain prohibited legacy paths/files/workflows. They are untrusted and must not be used. See ISSUE-0027.
-- Deleting remote branch refs is not supported by the available GitHub integration. Do not claim full repository cleanup. Administrator deletion through GitHub is still required.
-- The previously reported approximately 108 MB artifact is quarantined. It is not a verified Abysside APK and must not be installed or distributed.
-- No new Android build was started in this audit. No new APK is ready.
-- Added `docs/SECURITY_POLICY.md` and `docs/FILE_MAP.md`; updated `docs/START_HERE.md`, `README.md`, `docs/issues/ISSUES.md`, `docs/WORK_LOG.md`, and `docs/CHANGELOG.md`.
+At the time of this initial audit, stale remote branches remained. The repository owner subsequently removed them. The live verification is recorded in the final section below. The historical quarantine of the unverified approximately 108 MB APK remains in force.
 
 ## Current implementation checkpoint
 
