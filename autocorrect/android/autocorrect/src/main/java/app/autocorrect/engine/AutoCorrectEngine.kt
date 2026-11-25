@@ -167,8 +167,10 @@ class AutoCorrectEngine private constructor(
         private fun normalizeSpaces(value: String): String {
             return value
                 .replace(Regex("[ \\t]{2,}"), " ")
-                .replace(Regex(" +([,.;:!?])"), "\\$1")
-                .replace(Regex("([,.;:!?])([^ \\n])"), "\\$1 $2")
+                .replace(Regex(" +([,.;:!?])")) { it.groupValues[1] }
+                .replace(Regex("([,.;:!?])([^ \\n])")) {
+                    it.groupValues[1] + " " + it.groupValues[2]
+                }
         }
     }
 }
