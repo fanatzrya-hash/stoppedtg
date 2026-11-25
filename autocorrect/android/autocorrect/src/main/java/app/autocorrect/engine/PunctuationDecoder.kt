@@ -6,13 +6,17 @@ internal object PunctuationDecoder {
     data class Rendered(val word: String, val mark: String)
 
     fun decodeLabel(label: String, original: String): Rendered {
-        val separator = label.indexOf('_')
-        if (separator <= 0) return Rendered(original, "")
-        val casing = label.substring(0, separator)
-        val punctuation = label.substring(separator + 1)
+        val (casing, punctuation) = when {
+            label.startsWith("UPPER_TOTAL_") -> "UPPER_TOTAL" to label.removePrefix("UPPER_TOTAL_")
+            label.startsWith("UPPER_") -> "UPPER" to label.removePrefix("UPPER_")
+            label.startsWith("LOWER_") -> "LOWER" to label.removePrefix("LOWER_")
+            else -> return Rendered(original, "")
+        }
         val cased = when (casing) {
             "LOWER" -> original
-            "UPPER" -> original.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+            "UPPER" -> original.replaceFirstChar {
+                if (it.isLowerCase()) it.titlecase() else it.toString()
+            }
             "UPPER_TOTAL" -> original.uppercase()
             else -> original
         }
