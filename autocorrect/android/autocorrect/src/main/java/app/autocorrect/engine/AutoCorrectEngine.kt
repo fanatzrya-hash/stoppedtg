@@ -160,15 +160,15 @@ class AutoCorrectEngine private constructor(
 
         private fun findWords(text: String): List<WordSpan> {
             // Keep links, mentions, hashtags and non-word symbols intact in the source text.
-            val regex = Regex("""https?://\\S+|www\\.\\S+|@[\\p{L}\\p{N}_]+|#[\\p{L}\\p{N}_]+|[\\p{L}\\p{M}\\p{N}]+(?:['’][\\p{L}\\p{M}\\p{N}]+)*""")
+            val regex = Regex("""https?://\S+|www\.\S+|@[\p{L}\p{N}_]+|#[\p{L}\p{N}_]+|[\p{L}\p{M}\p{N}]+""")
             return regex.findAll(text).map { WordSpan(it.range.first, it.range.last + 1, it.value) }.toList()
         }
 
         private fun normalizeSpaces(value: String): String {
             return value
                 .replace(Regex("[ \\t]{2,}"), " ")
-                .replace(Regex(" +([,.;:!?])"), "$1")
-                .replace(Regex("([,.;:!?])([^ \\n])"), "$1 $2")
+                .replace(Regex(" +([,.;:!?])"), "\\$1")
+                .replace(Regex("([,.;:!?])([^ \\n])"), "\\$1 $2")
         }
     }
 }
