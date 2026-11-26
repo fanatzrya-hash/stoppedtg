@@ -209,6 +209,20 @@ def punctuate(text: str, dots: bool = False) -> str:
     if not text or not text.strip():
         return text
 
+    # Keep opaque fragments out of punctuation regexes. The colon-spacing rule
+    # must never turn https:// into "https: //".
+    protected = []
+    opaque_re = re.compile(
+        r"https?://[^\s]+|www\.[^\s]+"
+        r"|@[\w\u0400-\u04FF]+|#[\w\u0400-\u04FF]+"
+        r"|\x60\x60\x60[\s\S]*?\x60\x60\x60|\x60[^\x60\n]+\x60",
+        re.IGNORECASE | re.UNICODE,
+    )
+    def mask_opaque(match):
+        protected.append(match.group(0))
+        return "\uE000" + str(len(protected) - 1) + "\uE001"
+    text = opaque_re.sub(mask_opaque, text)
+
     # Normalize spacing without disturbing spaces inside URLs or user handles.
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\s+([,;:!?])", r"\1", text)
@@ -274,7 +288,10 @@ def punctuate(text: str, dots: bool = False) -> str:
     text = re.sub(r"([.!?…])\s*,", r"\1", text)
     text = re.sub(r"([.!?…])(?=\S)", r"\1 ", text)
     text = re.sub(r"\s{2,}", " ", text)
-    return text.strip()
+    text = text.strip()
+    for i, fragment in enumerate(protected):
+        text = text.replace("\uE000" + str(i) + "\uE001", fragment)
+    return text
 
 
 def more_dots(text: str) -> str:
