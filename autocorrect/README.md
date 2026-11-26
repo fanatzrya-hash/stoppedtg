@@ -63,7 +63,7 @@ The upstream DEX template and current ExteraGram SDK documentation are research 
 The latest recorded run compiled the Android library and passed the unit-test task. Artifact upload then failed because the GitHub Actions artifact storage quota was exhausted. This is a storage/publishing failure, not a Gradle compilation or unit-test failure.
 
 
-## Python plugin 6.1
+## Python plugin 6.2
 
 Source: [AutoCorrect.plugin](plugin/AutoCorrect.plugin)
 
@@ -74,4 +74,4 @@ Source: [AutoCorrect.plugin](plugin/AutoCorrect.plugin)
 - The free Yandex spelling service needs internet access but no API key. Ordinary message text is sent to Yandex after listed protected fragments are masked.
 - Punctuation is currently handled by on-device rules. The RUPunct neural model is not yet integrated into the Python plugin.
 
-CI runs Python syntax validation and regression tests for protected-token restoration. Passing those tests does not establish punctuation quality on real conversations or successful execution inside an Android ExteraGram client.
+CI runs Python syntax validation and regression tests for spelling suggestions, protected-token restoration, punctuation rules, and fallback when the spelling service times out. Passing those tests does not establish punctuation quality on real conversations or successful execution inside an Android ExteraGram client.
