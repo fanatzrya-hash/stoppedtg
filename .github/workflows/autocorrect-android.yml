@@ -9,36 +9,41 @@ on:
       - ".github/workflows/autocorrect-android.yml"
   pull_request:
     paths:
-      - "autocorrect/**"
+      - "autocorrect/android/**"
       - ".github/workflows/autocorrect-android.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: autocorrect/rupunct-android-prototype
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
-      - name: Verify runner Android SDK
-        run: |
-          test -n "$ANDROID_HOME"
-          echo "Android SDK: $ANDROID_HOME"
+          java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Run unit tests
+      - name: Run Android engine tests and build DEX
         working-directory: autocorrect/android
-        run: gradle testDebugUnitTest
-      - name: Build Android library
-        working-directory: autocorrect/android
-        run: gradle assembleRelease
-      - name: Upload AAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: autocorrect-android-core
-          path: autocorrect/android/autocorrect/build/outputs/aar/*.aar
-          if-no-files-found: error
+        run: gradle :autocorrect:testDebugUnitTest :autocorrect:buildDexRelease
+      - name: Embed DEX into installable plugin
+        run: |
+          python autocorrect/tools/embed_dex.py \
+            --plugin autocorrect/plugin/AutoCorrect.plugin \
+            --dex autocorrect/android/autocorrect/build/outputs/dex/release/classes.dex \
+            --output autocorrect/dist/AutoCorrect.plugin
+      - name: Publish installable plugin on branch
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autocorrect/dist/AutoCorrect.plugin
+          if ! git diff --cached --quiet; then
+            git commit -m "Build installable AutoCorrect plugin with RUPunct"
+            git push origin autocorrect/rupunct-android-prototype
+          fi
