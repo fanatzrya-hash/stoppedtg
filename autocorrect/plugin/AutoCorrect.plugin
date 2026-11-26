@@ -41,7 +41,7 @@ __id__ = "autocorrect"
 __name__ = "AutoCorrect"
 __description__ = "Автоматическое исправление орфографии и пунктуации без API-ключей"
 __author__ = "you"
-__version__ = "6.3.0"
+__version__ = "6.3.1"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.3.6"
@@ -454,8 +454,18 @@ class NeuralPunctuationBridge:
         threading.Thread(target=self._load_and_warm, name="AutoCorrect-RUPunct-load", daemon=True).start()
 
     def _read_dex(self):
-        path = globals().get("__file__")
-        if not isinstance(path, str) or not path:
+        candidates = []
+        own_path = globals().get("__file__")
+        if isinstance(own_path, str) and own_path:
+            candidates.append(own_path)
+        plugins_dir_getter = globals().get("get_plugins_dir")
+        if callable(plugins_dir_getter):
+            try:
+                candidates.append(os.path.join(plugins_dir_getter(), __id__ + ".plugin"))
+            except Exception:
+                pass
+        path = next((candidate for candidate in candidates if os.path.isfile(candidate)), None)
+        if path is None:
             raise RuntimeError("Plugin source path is unavailable")
         chunks = []
         collecting = False
