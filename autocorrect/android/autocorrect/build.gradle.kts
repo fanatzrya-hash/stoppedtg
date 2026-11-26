@@ -1,14 +1,14 @@
 plugins {
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
+    id("io.github.exterastuff.plugin")
 }
 
 android {
     namespace = "app.autocorrect.engine"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
-        minSdk = 23
+        minSdk = 26
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -16,13 +16,42 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
 
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     testImplementation("junit:junit:4.13.2")
+}
+
+val emptyTelegramJar = layout.buildDirectory.file("empty-host/Telegram.jar")
+val prepareEmptyTelegramJar = tasks.register("prepareEmptyTelegramJar") {
+    outputs.file(emptyTelegramJar)
+    doLast {
+        val target = emptyTelegramJar.get().asFile
+        target.parentFile.mkdirs()
+        java.util.zip.ZipOutputStream(target.outputStream()).use { }
+    }
+}
+
+extera {
+    telegram {
+        jar.set(emptyTelegramJar)
+    }
+    shadow {
+        targetPackage.set("app.autocorrect.engine.shaded")
+        relocate("kotlin")
+    }
+    r8 {
+        minSdk.set(26)
+        proguardFiles.from(file("proguard-rules.pro"))
+    }
+    dexOutputDir.set(layout.buildDirectory.dir("outputs/dex"))
+}
+
+tasks.named("processTelegramJar").configure {
+    dependsOn(prepareEmptyTelegramJar)
 }
