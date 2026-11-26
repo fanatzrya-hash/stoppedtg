@@ -140,7 +140,7 @@ class AutoCorrectEngine private constructor(
         @JvmStatic
         fun load(context: Context): AutoCorrectEngine {
             val files = ModelFiles.inAppFiles(context)
-            files.validate()
+            files.ensureAvailable()
             val tokenizerJson = files.tokenizer.readText(Charsets.UTF_8)
             val configJson = files.config.readText(Charsets.UTF_8)
             val tokenizer = WordPieceTokenizer(tokenizerJson)
