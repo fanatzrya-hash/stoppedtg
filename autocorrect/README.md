@@ -1,6 +1,6 @@
 # AutoCorrect — локальное восстановление русской пунктуации
 
-Это отдельный инженерный модуль для ExteraGram. Он не отправляет текст сообщений в сеть и не использует внешние AI API.
+Ветка содержит два отдельных компонента: исходный Python-плагин AutoCorrect 6.1 и экспериментальное локальное Kotlin/ONNX-ядро. Режим Python-плагина с Gemini/Claude отправляет текст сообщения выбранному провайдеру; локальный режим использует Яндекс для орфографии и эвристики для пунктуации.
 
 ## Реализация
 
@@ -14,7 +14,7 @@
 
 ## Статус
 
-**Прототип ядра, не готовый ExteraGram-плагин.** Этот репозиторий пока не содержит исходного AutoCorrect-плагина пользователя и не подтверждает интеграцию в поле ввода Telegram. Для неё требуется отдельный bridge в установленную сборку ExteraGram: Python SDK сам по себе не поддерживает бинарные Python wheels, поэтому ONNX Runtime должен быть добавлен как Android native dependency в APK/DEX-компонент.
+**Частичная реализация.** Исходный AutoCorrect 5.2 сохранён как основа и переработан в `autocorrect/plugin/AutoCorrect.plugin` (версия 6.1.0). Плагин сохраняет два режима отправки, поддерживает опциональные Gemini/Claude API и фоновую обработку в режиме вставки. Автоматическая интеграция Kotlin/ONNX-ядра в этот Python-плагин пока не выполнена. Для неё требуется отдельный bridge в установленную сборку ExteraGram: Python SDK сам по себе не поддерживает бинарные Python wheels, поэтому ONNX Runtime должен быть добавлен как Android native dependency в APK/DEX-компонент.
 
 ## Файлы модели
 
@@ -25,7 +25,7 @@
 
 Исходная модель: https://huggingface.co/ekhodzitsky/rupunct-small-onnx
 
-Сеть нужна только для первоначальной доставки файлов модели. После установки все вызовы инференса локальные. Загрузчик/проверка SHA-256 и UI установки модели ещё не реализованы.
+Сеть нужна для первоначальной доставки файлов модели. После установки вызовы инференса планируются локальными. Загрузчик/проверка SHA-256 и UI установки модели ещё не реализованы.
 
 ## Сборка
 
@@ -51,7 +51,7 @@ The official ExteraGram plugin SDK uses Python 3.11 / Chaquopy and permits Java 
 
 A viable integration route exists through the community DEX-plugin loader pattern: a small Python plugin embeds a Kotlin/Java DEX payload and loads it with `InMemoryDexClassLoader`. This is preferable to assuming the host APK can be rebuilt. Reference implementation: https://github.com/exteraStuff/dexbundle-engine
 
-Important remaining engineering check: ONNX Runtime Android also contains ABI-specific JNI native libraries (`.so`). A DEX payload alone does not package those native libraries. Before claiming a working plugin, implement and test native-library delivery/loading for supported ABIs, then verify ORT can initialize inside ExteraGram's classloader. The current Android library build is only the inference-core prototype, not the final embedded plugin.
+Important remaining engineering check: ONNX Runtime Android also contains ABI-specific JNI native libraries (`.so`). A DEX payload alone does not package those native libraries. Before claiming a working plugin, implement and test native-library delivery/loading for supported ABIs, then verify ORT can initialize inside ExteraGram's classloader. The current Android library build is only the inference-core prototype, not yet wired to the Python plugin.
 
 The upstream DEX template and current ExteraGram SDK documentation are research references, not dependencies copied into this repository:
 - https://plugins.exteragram.app/docs
@@ -61,3 +61,17 @@ The upstream DEX template and current ExteraGram SDK documentation are research 
 ## CI result
 
 The latest recorded run compiled the Android library and passed the unit-test task. Artifact upload then failed because the GitHub Actions artifact storage quota was exhausted. This is a storage/publishing failure, not a Gradle compilation or unit-test failure.
+
+
+## Python plugin 6.1
+
+Source: [AutoCorrect.plugin](plugin/AutoCorrect.plugin)
+
+- Original plugin UI and both sending modes are retained.
+- Engine selector: local + Yandex, Gemini AI, or Claude AI.
+- Links, mentions, hashtags, code, profanity and listed slang are masked before external correction.
+- In review-before-send mode, correction runs on a background thread; the user can review and edit the inserted result before sending.
+- Gemini/Claude require the user's own API key. When either engine is selected, ordinary message text is sent to that provider; masking is a best-effort protection for the listed fragments, not a promise that no other text is transmitted.
+- If the selected AI service fails, the plugin falls back to local rules + Yandex spelling.
+
+CI runs Python syntax validation and regression tests for protected-token restoration. Passing those tests does not establish punctuation quality on real conversations or successful execution inside an Android ExteraGram client.
