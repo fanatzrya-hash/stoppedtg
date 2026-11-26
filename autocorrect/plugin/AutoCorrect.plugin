@@ -35,7 +35,7 @@ __sdk_version__ = ">=1.4.3.6"
 # ---------------------------------------------------------------- настройки
 SPELLER_URL = "https://speller.yandex.net/services/spellservice.json/checkText"
 
-SPELLER_TIMEOUT = 2.0
+SPELLER_TIMEOUT = 1.2
 MIN_WORDS = 2           # исправляем и короткие осмысленные сообщения
 MIN_WORDS_FOR_END_MARK = 2
 MAX_LEN = 3500
@@ -256,6 +256,15 @@ def punctuate(text: str, dots: bool = False) -> str:
         pattern = r"(?i)(\b" + clause_subject + r"\s+" + clause_verb + r"(?:\s+[^,;.!?]{1,28})?)\s+" + conj + r"\s+(?=" + clause_subject + r"\b)"
         text = re.sub(pattern, r"\1, " + conj + " ", text)
 
+    # «И» joins clauses only when a new explicit subject and finite verb follow.
+    # This avoids commas in homogeneous predicates: «пришёл и сел».
+    explicit_subject = r"(?:я|ты|он|она|мы|вы|они)"
+    finite_verb = r"[а-яё]{3,}(?:ю|ешь|ет|ем|ете|ут|ют|ит|ишь|им|ите|ат|ят|ал|ала|али|ило|ел|ела|ели|лся|лась|лись|ется|ются)"
+    and_clauses = (r"(?i)(\\b" + explicit_subject + r"\\s+" + finite_verb +
+                   r"(?:\\s+[^,;.!?]{1,28})?)\\s+и\\s+(?=" +
+                   explicit_subject + r"\\s+" + finite_verb + r"\\b)")
+    text = re.sub(and_clauses, r"\\1, и ", text)
+
     # Subordinate clauses: comma before conjunctions in the middle of a sentence.
     sub = (r"потому что|так как|хотя|если|когда|пока|после того как|перед тем как|"
            r"в то время как|несмотря на то что|чтобы|чтоб|раз|будто|словно|как только|"
@@ -441,7 +450,7 @@ class AutoCorrectPlugin(BasePlugin):
             Selector(
                 key="mode",
                 text="Что делать с исправленным текстом",
-                default=0,
+                default=1,
                 items=[
                     "Вставить в поле, я проверю и отправлю сам",
                     "Сразу отправить исправленное",
@@ -478,7 +487,7 @@ class AutoCorrectPlugin(BasePlugin):
             if getattr(params, f, None) is not None:
                 return HookResult()
 
-        key = str(getattr(params, "peer", "0"))
+        key = str(account) + ":" + str(getattr(params, "peer", "0"))
         pend = self._pending.pop(key, None)
         if pend is not None and time.time() - pend["ts"] < PENDING_TTL:
             if pend.get("processing"):
