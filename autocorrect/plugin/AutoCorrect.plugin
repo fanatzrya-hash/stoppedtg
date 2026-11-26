@@ -189,7 +189,7 @@ def speller_fix(text: str) -> str:
     masked, protected = protect(text)
     # Use an alphabetic marker for the spelling service; it is never eligible for replacement.
     masked = re.sub(
-        r"\\[\\[W(\\d+)\\]\\]",
+        r"\[\[W(\d+)\]\]",
         lambda m: "ZXQPROTECTEDTOKEN" + m.group(1) + "QXZ",
         masked,
     )
@@ -214,7 +214,7 @@ def speller_fix(text: str) -> str:
             continue
         masked = masked[:pos] + new + masked[pos + ln:]
     masked = re.sub(
-        r"ZXQPROTECTEDTOKEN(\\d+)QXZ",
+        r"ZXQPROTECTEDTOKEN(\d+)QXZ",
         lambda m: "[[W" + m.group(1) + "]]",
         masked,
     )
