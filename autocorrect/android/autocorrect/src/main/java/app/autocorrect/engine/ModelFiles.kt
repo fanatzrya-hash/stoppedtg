@@ -73,7 +73,7 @@ data class ModelFiles(
             require(connection.responseCode == HttpURLConnection.HTTP_OK) {
                 "Model download failed: HTTP ${connection.responseCode}"
             }
-            val declared = connection.contentLengthLong
+            val declared = connection.contentLength.toLong()
             require(declared <= maxBytes) { "Model file exceeds size limit" }
             connection.inputStream.buffered().use { input ->
                 temporary.outputStream().buffered().use { output ->
