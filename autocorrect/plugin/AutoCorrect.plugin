@@ -2,6 +2,7 @@ import difflib
 import json
 import re
 import time
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -566,6 +567,10 @@ class AutoCorrectPlugin(BasePlugin):
         key = str(getattr(params, "peer", "0"))
         pend = self._pending.pop(key, None)
         if pend is not None and time.time() - pend["ts"] < PENDING_TTL:
+            if pend.get("processing"):
+                self._pending[key] = pend
+                self._notify("AutoCorrect ещё проверяет текст. Подожди немного и отправь снова.")
+                return HookResult(strategy=HookStrategy.CANCEL)
             return self._second_send(params, pend)
 
         if text.startswith((".", "/")):
@@ -573,20 +578,34 @@ class AutoCorrectPlugin(BasePlugin):
         if len(text.split()) < MIN_WORDS or len(text) > MAX_LEN:
             return HookResult()
 
-        fixed, engine = self._fix(text)
-        if fixed == text:
-            return HookResult()
-
+        # Немедленная отправка синхронна: параметры должны быть исправлены до возврата из хука.
         if self.get_setting("mode", 0) == 1:
+            fixed, engine = self._fix(text)
+            if fixed == text:
+                return HookResult()
             params.message = fixed
             _clear_entities(params)
             return HookResult(strategy=HookStrategy.MODIFY, params=params)
 
-        # Режим «вставить в поле»: сообщение не уходит, текст появляется в поле.
+        # Режим вставки: отменяем исходную отправку и проверяем текст в фоне.
         reply = getattr(params, "replyToMsg", None)
         top = getattr(params, "replyToTopMsg", None)
-        self._pending[key] = {"ts": time.time(), "reply": reply, "top": top}
-        self._to_input(fixed, reply, engine)
+        stamp = time.time()
+        self._pending[key] = {"ts": stamp, "reply": reply, "top": top, "processing": True}
+
+        def process():
+            try:
+                fixed, engine = self._fix(text)
+            except Exception as e:
+                self._log(f"background correction failed: {type(e).__name__}: {e}")
+                fixed, engine = text, "без изменений"
+            pending = self._pending.get(key)
+            if pending is None or pending.get("ts") != stamp:
+                return
+            pending["processing"] = False
+            self._to_input(fixed if fixed else text, reply, engine if fixed != text else "без изменений")
+
+        threading.Thread(target=process, name="AutoCorrect-worker", daemon=True).start()
         return HookResult(strategy=HookStrategy.CANCEL)
 
     def _second_send(self, params, pend) -> HookResult:
@@ -625,6 +644,9 @@ class AutoCorrectPlugin(BasePlugin):
                     frag.showFieldPanelForReply(reply)
                 except Exception as e:
                     self._log(f"reply panel failed: {type(e).__name__}: {e}")
-            self._notify(f"Исправлено ({engine}). Поправь что нужно и жми отправить")
+            if engine == "без изменений":
+                self._notify("Проверка завершена: изменений нет. Нажми отправить ещё раз.")
+            else:
+                self._notify(f"Исправлено ({engine}). Поправь что нужно и жми отправить")
 
         run_on_ui_thread(go, 150)
