@@ -27,8 +27,6 @@ class AutoCorrectEngine private constructor(
 
     private val closed = AtomicBoolean(false)
 
-    data class WordSpan(val start: Int, val end: Int, val value: String)
-
     fun correct(text: String): String {
         check(!closed.get()) { "AutoCorrect engine is closed" }
         if (text.isBlank()) return text
@@ -37,31 +35,7 @@ class AutoCorrectEngine private constructor(
 
         val predictions = inferInWindows(spans.map { it.value })
         if (predictions.size != spans.size) return text
-
-        val out = StringBuilder(text.length + 16)
-        var cursor = 0
-        spans.forEachIndexed { index, span ->
-            out.append(text, cursor, span.start)
-            val rendered = PunctuationDecoder.decodeLabel(predictions[index], span.value)
-            out.append(rendered.word)
-
-            val gapEnd = if (index + 1 < spans.size) spans[index + 1].start else text.length
-            val gap = text.substring(span.end, gapEnd)
-
-            // Let the model replace existing punctuation instead of only adding
-            // marks to punctuation-free drafts. Keep quotes, brackets, spaces,
-            // emoji and other non-punctuation content from the original gap.
-            val preservedGap = gap.filterNot { it in ".,!?;:—–-…" }
-            out.append(rendered.mark)
-            if (rendered.mark == "-") {
-                out.append(preservedGap.trimStart())
-            } else {
-                out.append(preservedGap)
-            }
-            cursor = span.end
-        }
-        out.append(text.substring(cursor))
-        return normalizeSpaces(out.toString())
+        return PunctuationRenderer.render(text, spans, predictions)
     }
 
     private fun inferInWindows(words: List<String>): List<String> {
@@ -184,13 +158,5 @@ class AutoCorrectEngine private constructor(
                 .toList()
         }
 
-        private fun normalizeSpaces(value: String): String {
-            return value
-                .replace(Regex("[ \\t]{2,}"), " ")
-                .replace(Regex(" +([,.;:!?])")) { it.groupValues[1] }
-                .replace(Regex("([,.;:!?])(?=[^\\s.,;:!?—–-\\\"'»”’)}\\]])")) {
-                    it.value + " "
-                }
-        }
     }
 }
