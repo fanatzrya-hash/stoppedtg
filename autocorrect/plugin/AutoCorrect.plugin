@@ -50,9 +50,9 @@ __sdk_version__ = ">=1.4.3.6"
 SPELLER_URL = "https://speller.yandex.net/services/spellservice.json/checkText"
 
 SPELLER_TIMEOUT = 1.2
-MIN_WORDS = 2           # исправляем и короткие осмысленные сообщения
-MIN_WORDS_FOR_END_MARK = 2
-MAX_LEN = 3500
+MIN_WORDS = 1           # модель обрабатывает и однословные сообщения
+MIN_WORDS_FOR_END_MARK = 1
+MAX_LEN = 4096
 PENDING_TTL = 180       # сек. «одно исправление» действует на следующую отправку в чате
 
 # поля параметров, при наличии которых это не обычный текст (медиа, опросы и т.д.)
