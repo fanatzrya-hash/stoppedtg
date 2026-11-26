@@ -89,11 +89,11 @@ def protect(text: str):
     words = []
     slang_pattern = "|".join(re.escape(w) for w in sorted(SLANG_OK, key=len, reverse=True))
     protected_re = re.compile(
-        r"https?://[^\\s]+|www\\.[^\\s]+"
-        r"|@[\\w\\u0400-\\u04FF]+|#[\\w\\u0400-\\u04FF]+"
-        r"|```[\\s\\S]*?```|`[^`\\n]+`"
+        r"https?://[^\s]+|www\.[^\s]+"
+        r"|@[\w\u0400-\u04FF]+|#[\w\u0400-\u04FF]+"
+        r"|```[\s\S]*?```|`[^`\n]+`"
         r"|" + PROFANITY_RE.pattern
-        + r"|(?<![\\w])(?:" + slang_pattern + r")(?![\\w])",
+        + r"|(?<![\w])(?:" + slang_pattern + r")(?![\w])",
         re.IGNORECASE | re.UNICODE,
     )
 
@@ -101,7 +101,7 @@ def protect(text: str):
         words.append(match.group(0))
         return f"[[W{len(words) - 1}]]"
 
-    return protected_re.sub(repl, text), words, words
+    return protected_re.sub(repl, text), words
 
 
 def restore(text: str, words) -> str:
@@ -126,7 +126,7 @@ SYSTEM_PROMPT = (
     "Сохраняй исходные слова, смысл, порядок мысли, тон, сленг, сокращения, эмодзи и мат. "
     "Не переписывай сообщение более литературно, не добавляй пояснений, новых слов или содержания. "
     "Не трогай ссылки, @упоминания, #хештеги и фрагменты кода. "
-    "Фрагменты [[W0]], [[W1]] и т.д. — защищённые слова: оставь их без изменений, пунктуацию вокруг них можно исправлять. "
+    "Фрагменты [[W0]], [[W1]] и т.д. — защищённые слова, ссылки, упоминания, сленг или код: оставь их без изменений, пунктуацию вокруг них можно исправлять. "
     "Верни только исправленный текст, без пояснений и кавычек. Если исправлять нечего — верни исходный текст."
 )
 # Бывшая настройка «больше точек» оставлена для совместимости со старыми конфигурациями,
@@ -152,7 +152,7 @@ def claude_fix(text, api_key, model, dots):
         CLAUDE_URL,
         {
             "model": model,
-            "max_tokens": 1000,
+            "max_tokens": 1800,
             "system": SYSTEM_PROMPT + (DOTS_HINT if dots else ""),
             "messages": [{"role": "user", "content": masked}],
         },
