@@ -147,7 +147,7 @@ class AutoCorrectMaskTests(unittest.TestCase):
         finally:
             urllib.request.urlopen = original
         self.assertEqual(fixed, "Я думаю, что ты прав.")
-        self.assertEqual(engine, "автоматическая проверка")
+        self.assertEqual(engine, "резервные правила")
 
     def test_missing_protected_token_is_rejected(self):
         masked, protected = namespace["protect"]("пиздец")
