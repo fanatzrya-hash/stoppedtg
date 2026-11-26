@@ -461,7 +461,11 @@ class NeuralPunctuationBridge:
         plugins_dir_getter = globals().get("get_plugins_dir")
         if callable(plugins_dir_getter):
             try:
-                candidates.append(os.path.join(plugins_dir_getter(), __id__ + ".plugin"))
+                plugins_dir = plugins_dir_getter()
+                candidates.extend([
+                    os.path.join(plugins_dir, __id__ + ".plugin"),
+                    os.path.join(plugins_dir, "AutoCorrect.plugin"),
+                ])
             except Exception:
                 pass
         path = next((candidate for candidate in candidates if os.path.isfile(candidate)), None)
