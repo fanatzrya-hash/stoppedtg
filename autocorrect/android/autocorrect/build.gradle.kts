@@ -1,3 +1,5 @@
+import java.util.zip.ZipOutputStream
+
 plugins {
     id("com.android.library")
     id("io.github.exterastuff.plugin")
@@ -33,7 +35,7 @@ val prepareEmptyTelegramJar = tasks.register("prepareEmptyTelegramJar") {
     doLast {
         val target = emptyTelegramJar.get().asFile
         target.parentFile.mkdirs()
-        java.util.zip.ZipOutputStream(target.outputStream()).use { }
+        ZipOutputStream(target.outputStream()).use { }
     }
 }
 
