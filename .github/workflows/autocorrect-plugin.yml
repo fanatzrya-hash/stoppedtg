@@ -1,0 +1,27 @@
+name: AutoCorrect plugin validation
+
+on:
+  push:
+    branches:
+      - autocorrect/rupunct-android-prototype
+    paths:
+      - "autocorrect/plugin/**"
+      - ".github/workflows/autocorrect-plugin.yml"
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile plugin source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("autocorrect/plugin/AutoCorrect.plugin").read_text(encoding="utf-8")
+          compile(source, "AutoCorrect.plugin", "exec")
+          print("AutoCorrect plugin syntax: OK")
+          PY
