@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  syntax:
+  syntax-and-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,3 +25,5 @@ jobs:
           compile(source, "AutoCorrect.plugin", "exec")
           print("AutoCorrect plugin syntax: OK")
           PY
+      - name: Run plugin regression tests
+        run: python -m unittest discover -s autocorrect/plugin/tests -v
