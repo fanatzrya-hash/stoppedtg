@@ -1,5 +1,9 @@
 name: AutoCorrect Android Core
 
+concurrency:
+  group: autocorrect-android-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
