@@ -55,6 +55,21 @@ internal object PunctuationRenderer {
         value.filterNot { it in EXISTING_MARKS }
 
     private fun normalizeSpaces(value: String): String {
+        // Normalize only ordinary text. Protected fragments (URLs, code,
+        // mentions, hashtags and numeric expressions) must remain byte-for-byte
+        // unchanged, including punctuation inside URL query strings.
+        val out = StringBuilder(value.length + 8)
+        var cursor = 0
+        PROTECTED.findAll(value).forEach { match ->
+            out.append(normalizeOrdinarySpaces(value.substring(cursor, match.range.first)))
+            out.append(match.value)
+            cursor = match.range.last + 1
+        }
+        out.append(normalizeOrdinarySpaces(value.substring(cursor)))
+        return out.toString()
+    }
+
+    private fun normalizeOrdinarySpaces(value: String): String {
         val compact = value.replace(Regex("[ \\t]{2,}"), " ")
         val noSpaceBefore = compact.replace(Regex(" +([,.;:!?])")) { it.groupValues[1] }
         val out = StringBuilder(noSpaceBefore.length + 8)
@@ -63,7 +78,7 @@ internal object PunctuationRenderer {
             out.append(ch)
             if (ch in ",.;:!?" && index + 1 < noSpaceBefore.length) {
                 val next = noSpaceBefore[index + 1]
-                if (!next.isWhitespace() && next !in ".,;:!?—–-\\\"'»”’)}]") {
+                if (!next.isWhitespace() && next !in ". ,;:!?—–-\\\\\\\"'»”’)}]") {
                     out.append(' ')
                 }
             }
