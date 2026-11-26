@@ -35,7 +35,7 @@ __sdk_version__ = ">=1.4.3.6"
 CLAUDE_URL = "https://api.anthropic.com/v1/messages"
 CLAUDE_MODEL_DEFAULT = "claude-haiku-5-5"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-GEMINI_MODEL_DEFAULT = "gemini-flash-latest"
+GEMINI_MODEL_DEFAULT = "gemini-3.8-flash"
 SPELLER_URL = "https://speller.yandex.net/services/spellservice.json/checkText"
 
 LLM_TIMEOUT = 5.0       # ограничиваем ожидание ответа AI в хуке
@@ -187,6 +187,12 @@ def gemini_fix(text, api_key, model, dots):
 # ---------------------------------------------------------------- без нейросети: спеллер + правила
 def speller_fix(text: str) -> str:
     masked, protected = protect(text)
+    # Use an alphabetic marker for the spelling service; it is never eligible for replacement.
+    masked = re.sub(
+        r"\\[\\[W(\\d+)\\]\\]",
+        lambda m: "ZXQPROTECTEDTOKEN" + m.group(1) + "QXZ",
+        masked,
+    )
     body = urllib.parse.urlencode({
         "text": masked, "lang": "ru,en", "options": 1 | 2 | 4 | 512, "format": "plain",
     }).encode("utf-8")
@@ -199,7 +205,7 @@ def speller_fix(text: str) -> str:
         if e.get("code") != 1 or not sug:
             continue
         pos, ln, word = e["pos"], e["len"], e["word"]
-        if "[[W" in word or masked[pos:pos + ln] != word:
+        if "ZXQPROTECTEDTOKEN" in word or masked[pos:pos + ln] != word:
             continue
         new = sug[0]
         if word[:1].isupper() and new[:1].islower():
@@ -207,6 +213,11 @@ def speller_fix(text: str) -> str:
         if difflib.SequenceMatcher(None, word.lower(), new.lower()).ratio() < 0.6:
             continue
         masked = masked[:pos] + new + masked[pos + ln:]
+    masked = re.sub(
+        r"ZXQPROTECTEDTOKEN(\\d+)QXZ",
+        lambda m: "[[W" + m.group(1) + "]]",
+        masked,
+    )
     return restore(masked, protected)
 
 
