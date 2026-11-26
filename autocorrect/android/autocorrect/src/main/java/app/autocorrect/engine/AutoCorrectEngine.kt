@@ -144,11 +144,12 @@ class AutoCorrectEngine private constructor(
 
         private fun findWords(text: String): List<WordSpan> {
             // Keep links, mentions, hashtags and non-word symbols intact in the source text.
-            val regex = Regex("""\x60\x60\x60[\s\S]*?\x60\x60\x60|\x60[^\x60\n]+\x60|https?://\S+|www\.\S+|@[\p{L}\p{N}_]+|#[\p{L}\p{N}_]+|[\p{L}\p{M}\p{N}]+""")
+            val regex = Regex("""\x60\x60\x60[\s\S]*?\x60\x60\x60|\x60[^\x60\n]+\x60|https?://\S+|www\.\S+|\d+(?:[.,:/-]\d+)+|@[\p{L}\p{N}_]+|#[\p{L}\p{N}_]+|[\p{L}\p{M}\p{N}]+""")
             return regex.findAll(text)
                 .filterNot {
                     val token = it.value
                     token.startsWith("`") ||
+                        (token.firstOrNull()?.isDigit() == true && token.any { it in ".,:/-" }) ||
                         token.startsWith("http://", true) ||
                         token.startsWith("https://", true) ||
                         token.startsWith("www.", true) ||
