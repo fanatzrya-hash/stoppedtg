@@ -1,6 +1,6 @@
 # AutoCorrect — локальное восстановление русской пунктуации
 
-Ветка содержит два отдельных компонента: исходный Python-плагин AutoCorrect 6.1 и экспериментальное локальное Kotlin/ONNX-ядро. Режим Python-плагина с Gemini/Claude отправляет текст сообщения выбранному провайдеру; локальный режим использует Яндекс для орфографии и эвристики для пунктуации.
+Ветка содержит Python-плагин AutoCorrect 6.2 и экспериментальное локальное Kotlin/ONNX-ядро. Python-плагин не требует API-ключей и автоматически проверяет орфографию через бесплатный Яндекс Спеллер, а пунктуацию — локальными правилами. Для проверки орфографии требуется интернет; автономная нейросетевая модель пока не подключена к плагину.
 
 ## Реализация
 
@@ -14,7 +14,7 @@
 
 ## Статус
 
-**Частичная реализация.** Исходный AutoCorrect 5.2 сохранён как основа и переработан в `autocorrect/plugin/AutoCorrect.plugin` (версия 6.1.0). Плагин сохраняет два режима отправки, поддерживает опциональные Gemini/Claude API и фоновую обработку в режиме вставки. Автоматическая интеграция Kotlin/ONNX-ядра в этот Python-плагин пока не выполнена. Для неё требуется отдельный bridge в установленную сборку ExteraGram: Python SDK сам по себе не поддерживает бинарные Python wheels, поэтому ONNX Runtime должен быть добавлен как Android native dependency в APK/DEX-компонент.
+**Частичная реализация.** Исходный AutoCorrect 5.2 сохранён как основа и переработан в `autocorrect/plugin/AutoCorrect.plugin` (версия 6.2.0). Плагин сохраняет два режима отправки и фоновую обработку в режиме вставки. API-ключи и внешние AI-провайдеры удалены. Автоматическая интеграция Kotlin/ONNX-ядра в этот Python-плагин пока не выполнена. Для неё требуется отдельный bridge в установленную сборку ExteraGram: Python SDK сам по себе не поддерживает бинарные Python wheels, поэтому ONNX Runtime должен быть добавлен как Android native dependency в APK/DEX-компонент.
 
 ## Файлы модели
 
@@ -68,10 +68,10 @@ The latest recorded run compiled the Android library and passed the unit-test ta
 Source: [AutoCorrect.plugin](plugin/AutoCorrect.plugin)
 
 - Original plugin UI and both sending modes are retained.
-- Engine selector: local + Yandex, Gemini AI, or Claude AI.
+- No API keys, provider selection, or account setup.
 - Links, mentions, hashtags, code, profanity and listed slang are masked before external correction.
 - In review-before-send mode, correction runs on a background thread; the user can review and edit the inserted result before sending.
-- Gemini/Claude require the user's own API key. When either engine is selected, ordinary message text is sent to that provider; masking is a best-effort protection for the listed fragments, not a promise that no other text is transmitted.
-- If the selected AI service fails, the plugin falls back to local rules + Yandex spelling.
+- The free Yandex spelling service needs internet access but no API key. Ordinary message text is sent to Yandex after listed protected fragments are masked.
+- Punctuation is currently handled by on-device rules. The RUPunct neural model is not yet integrated into the Python plugin.
 
 CI runs Python syntax validation and regression tests for protected-token restoration. Passing those tests does not establish punctuation quality on real conversations or successful execution inside an Android ExteraGram client.
