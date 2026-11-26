@@ -10,7 +10,7 @@ from typing import Any, List
 from base_plugin import BasePlugin, HookResult, HookStrategy
 from client_utils import get_last_fragment
 from android_utils import run_on_ui_thread
-from ui.settings import Divider, Header, Input, Selector, Switch
+from ui.settings import Divider, Header, Selector, Switch
 
 try:
     from ui.bulletin import BulletinHelper
@@ -372,19 +372,6 @@ def _clear_entities(params):
             params.entities = None
     except Exception:
         pass
-
-
-def _err_text(name, e):
-    code = getattr(e, "code", None)
-    if code in (401, 403):
-        return f"{name}: ключ не принят (HTTP {code})"
-    if code == 404:
-        return f"{name}: HTTP 404, проверь название модели"
-    if code == 429:
-        return f"{name}: лимит запросов (HTTP 429)"
-    if code:
-        return f"{name}: ошибка HTTP {code}"
-    return f"{name}: {type(e).__name__}"
 
 
 class AutoCorrectPlugin(BasePlugin):
