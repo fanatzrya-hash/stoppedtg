@@ -9,6 +9,7 @@ internal data class WordSpan(val start: Int, val end: Int, val value: String)
  */
 internal object PunctuationRenderer {
     private const val EXISTING_MARKS = ".,!?;:—–-…"
+    private val PROTECTED = Regex("""\x60\x60\x60[\s\S]*?\x60\x60\x60|\x60[^\x60\n]+\x60|https?://\S+|www\.\S+|@[\p{L}\p{N}_]+|#[\p{L}\p{N}_]+|\d+(?:[.,:/-]\d+)+""")
 
     fun render(text: String, spans: List<WordSpan>, predictions: List<String>): String {
         if (spans.isEmpty() || spans.size != predictions.size) return text
@@ -23,7 +24,7 @@ internal object PunctuationRenderer {
 
             val gapEnd = if (index + 1 < spans.size) spans[index + 1].start else text.length
             val gap = text.substring(span.end, gapEnd)
-            val preservedGap = gap.filterNot { it in EXISTING_MARKS }
+            val preservedGap = stripMarksOutsideProtected(gap)
 
             out.append(rendered.mark)
             if (rendered.mark == "-") {
@@ -37,6 +38,21 @@ internal object PunctuationRenderer {
         out.append(text.substring(cursor))
         return normalizeSpaces(out.toString())
     }
+
+    private fun stripMarksOutsideProtected(value: String): String {
+        val out = StringBuilder(value.length)
+        var cursor = 0
+        PROTECTED.findAll(value).forEach { match ->
+            out.append(stripMarks(value.substring(cursor, match.range.first)))
+            out.append(match.value)
+            cursor = match.range.last + 1
+        }
+        out.append(stripMarks(value.substring(cursor)))
+        return out.toString()
+    }
+
+    private fun stripMarks(value: String): String =
+        value.filterNot { it in EXISTING_MARKS }
 
     private fun normalizeSpaces(value: String): String {
         val compact = value.replace(Regex("[ \\t]{2,}"), " ")
