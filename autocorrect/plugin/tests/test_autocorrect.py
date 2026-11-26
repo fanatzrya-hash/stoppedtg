@@ -63,7 +63,7 @@ class AutoCorrectMaskTests(unittest.TestCase):
             fixed = namespace["gemini_fix"]("бро пиздец", "test-key", "test-model", False)
         finally:
             namespace["_post_json"] = original
-        self.assertEqual(fixed, "бро пиздец!")
+        self.assertEqual(fixed, "бро, пиздец!")
 
     def test_missing_protected_token_is_rejected(self):
         masked, protected = namespace["protect"]("пиздец")
