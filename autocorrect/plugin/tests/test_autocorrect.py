@@ -88,6 +88,26 @@ class AutoCorrectMaskTests(unittest.TestCase):
         self.assertNotIn("@user", captured["body"])
         self.assertNotIn("#лол", captured["body"])
 
+    def test_spellcheck_applies_yandex_suggestion(self):
+        import urllib.request
+        original = urllib.request.urlopen
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return json.dumps([{
+                    "code": 1, "pos": 0, "len": 6,
+                    "word": "превет", "s": ["привет"]
+                }], ensure_ascii=False).encode("utf-8")
+        urllib.request.urlopen = lambda request, timeout: Response()
+        try:
+            fixed = namespace["speller_fix"]("превет")
+        finally:
+            urllib.request.urlopen = original
+        self.assertEqual(fixed, "привет")
+
     def test_missing_protected_token_is_rejected(self):
         masked, protected = namespace["protect"]("пиздец")
         with self.assertRaises(ValueError):
