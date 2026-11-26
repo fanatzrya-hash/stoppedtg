@@ -26,8 +26,8 @@ data class ModelFiles(
         require(sha256(model) == MODEL_SHA256) {
             "RUPunct ONNX checksum mismatch; refusing to load unverified model"
         }
-        requireJson(tokenizer, "tokenizer")
-        requireJson(config, "config")
+        validateTokenizer(tokenizer)
+        validateConfig(config)
     }
 
     /**
@@ -40,10 +40,10 @@ data class ModelFiles(
             require(sha256(file) == MODEL_SHA256) { "Downloaded RUPunct model checksum mismatch" }
         }
         downloadIfNeeded(tokenizer, TOKENIZER_URL, MAX_TOKENIZER_BYTES) { file ->
-            requireJson(file, "tokenizer")
+            validateTokenizer(file)
         }
         downloadIfNeeded(config, CONFIG_URL, MAX_CONFIG_BYTES) { file ->
-            requireJson(file, "config")
+            validateConfig(file)
         }
         validate()
     }
@@ -122,14 +122,29 @@ data class ModelFiles(
             )
         }
 
-        private fun requireJson(file: File, label: String) {
-            require(file.isFile && file.length() in 1..MAX_CONFIG_BYTES.coerceAtLeast(MAX_TOKENIZER_BYTES)) {
-                "Missing or invalid $label file"
-            }
-            val parsed = JSONObject(file.readText(Charsets.UTF_8))
-            require(parsed.length() > 0) { "Empty $label JSON" }
+        private fun requireJson(file: File, label: String, maxBytes: Long) {
+            require(file.isFile && file.length() in 1..maxBytes) { "Missing or invalid $label file" }
+            require(JSONObject(file.readText(Charsets.UTF_8)).length() > 0) { "Empty $label JSON" }
         }
 
+        private fun validateTokenizer(file: File) {
+            requireJson(file, "tokenizer", MAX_TOKENIZER_BYTES)
+            val root = JSONObject(file.readText(Charsets.UTF_8))
+            val model = root.optJSONObject("model")
+                ?: throw IllegalArgumentException("Tokenizer JSON has no model section")
+            require(model.optJSONObject("vocab") != null) {
+                "Tokenizer JSON has no WordPiece vocabulary"
+            }
+        }
+
+        private fun validateConfig(file: File) {
+            requireJson(file, "config", MAX_CONFIG_BYTES)
+            val labels = JSONObject(file.readText(Charsets.UTF_8)).optJSONObject("id2label")
+                ?: throw IllegalArgumentException("RUPunct config has no id2label map")
+            require(labels.length() == 33) {
+                "RUPunct config must contain 33 labels, found " + labels.length()
+            }
+        }
         private fun sha256(file: File): String {
             val digest = MessageDigest.getInstance("SHA-256")
             file.inputStream().buffered().use { input ->
