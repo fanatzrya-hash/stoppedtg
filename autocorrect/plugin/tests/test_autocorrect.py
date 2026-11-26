@@ -61,6 +61,14 @@ class AutoCorrectMaskTests(unittest.TestCase):
         self.assertEqual(finalize(punctuate("я думаю что ты прав но я не уверен")), "Я думаю, что ты прав, но я не уверен.")
         self.assertEqual(finalize(punctuate("ты можешь мне помочь")), "Ты можешь мне помочь?")
 
+    def test_punctuation_does_not_corrupt_urls_mentions_or_code(self):
+        source = "проверь https://example.com/path?a=1:2 @user #тег `x:y`"
+        result = namespace["punctuate"](source)
+        self.assertIn("https://example.com/path?a=1:2", result)
+        self.assertIn("@user", result)
+        self.assertIn("#тег", result)
+        self.assertIn("`x:y`", result)
+
     def test_spellcheck_masks_protected_content(self):
         import io
         import urllib.request
