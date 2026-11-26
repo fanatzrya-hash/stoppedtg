@@ -1,4 +1,7 @@
 import json
+import base64
+import lzma
+import os
 import difflib
 import re
 import time
@@ -14,6 +17,17 @@ from android_utils import run_on_ui_thread
 from ui.settings import Divider, Header, Selector, Switch
 
 try:
+    from dalvik.system import InMemoryDexClassLoader
+    from java.lang import String
+    from java.nio import ByteBuffer
+    from org.telegram.messenger import ApplicationLoader
+except Exception:
+    InMemoryDexClassLoader = None
+    String = None
+    ByteBuffer = None
+    ApplicationLoader = None
+
+try:
     from ui.bulletin import BulletinHelper
 except Exception:  # плагин должен грузиться даже без этого модуля
     BulletinHelper = None
@@ -27,7 +41,7 @@ __id__ = "autocorrect"
 __name__ = "AutoCorrect"
 __description__ = "Автоматическое исправление орфографии и пунктуации без API-ключей"
 __author__ = "you"
-__version__ = "6.2.0"
+__version__ = "6.3.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.3.6"
@@ -419,11 +433,90 @@ def _clear_entities(params):
         pass
 
 
+class NeuralPunctuationBridge:
+    """Loads the embedded Kotlin/ONNX engine and warms it off the UI thread."""
+    DEX_BEGIN = "# === EMBEDDED DEX BEGIN ==="
+    DEX_END = "# === EMBEDDED DEX END ==="
+    CLASS_NAME = "app.autocorrect.engine.AutoCorrectRuntime"
+
+    def __init__(self, plugin):
+        self.plugin = plugin
+        self.loader = None
+        self.klass = None
+        self.warm_method = None
+        self.correct_method = None
+        self.ready = False
+        self.failed = False
+        self.error = None
+        self._lock = threading.Lock()
+
+    def start(self):
+        threading.Thread(target=self._load_and_warm, name="AutoCorrect-RUPunct-load", daemon=True).start()
+
+    def _read_dex(self):
+        path = globals().get("__file__")
+        if not isinstance(path, str) or not path:
+            raise RuntimeError("Plugin source path is unavailable")
+        chunks = []
+        collecting = False
+        with open(path, "r", encoding="utf-8") as source:
+            for line in source:
+                item = line.strip()
+                if not collecting:
+                    collecting = item == self.DEX_BEGIN
+                    continue
+                if item == self.DEX_END:
+                    break
+                if item.startswith("#"):
+                    chunks.append(item[1:].strip())
+        if not chunks:
+            raise RuntimeError("Embedded RUPunct DEX is missing")
+        return lzma.decompress(base64.b64decode("".join(chunks)))
+
+    def _load_and_warm(self):
+        try:
+            if InMemoryDexClassLoader is None:
+                raise RuntimeError("Android DEX loader is unavailable")
+            dex = self._read_dex()
+            context = ApplicationLoader.applicationContext
+            self.loader = InMemoryDexClassLoader(
+                ByteBuffer.wrap(dex), context.getClassLoader()
+            )
+            self.klass = self.loader.loadClass(String(self.CLASS_NAME))
+            for method in self.klass.getDeclaredMethods():
+                name = str(method.getName())
+                if name == "warmUp":
+                    self.warm_method = method
+                elif name == "correct":
+                    self.correct_method = method
+            if self.warm_method is None or self.correct_method is None:
+                raise RuntimeError("RUPunct entry methods are missing")
+            self.warm_method.setAccessible(True)
+            self.correct_method.setAccessible(True)
+            self.warm_method.invoke(None, context)
+            self.ready = True
+            self.plugin._log("RUPunct neural punctuation is ready")
+        except Exception as error:
+            self.error = error
+            self.failed = True
+            self.plugin._log("RUPunct unavailable: " + str(error))
+
+    def correct(self, text):
+        if not self.ready or self.correct_method is None:
+            raise RuntimeError("RUPunct model is not ready")
+        result = self.correct_method.invoke(
+            None, ApplicationLoader.applicationContext, String(text)
+        )
+        return str(result)
+
+
 class AutoCorrectPlugin(BasePlugin):
     def on_plugin_load(self):
         self._pending = {}  # чат -> {"ts", "reply", "top"}
+        self._neural = NeuralPunctuationBridge(self)
+        self._neural.start()
         self.add_on_send_message_hook()
-        self._log("AutoCorrect 6.2 loaded")
+        self._log("AutoCorrect 6.3 loaded; RUPunct model is warming up")
 
     # -- логи и уведомления, которые не роняют плагин --
     def _log(self, msg):
@@ -462,13 +555,22 @@ class AutoCorrectPlugin(BasePlugin):
 
     # -- исправление --
     def _fix(self, text: str):
-        # No API keys or user setup: Yandex spelling + on-device punctuation.
+        # Spelling remains keyless; punctuation is predicted by the local RUPunct model.
         try:
             corrected = speller_fix(text)
         except Exception as e:
             self._log(f"speller unavailable: {type(e).__name__}: {e}")
             corrected = text
-        return finalize(punctuate(corrected)), "автоматическая проверка"
+
+        neural = getattr(self, "_neural", None)
+        if neural is not None and neural.ready:
+            try:
+                return neural.correct(corrected), "нейросеть RUPunct"
+            except Exception as e:
+                self._log(f"RUPunct inference failed: {type(e).__name__}: {e}")
+
+        # Safe fallback only if the model could not initialize.
+        return finalize(punctuate(corrected)), "резервные правила"
     # -- хук отправки --
     def on_send_message_hook(self, account: int, params: Any) -> HookResult:
         try:
@@ -496,6 +598,11 @@ class AutoCorrectPlugin(BasePlugin):
                 self._notify("AutoCorrect ещё проверяет текст. Подожди немного и отправь снова.")
                 return HookResult(strategy=HookStrategy.CANCEL)
             return self._second_send(params, pend)
+
+        neural = getattr(self, "_neural", None)
+        if neural is not None and not neural.ready and not neural.failed:
+            self._notify("AutoCorrect загружает нейросеть пунктуации. Подожди немного и отправь снова.")
+            return HookResult(strategy=HookStrategy.CANCEL)
 
         if text.startswith((".", "/")):
             return HookResult()
@@ -574,3 +681,5 @@ class AutoCorrectPlugin(BasePlugin):
                 self._notify(f"Исправлено ({engine}). Поправь что нужно и жми отправить")
 
         run_on_ui_thread(go, 150)
+# === EMBEDDED DEX BEGIN ===
+# === EMBEDDED DEX END ===
