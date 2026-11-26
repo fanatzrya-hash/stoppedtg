@@ -1,0 +1,619 @@
+import difflib
+import json
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any, List
+
+from base_plugin import BasePlugin, HookResult, HookStrategy
+from client_utils import get_last_fragment
+from android_utils import run_on_ui_thread
+from ui.settings import Divider, Header, Input, Selector, Switch
+
+try:
+    from ui.bulletin import BulletinHelper
+except Exception:  # плагин должен грузиться даже без этого модуля
+    BulletinHelper = None
+
+try:
+    from android_utils import copy_to_clipboard
+except Exception:
+    copy_to_clipboard = None
+
+__id__ = "autocorrect"
+__name__ = "AutoCorrect"
+__description__ = "Нейросетевая коррекция орфографии и пунктуации с локальным резервным режимом"
+__author__ = "you"
+__version__ = "6.1.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=12.5.1"
+__sdk_version__ = ">=1.4.3.6"
+
+# ---------------------------------------------------------------- настройки
+CLAUDE_URL = "https://api.anthropic.com/v1/messages"
+CLAUDE_MODEL_DEFAULT = "claude-haiku-5-5"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_MODEL_DEFAULT = "gemini-flash-latest"
+SPELLER_URL = "https://speller.yandex.net/services/spellservice.json/checkText"
+
+LLM_TIMEOUT = 5.0       # ограничиваем ожидание ответа AI в хуке
+SPELLER_TIMEOUT = 2.0
+MIN_WORDS = 2           # исправляем и короткие осмысленные сообщения
+MIN_WORDS_FOR_END_MARK = 2
+MAX_LEN = 3500
+PENDING_TTL = 180       # сек. «одно исправление» действует на следующую отправку в чате
+
+# поля параметров, при наличии которых это не обычный текст (медиа, опросы и т.д.)
+MEDIA_FIELDS = ("photo", "document", "path", "sticker", "game", "poll",
+                "invoice", "location", "geo", "retryMessageObject")
+
+
+def S(words: str):
+    """Множество слов; ё приводим к е, как и в clean()."""
+    return {w.replace("ё", "е") for w in words.split()}
+
+
+# ---------------------------------------------------------------- мат: не трогаем никогда
+_PREF = r"(?:за|по|на|при|вы|от|отъ|до|раз|съ|с|у|ис|об|под|пере|вз|в|из|о)?"
+PROFANITY_RE = re.compile(
+    r"\b(?:"
+    r"\w*х[уy][йеёяию]\w*"
+    r"|\w*пизд\w*"
+    r"|" + _PREF + r"[её]б(?:а|у|л|н|ё|е|и|ы|ь)\w*"
+    r"|\w*бл[яе]д\w*"
+    r"|бл[яе]ть?"
+    r"|\w*сук[аиуео]\w*"
+    r"|\w*муд[аоие]\w*"
+    r"|\w*пид[оа]р\w*"
+    r"|\w*[гг]ондон\w*"
+    r"|\w*залуп\w*"
+    r"|\w*дроч\w*"
+    r"|\w*шлюх\w*"
+    r"|\w*говн\w*"
+    r"|нах(?:ер|уй|уя|ой)?"
+    r"|\w*долб[оа][её]б\w*"
+    r")\b",
+    re.IGNORECASE | re.UNICODE,
+)
+
+# сленг, который спеллер не должен «исправлять»
+SLANG_OK = S("щас ща чё чо норм нормас короч чел кста пжлст спс мб ок окей лол кек хз имхо типа ваще "
+             "чёт чота ничо зашибись капец жесть кринж краш имба рофл пока бро братан братишка "
+             "ага угу ладненько привет здарова здорово)")
+
+
+def protect(text: str):
+    """Маскирует фрагменты, которые корректор не должен менять."""
+    words = []
+    slang_pattern = "|".join(re.escape(w) for w in sorted(SLANG_OK, key=len, reverse=True))
+    protected_re = re.compile(
+        r"https?://[^\\s]+|www\\.[^\\s]+"
+        r"|@[\\w\\u0400-\\u04FF]+|#[\\w\\u0400-\\u04FF]+"
+        r"|```[\\s\\S]*?```|`[^`\\n]+`"
+        r"|" + PROFANITY_RE.pattern
+        + r"|(?<![\\w])(?:" + slang_pattern + r")(?![\\w])",
+        re.IGNORECASE | re.UNICODE,
+    )
+
+    def repl(match):
+        words.append(match.group(0))
+        return f"[[W{len(words) - 1}]]"
+
+    return protected_re.sub(repl, text), words, words
+
+
+def restore(text: str, words) -> str:
+    for i, w in enumerate(words):
+        token = f"[[W{i}]]"
+        if token not in text:
+            raise ValueError("protected word lost")
+        text = text.replace(token, w)
+    return text
+
+
+# ---------------------------------------------------------------- нейросети
+SYSTEM_PROMPT = (
+    "Ты аккуратный корректор коротких сообщений в живой переписке на русском или другом языке. "
+    "Исправляй только орфографию, очевидную грамматику, заглавные буквы и пунктуацию. "
+    "ОБЯЗАТЕЛЬНО анализируй смысл и речевое намерение: вопрос заканчивай вопросительным знаком, "
+    "восклицание — восклицательным, обычное утверждение — точкой; не превращай вопросы в утверждения. "
+    "Расставляй запятые в сложных предложениях, вводных конструкциях, обращениях и перечислениях. "
+    "Не ставь точку автоматически после каждого фрагмента и не заменяй запятые точками ради коротких фраз. "
+    "Учитывай разговорную интонацию и контекст внутри самого сообщения (например, риторические вопросы, "
+    "сомнение, удивление, обращение, незаконченная мысль). Не выдумывай контекст переписки, которого нет. "
+    "Сохраняй исходные слова, смысл, порядок мысли, тон, сленг, сокращения, эмодзи и мат. "
+    "Не переписывай сообщение более литературно, не добавляй пояснений, новых слов или содержания. "
+    "Не трогай ссылки, @упоминания, #хештеги и фрагменты кода. "
+    "Фрагменты [[W0]], [[W1]] и т.д. — защищённые слова: оставь их без изменений, пунктуацию вокруг них можно исправлять. "
+    "Верни только исправленный текст, без пояснений и кавычек. Если исправлять нечего — верни исходный текст."
+)
+# Бывшая настройка «больше точек» оставлена для совместимости со старыми конфигурациями,
+# но больше не используется: она провоцировала дробление фраз и потерю интонации.
+DOTS_HINT = (
+    " Не дроби предложения без явной необходимости. Предпочитай естественную пунктуацию, "
+    "а не стилистическое увеличение количества точек. Сохраняй вопросительные и восклицательные знаки."
+)
+
+
+def _post_json(url, payload, headers, timeout):
+    req = urllib.request.Request(
+        url, data=json.dumps(payload).encode("utf-8"),
+        headers={"content-type": "application/json", **headers},
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def claude_fix(text, api_key, model, dots):
+    masked, protected = protect(text)
+    data = _post_json(
+        CLAUDE_URL,
+        {
+            "model": model,
+            "max_tokens": 1000,
+            "system": SYSTEM_PROMPT + (DOTS_HINT if dots else ""),
+            "messages": [{"role": "user", "content": masked}],
+        },
+        {"x-api-key": api_key, "anthropic-version": "2023-06-01"},
+        LLM_TIMEOUT,
+    )
+    out = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text").strip()
+    if not out:
+        raise ValueError("empty response")
+    return restore(out, protected)
+
+
+def gemini_fix(text, api_key, model, dots):
+    masked, protected = protect(text)
+    data = _post_json(
+        GEMINI_URL.format(model=model),
+        {
+            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + (DOTS_HINT if dots else "")}]},
+            "contents": [{"role": "user", "parts": [{"text": masked}]}],
+            "generationConfig": {"temperature": 0.1, "maxOutputTokens": 2000},
+        },
+        {"x-goog-api-key": api_key},
+        LLM_TIMEOUT,
+    )
+    parts = data["candidates"][0]["content"]["parts"]
+    out = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+    if not out:
+        raise ValueError("empty response")
+    return restore(out, protected)
+
+
+# ---------------------------------------------------------------- без нейросети: спеллер + правила
+def speller_fix(text: str) -> str:
+    masked, protected = protect(text)
+    body = urllib.parse.urlencode({
+        "text": masked, "lang": "ru,en", "options": 1 | 2 | 4 | 512, "format": "plain",
+    }).encode("utf-8")
+    req = urllib.request.Request(SPELLER_URL, data=body)
+    with urllib.request.urlopen(req, timeout=SPELLER_TIMEOUT) as resp:
+        errors = json.loads(resp.read().decode("utf-8"))
+
+    for e in sorted(errors, key=lambda e: e.get("pos", 0), reverse=True):
+        sug = e.get("s") or []
+        if e.get("code") != 1 or not sug:
+            continue
+        pos, ln, word = e["pos"], e["len"], e["word"]
+        if "[[W" in word or masked[pos:pos + ln] != word:
+            continue
+        new = sug[0]
+        if word[:1].isupper() and new[:1].islower():
+            new = new[:1].upper() + new[1:]
+        if difflib.SequenceMatcher(None, word.lower(), new.lower()).ratio() < 0.6:
+            continue
+        masked = masked[:pos] + new + masked[pos + ln:]
+    return restore(masked, protected)
+
+
+_EDGE = ".,;:!?…()[]{}«»\"'—–"
+
+
+def clean(tok: str) -> str:
+    return tok.strip(_EDGE).lower().replace("ё", "е")
+
+
+PREPS = S("в во на о об обо с со к ко от до из за по при про у без над под перед между для через")
+CONJ = S("и а но да или же ну не ни вот ведь уж даже тоже также только лишь хоть")
+EXCL_B = CONJ
+PRON_NOM = S("я ты он она мы вы они")
+SUB_CLEAR = S("что чтобы чтоб который которая которое которые которого которой которому которым "
+              "которых которую если хотя будто словно")
+EXCL_SUB = EXCL_B | S("чем ничего все почти так как особенно будто если что тогда сейчас сегодня")
+EXCL_CHTO = EXCL_SUB | PRON_NOM | PREPS | S("это ну такой какой")
+SUB_INFO = S("когда где куда откуда почему зачем как сколько пока какой какая какие чей")
+INFO_VERBS = S("знаю знаешь знает знаете знаем понимаю понимаешь понимаете понял поняла понятно "
+               "непонятно скажи скажите спроси спросил спросила интересно помню помнишь видел видела "
+               "вижу видишь слышал слышала слышу объясни объясните смотри посмотри представь "
+               "представляешь догадываюсь уверен уверена неважно важно забыл забыла выяснил "
+               "узнал узнала проверь проверил")
+THINK_VERBS = S("думаю считаю знаю уверен уверена надеюсь полагаю вижу помню кажется похоже "
+                "чувствую верю боюсь слышал слышала говорят")
+THINK_FOLLOW = S("нужно надо можно стоит пора будет это он она они мы вы ты я")
+THINK_PRON_OK = S("думаю считаю знаю уверен уверена надеюсь полагаю кажется похоже чувствую верю боюсь")
+ADV = S("а но зато однако поэтому")
+SUB_OPEN = S("если когда хотя пока чтобы поскольку раз едва пусть")
+EXCL_PRON = (EXCL_B | PREPS | SUB_CLEAR | SUB_INFO |
+             S("это этот эта эти потому поэтому тогда потом тут там сейчас сегодня вчера завтра "
+               "бы ли ж чем то так все вообще просто опять снова мол типа короче блин кстати вдруг "
+               "нет ага ладно привет пожалуйста спасибо ему ей им нас вас них тебе мне"))
+EXCL_PAST = S("не бы же уже еще и а но да или тоже также вот уж ни то как что когда если чтобы пока хоть")
+
+INTRO_START = S("конечно наверное например кстати значит слушай смотри понимаешь знаешь блин "
+                "короче вообще итак разумеется безусловно очевидно пожалуй видимо вероятно "
+                "впрочем ну по-моему")
+AMBIG_START = S("да нет хорошо ладно ок окей спасибо пожалуйста")
+AMBIG_FOLLOW = S("я ты он она мы вы они не это но а давай просто конечно потом тогда ничего все "
+                 "уже сейчас сам сама")
+GREET = S("привет здравствуйте здравствуй приветствую здорово здарова хай")
+GREET_SPLIT = S("как что ты вы я не ну где когда кто есть можешь можете слушай смотри")
+TWO_WORD_INTRO = {("к", "сожалению"), ("к", "счастью"), ("в", "общем")}
+
+PAST_FORMS = S("был была были было шел шла шли пошел пошла пошли пришел пришла пришли ушел ушла "
+               "ушли вышел вышла вышли зашел зашла зашли нашел нашла нашли")
+_PAST_M = re.compile(r"^[а-я]{3,}(?:ал|ял|ел|ил|ыл|ул)$")
+_PAST_F = re.compile(r"^[а-я]{3,}(?:ала|яла|ила|ыла|ула)$")
+_PAST_P = re.compile(r"^[а-я]{3,}(?:али|яли|ели|или|ыли|ули)$")
+
+
+def is_past(w: str) -> bool:
+    return w in PAST_FORMS or bool(_PAST_M.match(w) or _PAST_F.match(w) or _PAST_P.match(w))
+
+
+_PO_RE = re.compile(r"\bпо (вашему|моему|твоему|нашему|своему)(?=\s+(?:это|я|ты|он|она|мы|вы|они|что|все|всё|вот|просто|то|так|не)\b|[\s]*[,.!?…]|\s*$)",
+                    re.IGNORECASE)
+
+
+def punctuate(text: str, dots: bool = False) -> str:
+    """Offline Russian punctuation with conservative structural heuristics."""
+    if not text or not text.strip():
+        return text
+
+    # Normalize spacing without disturbing spaces inside URLs or user handles.
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\s+([,;:!?])", r"\1", text)
+    text = re.sub(r",\s*,+", ",", text)
+    text = re.sub(r"([,;:])(?=\S)", r"\1 ", text)
+
+    intro = (r"конечно|наверное|возможно|видимо|вероятно|пожалуй|по-моему|по-твоему|"
+             r"кстати|например|значит|короче|в общем|к сожалению|к счастью|"
+             r"безусловно|разумеется|очевидно|впрочем|между прочим|по сути|честно говоря")
+    # Introductory words at the beginning and inside a sentence.
+    text = re.sub(r"(?i)^((?:" + intro + r"))\s+(?=[а-яёa-z])", r"\1, ", text)
+    text = re.sub(r"(?i)(?<![,;:])\s+((?:" + intro + r"))\s+(?=[а-яёa-z])", r", \1, ", text)
+    text = re.sub(r"(?i)\b((?:" + intro + r")),\s*,", r"\1,", text)
+
+    # Direct address and conversational prompts.
+    vocatives = (r"мам|мама|пап|папа|брат|бро|чел|ребят|друг|друзья|народ|"
+                r"девчонки|парни|солнце|дядь|теть")
+    text = re.sub(r"(?i)^((?:" + vocatives + r"))\s+(?=[а-яёa-z])", r"\1, ", text)
+    text = re.sub(r"(?i)\b((?:" + vocatives + r"))\s+(?=(?:ты|вы|я|он|она|мы|они)\b)", r"\1, ", text)
+    text = re.sub(r"(?i)\b(привет|здравствуй|здравствуйте|слушай|смотри|скажи|представь)\s+(как|что|ты|вы|я|он|она|мы|они)\b", r"\1, \2", text)
+
+    # Paired construction is handled before general conjunction heuristics.
+    text = re.sub(r"(?i)\bне только\s+([^,]{1,35}?)\s+но и\s+", r"не только \1, но и ", text)
+    text = re.sub(r"(?i)\bс одной стороны\s+", "с одной стороны, ", text)
+    text = re.sub(r"(?i)\bс другой стороны\s+", "с другой стороны, ", text)
+
+    # Commas between independent clauses joined by adversative conjunctions.
+    clause_subject = r"(?:я|ты|он|она|мы|вы|они|это|кто|что|там|тут|[а-яё]{2,})"
+    clause_verb = r"(?:[а-яё]{3,}(?:ю|ешь|ет|ем|ете|ут|ют|ит|ишь|им|ите|ат|ят|ал|ала|али|ило|ел|ела|ели|ёла|ёли|ился|илась|ились|ется|ются|ишься|атся|ятся))"
+    for conj in ("но", "а", "зато", "однако", "да"):
+        pattern = r"(?i)(\b" + clause_subject + r"\s+" + clause_verb + r"(?:\s+[^,;.!?]{1,28})?)\s+" + conj + r"\s+(?=" + clause_subject + r"\b)"
+        text = re.sub(pattern, r"\1, " + conj + " ", text)
+
+    # Subordinate clauses: comma before conjunctions in the middle of a sentence.
+    sub = (r"потому что|так как|хотя|если|когда|пока|после того как|перед тем как|"
+           r"в то время как|несмотря на то что|чтобы|чтоб|раз|будто|словно|как только|"
+           r"даже если|в случае если")
+    text = re.sub(r"(?i)(\b[^,;.!?]{2,60})\s+((?:" + sub + r"))\s+(?=[а-яё])", r"\1, \2 ", text)
+
+    # Opening subordinate clauses: place the comma before the main clause.
+    opening = r"если|когда|хотя|пока|раз|как только|даже если|в случае если"
+    # Explicit «... то ...» pattern is the most reliable cue.
+    text = re.sub(r"(?i)\b(" + opening + r")\s+([^,!?;]{2,50}?)\s+(то)\s+", r"\1 \2, \3 ", text)
+    # A clause opener followed by a clear main-clause subject after a finite verb.
+    text = re.sub(r"(?i)\b(" + opening + r")\s+((?:ты|я|он|она|мы|вы|они)\s+[^,!?;]{2,35}?)\s+(?=(?:я|ты|он|она|мы|вы|они)\s+[а-яё]{3,})", r"\1 \2, ", text)
+
+    # Commas in indirect questions after common speech/thought/perception verbs.
+    governors = (r"не знаю|не понима(?:ю|ешь|ет|ем|ете)|понима(?:ю|ешь|ет|ем|ете)|"
+                 r"дума(?:ю|ешь|ет|ем|ете)|помн(?:ю|ишь|ит|им|ите)|виж(?:у|ишь|ит|им|ите)|"
+                 r"слыш(?:у|ишь|ит|им|ите)|интересно|кажется|расскажи|скажи|спроси|"
+                 r"объясни|уточни|проверь|забыл|забыла|знаю|знаешь|знает|знаем|знаете")
+    interrogative = r"что|как|где|когда|почему|зачем|кто|сколько|какой|какая|какие|куда|откуда"
+    text = re.sub(r"(?i)\b(" + governors + r")\s+(" + interrogative + r")\b", r"\1, \2", text)
+
+    # Lists after common listing verbs; avoid treating a verb + object as a list.
+    list_verbs = r"купил|купила|купили|взял|взяла|взяли|заказал|заказала|заказали|нужны|нужно|есть|собрал|собрала|собрали"
+    text = re.sub(r"(?i)\b(" + list_verbs + r")\s+([а-яё]{2,})\s+([а-яё]{2,})\s+([а-яё]{2,})\s+(и|или)\s+([а-яё]{2,})\b", r"\1 \2, \3, \4 \5 \6", text)
+    text = re.sub(r"(?i)\b(" + list_verbs + r")\s+([а-яё]{2,})\s+([а-яё]{2,})\s+(и|или)\s+([а-яё]{2,})\b", r"\1 \2, \3 \4 \5", text)
+    text = re.sub(r"(?i)\b(хорошо|плохо|удобно|неудобно|нормально|странно|смешно)\s+(с другой стороны)\b", r"\1, \2", text)
+
+    # Remove accidental duplicate punctuation and fix spacing after sentence marks.
+    text = re.sub(r",+([.!?…])", r"\1", text)
+    text = re.sub(r"([.!?…])\s*,", r"\1", text)
+    text = re.sub(r"([.!?…])(?=\S)", r"\1 ", text)
+    text = re.sub(r"\s{2,}", " ", text)
+    return text.strip()
+
+
+def more_dots(text: str) -> str:
+    # Disabled: previous heuristic could turn subordinate clauses into fragments.
+    return text
+
+QUESTION_START = S("почему зачем где куда откуда кто сколько неужели разве какой какая какие какое "
+                   "чей чья чьи что когда")
+QUESTION_ENDINGS = S("ли")
+QUESTION_PHRASES = (
+    "или что", "или нет", "да или нет", "не так ли", "ты что", "и что", "а что",
+    "а как", "а ты", "а вы", "ну и что", "что ли", "правда", "понятно",
+)
+QUESTION_VERBS = S("можешь можете мог могла могли будут будет будешь будете хочешь хотите "
+                   "хотел хотела надо нужно стоит получится получится знаешь знаете думаешь думаете "
+                   "считаешь считаете скажешь скажете пришел пришла пришли")
+
+
+def _looks_like_question(sentence: str) -> bool:
+    words = [clean(w) for w in re.findall(r"[^\W\d_]+", sentence, flags=re.UNICODE)]
+    if not words:
+        return False
+    first, second = words[0], words[1] if len(words) > 1 else ""
+    if len(words) >= 2 and (words[-1] in S("где куда откуда почему зачем как что кто") or " ".join(words[-2:]) in S("ты где вы где он где она где они где ты как вы как")):
+        return True
+    if first in QUESTION_START:
+        # Clause-openers such as «когда/если» may introduce a statement, not a question.
+        if first in S("когда если хотя пока раз") and len(words) >= 5 and any(w in S("я ты он она мы вы они") for w in words[3:]):
+            return False
+        # «что/когда» внутри косвенного вопроса не превращают всё сообщение в вопрос.
+        if first in ("что", "когда") and len(words) > 2 and words[1] in S("я ты он она мы вы они"):
+            if any(w in S("знаю думают сказал спросил понимаю") for w in words[:4]):
+                return False
+        return True
+    if first == "а" and second in S("ты вы") and len(words) > 2 and words[2] in QUESTION_START:
+        return True
+    if first in S("ты вы") and second in QUESTION_START:
+        return True
+    if first == "как" and second in S("дела ты вы прошло жизнь настроение"):
+        return True
+    if any(w in QUESTION_ENDINGS for w in words) or " ".join(words[-2:]) in QUESTION_PHRASES:
+        return True
+    # Частые разговорные вопросы без вопросительного слова.
+    if first == "а" and second in S("ты вы") and any(w in QUESTION_VERBS for w in words[2:]):
+        return True
+    if first in S("ты вы") and any(w in S("хочешь хотите можешь можете будешь будете думаешь думаете "
+                                    "считаешь считаете знаешь знаете видел видела видели сделал сделала "
+                                    "сделали пришел пришла пришли пошел пошла пошли готов готовы работаешь работаете "
+                                    "пойдешь придешь скажешь ответишь умеешь помнишь понимаешь") for w in words[1:]):
+        return True
+    if first in S("ты вы") and len(words) >= 3 and any(w in S("дома занят занята свободен свободна будет будут " 
+                                      "есть приехал приехала приехали работает работаешь работаете") for w in words[1:]):
+        return True
+    if first == "а" and len(words) >= 3 and any(w in S("хочешь хотите можешь можете будешь будете думаешь думаете " 
+                                      "знаешь знаете дела дома занят занята свободен свободна работает") for w in words[1:]):
+        return True
+    if first in QUESTION_VERBS and len(words) >= 2:
+        return True
+    if first == "ну" and len(words) >= 3 and words[-1] in S("что как где зачем почему"):
+        return True
+    return False
+
+
+def end_mark(text: str) -> str:
+    t = text.rstrip()
+    if not t or not t[-1].isalnum():
+        return text
+    words = t.split()
+    if len(words) < MIN_WORDS_FOR_END_MARK:
+        return text
+    last = words[-1]
+    if last.startswith(("http://", "https://", "@", "#")) or "/" in last:
+        return text
+    sentence = re.split(r"[.!?…]+\s*", t)[-1]
+    mark = "?" if _looks_like_question(sentence) else "."
+    return t + mark + text[len(t):]
+
+
+def finalize(text: str) -> str:
+    text = text.strip()
+    if not text:
+        return text
+    for i, ch in enumerate(text):
+        if ch.isalpha():
+            text = text[:i] + ch.upper() + text[i + 1:]
+            break
+    text = re.sub(r"([.!?…]\s+)([^\W\d_])", lambda m: m.group(1) + m.group(2).upper(), text)
+    return end_mark(text)
+
+
+# ---------------------------------------------------------------- утилиты плагина
+def _clear_entities(params):
+    try:
+        ents = getattr(params, "entities", None)
+        if ents is not None and len(ents) > 0:
+            params.entities = None
+    except Exception:
+        pass
+
+
+def _err_text(name, e):
+    code = getattr(e, "code", None)
+    if code in (401, 403):
+        return f"{name}: ключ не принят (HTTP {code})"
+    if code == 404:
+        return f"{name}: HTTP 404, проверь название модели"
+    if code == 429:
+        return f"{name}: лимит запросов (HTTP 429)"
+    if code:
+        return f"{name}: ошибка HTTP {code}"
+    return f"{name}: {type(e).__name__}"
+
+
+class AutoCorrectPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self._pending = {}  # чат -> {"ts", "reply", "top"}
+        self.add_on_send_message_hook()
+        self._log("AutoCorrect 6.1 loaded")
+
+    # -- логи и уведомления, которые не роняют плагин --
+    def _log(self, msg):
+        try:
+            self.logger.info(msg)
+        except Exception:
+            try:
+                self.log(msg)
+            except Exception:
+                pass
+
+    def _notify(self, msg):
+        if BulletinHelper is None:
+            return
+        try:
+            run_on_ui_thread(lambda: BulletinHelper.show_info(msg))
+        except Exception:
+            pass
+
+    # -- настройки --
+    def create_settings(self) -> List[Any]:
+        return [
+            Header(text="AutoCorrect"),
+            Switch(key="enabled", text="Включён", default=True),
+            Selector(
+                key="mode",
+                text="Что делать с исправленным текстом",
+                default=0,
+                items=[
+                    "Вставить в поле, я проверю и отправлю сам",
+                    "Сразу отправить исправленное",
+                ],
+            ),
+            Selector(key="engine", text="Движок исправления", default=0, items=["Локальный + Яндекс", "Gemini AI", "Claude AI"]),
+            Input(key="gemini_api_key", text="Gemini API-ключ", default="", subtext="Нужен только при выборе Gemini. Текст сообщения отправляется в Google для исправления."),
+            Input(key="claude_api_key", text="Claude API-ключ", default="", subtext="Нужен только при выборе Claude. Текст сообщения отправляется в Anthropic для исправления."),
+            Divider(text="AI-режим лучше восстанавливает пунктуацию и грамматику. Ссылки, упоминания, теги, код, мат и известный сленг маскируются. Без ключа работает локальный режим + Яндекс."),
+        ]
+
+    # -- исправление --
+    def _fix(self, text: str):
+        engine = int(self.get_setting("engine", 0) or 0)
+        if engine == 1:
+            key = (self.get_setting("gemini_api_key", "") or "").strip()
+            if key:
+                try:
+                    fixed = gemini_fix(text, key, GEMINI_MODEL_DEFAULT, False)
+                    if fixed and len(fixed) <= max(len(text) * 2, len(text) + 80):
+                        return fixed, "Gemini AI"
+                    raise ValueError("invalid response length")
+                except Exception as e:
+                    self._log(f"Gemini failed: {type(e).__name__}: {e}")
+                    self._notify("AutoCorrect: Gemini недоступен, использую резервный режим")
+            else:
+                self._notify("AutoCorrect: добавь Gemini API-ключ в настройках")
+        elif engine == 2:
+            key = (self.get_setting("claude_api_key", "") or "").strip()
+            if key:
+                try:
+                    fixed = claude_fix(text, key, CLAUDE_MODEL_DEFAULT, False)
+                    if fixed and len(fixed) <= max(len(text) * 2, len(text) + 80):
+                        return fixed, "Claude AI"
+                    raise ValueError("invalid response length")
+                except Exception as e:
+                    self._log(f"Claude failed: {type(e).__name__}: {e}")
+                    self._notify("AutoCorrect: Claude недоступен, использую резервный режим")
+            else:
+                self._notify("AutoCorrect: добавь Claude API-ключ в настройках")
+        try:
+            t = speller_fix(text)
+        except Exception as e:
+            self._log(f"speller failed: {type(e).__name__}")
+            self._notify("AutoCorrect — спеллер недоступен, применяю локальную пунктуацию")
+            t = text
+        return finalize(punctuate(t)), "локальный режим"
+
+    # -- хук отправки --
+    def on_send_message_hook(self, account: int, params: Any) -> HookResult:
+        try:
+            return self._hook(account, params)
+        except Exception as e:
+            self._log(f"hook error: {type(e).__name__}: {e}")
+            return HookResult()
+
+    def _hook(self, account, params) -> HookResult:
+        if not self.get_setting("enabled", True):
+            return HookResult()
+
+        text = getattr(params, "message", None)
+        if not isinstance(text, str) or not text.strip():
+            return HookResult()
+        for f in MEDIA_FIELDS:
+            if getattr(params, f, None) is not None:
+                return HookResult()
+
+        key = str(getattr(params, "peer", "0"))
+        pend = self._pending.pop(key, None)
+        if pend is not None and time.time() - pend["ts"] < PENDING_TTL:
+            return self._second_send(params, pend)
+
+        if text.startswith((".", "/")):
+            return HookResult()
+        if len(text.split()) < MIN_WORDS or len(text) > MAX_LEN:
+            return HookResult()
+
+        fixed, engine = self._fix(text)
+        if fixed == text:
+            return HookResult()
+
+        if self.get_setting("mode", 0) == 1:
+            params.message = fixed
+            _clear_entities(params)
+            return HookResult(strategy=HookStrategy.MODIFY, params=params)
+
+        # Режим «вставить в поле»: сообщение не уходит, текст появляется в поле.
+        reply = getattr(params, "replyToMsg", None)
+        top = getattr(params, "replyToTopMsg", None)
+        self._pending[key] = {"ts": time.time(), "reply": reply, "top": top}
+        self._to_input(fixed, reply, engine)
+        return HookResult(strategy=HookStrategy.CANCEL)
+
+    def _second_send(self, params, pend) -> HookResult:
+        """Второе нажатие «отправить»: уходит ровно то, что в поле (твои правки сохраняются),
+        повторно не исправляем. Ответ на сообщение возвращаем, если приложение его сбросило."""
+        changed = False
+        try:
+            if getattr(params, "replyToMsg", None) is None and pend.get("reply") is not None:
+                params.replyToMsg = pend["reply"]
+                changed = True
+            if getattr(params, "replyToTopMsg", None) is None and pend.get("top") is not None:
+                params.replyToTopMsg = pend["top"]
+                changed = True
+        except Exception as e:
+            self._log(f"reply restore failed: {e}")
+        if changed:
+            return HookResult(strategy=HookStrategy.MODIFY, params=params)
+        return HookResult()
+
+    def _to_input(self, fixed, reply, engine):
+        def go():
+            try:
+                frag = get_last_fragment()
+                frag.getChatActivityEnterView().setFieldText(fixed)
+            except Exception as e:
+                self._log(f"setFieldText failed: {type(e).__name__}: {e}")
+                if copy_to_clipboard:
+                    try:
+                        copy_to_clipboard(fixed)
+                    except Exception:
+                        pass
+                self._notify("AutoCorrect: не смог вставить текст в поле, он скопирован в буфер")
+                return
+            if reply is not None:
+                try:
+                    frag.showFieldPanelForReply(reply)
+                except Exception as e:
+                    self._log(f"reply panel failed: {type(e).__name__}: {e}")
+            self._notify(f"Исправлено ({engine}). Поправь что нужно и жми отправить")
+
+        run_on_ui_thread(go, 150)
