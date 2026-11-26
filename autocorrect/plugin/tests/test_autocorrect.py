@@ -108,6 +108,21 @@ class AutoCorrectMaskTests(unittest.TestCase):
             urllib.request.urlopen = original
         self.assertEqual(fixed, "привет")
 
+    def test_speller_timeout_keeps_local_punctuation_working(self):
+        import urllib.request
+        original = urllib.request.urlopen
+        def timeout(*args, **kwargs):
+            raise TimeoutError("simulated network timeout")
+        urllib.request.urlopen = timeout
+        plugin = namespace["AutoCorrectPlugin"]()
+        plugin._log = lambda message: None
+        try:
+            fixed, engine = plugin._fix("я думаю что ты прав")
+        finally:
+            urllib.request.urlopen = original
+        self.assertEqual(fixed, "Я думаю, что ты прав.")
+        self.assertEqual(engine, "автоматическая проверка")
+
     def test_missing_protected_token_is_rejected(self):
         masked, protected = namespace["protect"]("пиздец")
         with self.assertRaises(ValueError):
