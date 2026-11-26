@@ -188,8 +188,8 @@ class AutoCorrectEngine private constructor(
             return value
                 .replace(Regex("[ \\t]{2,}"), " ")
                 .replace(Regex(" +([,.;:!?])")) { it.groupValues[1] }
-                .replace(Regex("([,.;:!?])([^ \\n])")) {
-                    it.groupValues[1] + " " + it.groupValues[2]
+                .replace(Regex("([,.;:!?])(?=[^\\s.,;:!?—–-\\\"'»”’)}\\]])")) {
+                    it.value + " "
                 }
         }
     }
