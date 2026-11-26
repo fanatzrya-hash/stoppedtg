@@ -78,7 +78,7 @@ internal object PunctuationRenderer {
             out.append(ch)
             if (ch in ",.;:!?" && index + 1 < noSpaceBefore.length) {
                 val next = noSpaceBefore[index + 1]
-                if (!next.isWhitespace() && next !in ". ,;:!?—–-\\\\\\\"'»”’)}]") {
+                if (!next.isWhitespace() && next !in ".,;:!?—–-»”’)}]" && next != '"' && next != '\\' && next != '\'') {
                     out.append(' ')
                 }
             }
