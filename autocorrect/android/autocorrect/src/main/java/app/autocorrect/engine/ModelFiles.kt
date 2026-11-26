@@ -1,12 +1,18 @@
 package app.autocorrect.engine
 
 import android.content.Context
+import org.json.JSONObject
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.security.MessageDigest
 
 /**
- * Resolves the three local model files. This class never downloads anything.
- * The host app is responsible for provisioning model files before load().
+ * Keeps the RUPunct model in app-private storage.
+ *
+ * The first call downloads the public MIT model over HTTPS; subsequent calls use
+ * the verified local copy and work without a network connection. Call from a
+ * worker thread: the ONNX file is about 29 MB.
  */
 data class ModelFiles(
     val model: File,
@@ -14,31 +20,98 @@ data class ModelFiles(
     val config: File
 ) {
     fun validate() {
-        listOf(model, tokenizer, config).forEach {
-            require(it.isFile && it.length() > 0L) { "Missing or empty AutoCorrect model file: ${it.name}" }
+        require(model.isFile && model.length() in 1..MAX_MODEL_BYTES) {
+            "Missing or invalid AutoCorrect ONNX model"
         }
-        val actual = sha256(model)
-        require(actual.equals(MODEL_SHA256, ignoreCase = true)) {
+        require(sha256(model) == MODEL_SHA256) {
             "RUPunct ONNX checksum mismatch; refusing to load unverified model"
         }
+        requireJson(tokenizer, "tokenizer")
+        requireJson(config, "config")
     }
 
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().buffered().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
+    /**
+     * Downloads missing/corrupt files to temporary files and atomically renames
+     * them only after validation. A failed download never replaces a good copy.
+     */
+    fun ensureAvailable() {
+        model.parentFile?.let { require(it.exists() || it.mkdirs()) { "Cannot create model directory" } }
+        downloadIfNeeded(model, MODEL_URL, MAX_MODEL_BYTES) { file ->
+            require(sha256(file) == MODEL_SHA256) { "Downloaded RUPunct model checksum mismatch" }
+        }
+        downloadIfNeeded(tokenizer, TOKENIZER_URL, MAX_TOKENIZER_BYTES) { file ->
+            requireJson(file, "tokenizer")
+        }
+        downloadIfNeeded(config, CONFIG_URL, MAX_CONFIG_BYTES) { file ->
+            requireJson(file, "config")
+        }
+        validate()
+    }
+
+    private fun downloadIfNeeded(target: File, source: String, maxBytes: Long, check: (File) -> Unit) {
+        if (target.isFile && target.length() > 0L) {
+            try {
+                check(target)
+                return
+            } catch (_: Exception) {
+                // Remove only the invalid local copy; the verified .part is never used.
+                target.delete()
             }
         }
-        return digest.digest().joinToString("") { "%02x".format(it) }
+
+        val temporary = File(target.parentFile, target.name + ".part")
+        temporary.delete()
+        val connection = (URL(source).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = CONNECT_TIMEOUT_MS
+            readTimeout = READ_TIMEOUT_MS
+            instanceFollowRedirects = true
+            setRequestProperty("User-Agent", "AutoCorrect-Android/1.0")
+        }
+        try {
+            connection.connect()
+            require(connection.responseCode == HttpURLConnection.HTTP_OK) {
+                "Model download failed: HTTP ${connection.responseCode}"
+            }
+            val declared = connection.contentLengthLong
+            require(declared <= maxBytes) { "Model file exceeds size limit" }
+            connection.inputStream.buffered().use { input ->
+                temporary.outputStream().buffered().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        require(total <= maxBytes) { "Model file exceeds size limit" }
+                        output.write(buffer, 0, count)
+                    }
+                    output.flush()
+                }
+            }
+            require(temporary.isFile && temporary.length() > 0L) { "Downloaded model file is empty" }
+            check(temporary)
+            if (target.exists()) target.delete()
+            require(temporary.renameTo(target)) { "Could not finalize downloaded model file" }
+        } catch (error: Exception) {
+            temporary.delete()
+            throw error
+        } finally {
+            connection.disconnect()
+        }
     }
 
     companion object {
-        // Published checksum for ekhodzitsky/rupunct-small-onnx INT8 export.
         private const val MODEL_SHA256 = "b105da023474d98aa13ba18953ae67b04b17bd0595034bc06030c17536893933"
+        private const val BASE_URL = "https://huggingface.co/ekhodzitsky/rupunct-small-onnx/resolve/main/"
+        private const val MODEL_URL = BASE_URL + "rupunct_small_int8.onnx"
+        private const val TOKENIZER_URL = BASE_URL + "tokenizer.json"
+        private const val CONFIG_URL = BASE_URL + "config.json"
+        private const val MAX_MODEL_BYTES = 40L * 1024L * 1024L
+        private const val MAX_TOKENIZER_BYTES = 12L * 1024L * 1024L
+        private const val MAX_CONFIG_BYTES = 1024L * 1024L
+        private const val CONNECT_TIMEOUT_MS = 15_000
+        private const val READ_TIMEOUT_MS = 45_000
 
         fun inAppFiles(context: Context): ModelFiles {
             val dir = File(context.filesDir, "autocorrect")
@@ -47,6 +120,27 @@ data class ModelFiles(
                 File(dir, "tokenizer.json"),
                 File(dir, "config.json")
             )
+        }
+
+        private fun requireJson(file: File, label: String) {
+            require(file.isFile && file.length() in 1..MAX_CONFIG_BYTES.coerceAtLeast(MAX_TOKENIZER_BYTES)) {
+                "Missing or invalid $label file"
+            }
+            val parsed = JSONObject(file.readText(Charsets.UTF_8))
+            require(parsed.length() > 0) { "Empty $label JSON" }
+        }
+
+        private fun sha256(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().buffered().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
         }
     }
 }
