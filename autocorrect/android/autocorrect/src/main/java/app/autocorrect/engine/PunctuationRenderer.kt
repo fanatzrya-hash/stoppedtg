@@ -39,11 +39,19 @@ internal object PunctuationRenderer {
     }
 
     private fun normalizeSpaces(value: String): String {
-        return value
-            .replace(Regex("[ \\t]{2,}"), " ")
-            .replace(Regex(" +([,.;:!?])")) { it.groupValues[1] }
-            .replace(Regex("([,.;:!?])(?=[^\\s.,;:!?—–-\\\"'»”’)}\\]])")) {
-                it.value + " "
+        val compact = value.replace(Regex("[ \\t]{2,}"), " ")
+        val noSpaceBefore = compact.replace(Regex(" +([,.;:!?])")) { it.groupValues[1] }
+        val out = StringBuilder(noSpaceBefore.length + 8)
+        for (index in noSpaceBefore.indices) {
+            val ch = noSpaceBefore[index]
+            out.append(ch)
+            if (ch in ",.;:!?" && index + 1 < noSpaceBefore.length) {
+                val next = noSpaceBefore[index + 1]
+                if (!next.isWhitespace() && next !in ".,;:!?—–-\\\"'»”’)}]") {
+                    out.append(' ')
+                }
             }
+        }
+        return out.toString()
     }
 }
