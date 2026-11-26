@@ -260,10 +260,10 @@ def punctuate(text: str, dots: bool = False) -> str:
     # This avoids commas in homogeneous predicates: «пришёл и сел».
     explicit_subject = r"(?:я|ты|он|она|мы|вы|они)"
     finite_verb = r"[а-яё]{3,}(?:ю|ешь|ет|ем|ете|ут|ют|ит|ишь|им|ите|ат|ят|ал|ала|али|ило|ел|ела|ели|лся|лась|лись|ется|ются)"
-    and_clauses = (r"(?i)(\\b" + explicit_subject + r"\\s+" + finite_verb +
-                   r"(?:\\s+[^,;.!?]{1,28})?)\\s+и\\s+(?=" +
-                   explicit_subject + r"\\s+" + finite_verb + r"\\b)")
-    text = re.sub(and_clauses, r"\\1, и ", text)
+    and_clauses = (r"(?i)(\b" + explicit_subject + r"\s+" + finite_verb +
+                   r"(?:\s+[^,;.!?]{1,28})?)\s+и\s+(?=" +
+                   explicit_subject + r"\s+" + finite_verb + r"\b)")
+    text = re.sub(and_clauses, r"\1, и ", text)
 
     # Subordinate clauses: comma before conjunctions in the middle of a sentence.
     sub = (r"потому что|так как|хотя|если|когда|пока|после того как|перед тем как|"
