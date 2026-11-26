@@ -61,6 +61,20 @@ class AutoCorrectMaskTests(unittest.TestCase):
         self.assertEqual(finalize(punctuate("я думаю что ты прав но я не уверен")), "Я думаю, что ты прав, но я не уверен.")
         self.assertEqual(finalize(punctuate("ты можешь мне помочь")), "Ты можешь мне помочь?")
 
+    def test_clause_commas_cover_common_conjunctions(self):
+        punctuate = namespace["punctuate"]
+        finalize = namespace["finalize"]
+        cases = {
+            "я останусь дома если будет дождь": "Я останусь дома, если будет дождь.",
+            "когда ты придешь я тебе позвоню": "Когда ты придешь, я тебе позвоню.",
+            "я пришел домой и ты уже спал": "Я пришел домой, и ты уже спал.",
+            "я пришел домой и сел": "Я пришел домой и сел.",
+            "я не пойду потому что устал": "Я не пойду, потому что устал.",
+        }
+        for source, expected in cases.items():
+            with self.subTest(source=source):
+                self.assertEqual(finalize(punctuate(source)), expected)
+
     def test_finalize_preserves_url_and_handle_case(self):
         self.assertEqual(namespace["finalize"]("https://example.com"), "https://example.com")
         self.assertEqual(namespace["finalize"]("@User привет"), "@User Привет.")
