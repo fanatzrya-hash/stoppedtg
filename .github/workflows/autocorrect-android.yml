@@ -6,10 +6,14 @@ on:
       - autocorrect/rupunct-android-prototype
     paths:
       - "autocorrect/android/**"
+      - "autocorrect/plugin/**"
+      - "autocorrect/tools/**"
       - ".github/workflows/autocorrect-android.yml"
   pull_request:
     paths:
       - "autocorrect/android/**"
+      - "autocorrect/plugin/**"
+      - "autocorrect/tools/**"
       - ".github/workflows/autocorrect-android.yml"
   workflow_dispatch:
 
@@ -28,6 +32,8 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
       - name: Run Android engine tests and build DEX
         working-directory: autocorrect/android
         run: gradle :autocorrect:testDebugUnitTest :autocorrect:buildDexRelease
