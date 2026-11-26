@@ -1,4 +1,3 @@
-import difflib
 import json
 import re
 import time
@@ -25,21 +24,16 @@ except Exception:
 
 __id__ = "autocorrect"
 __name__ = "AutoCorrect"
-__description__ = "Нейросетевая коррекция орфографии и пунктуации с локальным резервным режимом"
+__description__ = "Автоматическое исправление орфографии и пунктуации без API-ключей"
 __author__ = "you"
-__version__ = "6.1.0"
+__version__ = "6.2.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.3.6"
 
 # ---------------------------------------------------------------- настройки
-CLAUDE_URL = "https://api.anthropic.com/v1/messages"
-CLAUDE_MODEL_DEFAULT = "claude-haiku-5-5"
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-GEMINI_MODEL_DEFAULT = "gemini-3.8-flash"
 SPELLER_URL = "https://speller.yandex.net/services/spellservice.json/checkText"
 
-LLM_TIMEOUT = 5.0       # ограничиваем ожидание ответа AI в хуке
 SPELLER_TIMEOUT = 2.0
 MIN_WORDS = 2           # исправляем и короткие осмысленные сообщения
 MIN_WORDS_FOR_END_MARK = 2
@@ -112,77 +106,6 @@ def restore(text: str, words) -> str:
             raise ValueError("protected word lost")
         text = text.replace(token, w)
     return text
-
-
-# ---------------------------------------------------------------- нейросети
-SYSTEM_PROMPT = (
-    "Ты аккуратный корректор коротких сообщений в живой переписке на русском или другом языке. "
-    "Исправляй только орфографию, очевидную грамматику, заглавные буквы и пунктуацию. "
-    "ОБЯЗАТЕЛЬНО анализируй смысл и речевое намерение: вопрос заканчивай вопросительным знаком, "
-    "восклицание — восклицательным, обычное утверждение — точкой; не превращай вопросы в утверждения. "
-    "Расставляй запятые в сложных предложениях, вводных конструкциях, обращениях и перечислениях. "
-    "Не ставь точку автоматически после каждого фрагмента и не заменяй запятые точками ради коротких фраз. "
-    "Учитывай разговорную интонацию и контекст внутри самого сообщения (например, риторические вопросы, "
-    "сомнение, удивление, обращение, незаконченная мысль). Не выдумывай контекст переписки, которого нет. "
-    "Сохраняй исходные слова, смысл, порядок мысли, тон, сленг, сокращения, эмодзи и мат. "
-    "Не переписывай сообщение более литературно, не добавляй пояснений, новых слов или содержания. "
-    "Не трогай ссылки, @упоминания, #хештеги и фрагменты кода. "
-    "Фрагменты [[W0]], [[W1]] и т.д. — защищённые слова, ссылки, упоминания, сленг или код: оставь их без изменений, пунктуацию вокруг них можно исправлять. "
-    "Верни только исправленный текст, без пояснений и кавычек. Если исправлять нечего — верни исходный текст."
-)
-# Бывшая настройка «больше точек» оставлена для совместимости со старыми конфигурациями,
-# но больше не используется: она провоцировала дробление фраз и потерю интонации.
-DOTS_HINT = (
-    " Не дроби предложения без явной необходимости. Предпочитай естественную пунктуацию, "
-    "а не стилистическое увеличение количества точек. Сохраняй вопросительные и восклицательные знаки."
-)
-
-
-def _post_json(url, payload, headers, timeout):
-    req = urllib.request.Request(
-        url, data=json.dumps(payload).encode("utf-8"),
-        headers={"content-type": "application/json", **headers},
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-def claude_fix(text, api_key, model, dots):
-    masked, protected = protect(text)
-    data = _post_json(
-        CLAUDE_URL,
-        {
-            "model": model,
-            "max_tokens": 1800,
-            "system": SYSTEM_PROMPT + (DOTS_HINT if dots else ""),
-            "messages": [{"role": "user", "content": masked}],
-        },
-        {"x-api-key": api_key, "anthropic-version": "2023-06-01"},
-        LLM_TIMEOUT,
-    )
-    out = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text").strip()
-    if not out:
-        raise ValueError("empty response")
-    return restore(out, protected)
-
-
-def gemini_fix(text, api_key, model, dots):
-    masked, protected = protect(text)
-    data = _post_json(
-        GEMINI_URL.format(model=model),
-        {
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + (DOTS_HINT if dots else "")}]},
-            "contents": [{"role": "user", "parts": [{"text": masked}]}],
-            "generationConfig": {"temperature": 0.1, "maxOutputTokens": 2000},
-        },
-        {"x-goog-api-key": api_key},
-        LLM_TIMEOUT,
-    )
-    parts = data["candidates"][0]["content"]["parts"]
-    out = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
-    if not out:
-        raise ValueError("empty response")
-    return restore(out, protected)
 
 
 # ---------------------------------------------------------------- без нейросети: спеллер + правила
@@ -468,7 +391,7 @@ class AutoCorrectPlugin(BasePlugin):
     def on_plugin_load(self):
         self._pending = {}  # чат -> {"ts", "reply", "top"}
         self.add_on_send_message_hook()
-        self._log("AutoCorrect 6.1 loaded")
+        self._log("AutoCorrect 6.2 loaded")
 
     # -- логи и уведомления, которые не роняют плагин --
     def _log(self, msg):
@@ -502,49 +425,18 @@ class AutoCorrectPlugin(BasePlugin):
                     "Сразу отправить исправленное",
                 ],
             ),
-            Selector(key="engine", text="Движок исправления", default=0, items=["Локальный + Яндекс", "Gemini AI", "Claude AI"]),
-            Input(key="gemini_api_key", text="Gemini API-ключ", default="", subtext="Нужен только при выборе Gemini. Текст сообщения отправляется в Google для исправления."),
-            Input(key="claude_api_key", text="Claude API-ключ", default="", subtext="Нужен только при выборе Claude. Текст сообщения отправляется в Anthropic для исправления."),
-            Divider(text="AI-режим лучше восстанавливает пунктуацию и грамматику. Ссылки, упоминания, теги, код, мат и известный сленг маскируются. Без ключа работает локальный режим + Яндекс."),
+            Divider(text="Автоматический режим без API-ключей. Орфография проверяется через бесплатный Яндекс Спеллер, пунктуация — на устройстве. Ссылки, упоминания, теги, код, мат и известный сленг защищены."),
         ]
 
     # -- исправление --
     def _fix(self, text: str):
-        engine = int(self.get_setting("engine", 0) or 0)
-        if engine == 1:
-            key = (self.get_setting("gemini_api_key", "") or "").strip()
-            if key:
-                try:
-                    fixed = gemini_fix(text, key, GEMINI_MODEL_DEFAULT, False)
-                    if fixed and len(fixed) <= max(len(text) * 2, len(text) + 80):
-                        return fixed, "Gemini AI"
-                    raise ValueError("invalid response length")
-                except Exception as e:
-                    self._log(f"Gemini failed: {type(e).__name__}: {e}")
-                    self._notify("AutoCorrect: Gemini недоступен, использую резервный режим")
-            else:
-                self._notify("AutoCorrect: добавь Gemini API-ключ в настройках")
-        elif engine == 2:
-            key = (self.get_setting("claude_api_key", "") or "").strip()
-            if key:
-                try:
-                    fixed = claude_fix(text, key, CLAUDE_MODEL_DEFAULT, False)
-                    if fixed and len(fixed) <= max(len(text) * 2, len(text) + 80):
-                        return fixed, "Claude AI"
-                    raise ValueError("invalid response length")
-                except Exception as e:
-                    self._log(f"Claude failed: {type(e).__name__}: {e}")
-                    self._notify("AutoCorrect: Claude недоступен, использую резервный режим")
-            else:
-                self._notify("AutoCorrect: добавь Claude API-ключ в настройках")
+        # No API keys or user setup: Yandex spelling + on-device punctuation.
         try:
-            t = speller_fix(text)
+            corrected = speller_fix(text)
         except Exception as e:
-            self._log(f"speller failed: {type(e).__name__}")
-            self._notify("AutoCorrect — спеллер недоступен, применяю локальную пунктуацию")
-            t = text
-        return finalize(punctuate(t)), "локальный режим"
-
+            self._log(f"speller unavailable: {type(e).__name__}: {e}")
+            corrected = text
+        return finalize(punctuate(corrected)), "автоматическая проверка"
     # -- хук отправки --
     def on_send_message_hook(self, account: int, params: Any) -> HookResult:
         try:
