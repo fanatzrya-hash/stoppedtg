@@ -47,8 +47,17 @@ class AutoCorrectEngine private constructor(
 
             val gapEnd = if (index + 1 < spans.size) spans[index + 1].start else text.length
             val gap = text.substring(span.end, gapEnd)
-            val hasExistingPunctuation = gap.any { it in ".,!?;:—–-…" }
-            if (!hasExistingPunctuation) out.append(rendered.mark)
+
+            // Let the model replace existing punctuation instead of only adding
+            // marks to punctuation-free drafts. Keep quotes, brackets, spaces,
+            // emoji and other non-punctuation content from the original gap.
+            val preservedGap = gap.filterNot { it in ".,!?;:—–-…" }
+            out.append(rendered.mark)
+            if (rendered.mark == "-") {
+                out.append(preservedGap.trimStart())
+            } else {
+                out.append(preservedGap)
+            }
             cursor = span.end
         }
         out.append(text.substring(cursor))
