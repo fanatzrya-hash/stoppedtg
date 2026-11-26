@@ -374,13 +374,30 @@ def finalize(text: str) -> str:
     text = text.strip()
     if not text:
         return text
+
+    # Capitalization must not rewrite the first character of a URL, mention,
+    # hashtag, or inline-code fragment.
+    protected = []
+    opaque_re = re.compile(
+        r"https?://[^\\s]+|www\\.[^\\s]+"
+        r"|@[\\w\\u0400-\\u04FF]+|#[\\w\\u0400-\\u04FF]+"
+        r"|\\x60\\x60\\x60[\\s\\S]*?\\x60\\x60\\x60|\\x60[^\\x60\\n]+\\x60",
+        re.IGNORECASE | re.UNICODE,
+    )
+    def mask_opaque(match):
+        protected.append(match.group(0))
+        return "\\uE000" + str(len(protected) - 1) + "\\uE001"
+    text = opaque_re.sub(mask_opaque, text)
+
     for i, ch in enumerate(text):
         if ch.isalpha():
             text = text[:i] + ch.upper() + text[i + 1:]
             break
-    text = re.sub(r"([.!?…]\s+)([^\W\d_])", lambda m: m.group(1) + m.group(2).upper(), text)
-    return end_mark(text)
-
+    text = re.sub(r"([.!?…]\\s+)([^\\W\\d_])", lambda m: m.group(1) + m.group(2).upper(), text)
+    text = end_mark(text)
+    for i, fragment in enumerate(protected):
+        text = text.replace("\\uE000" + str(i) + "\\uE001", fragment)
+    return text
 
 # ---------------------------------------------------------------- утилиты плагина
 def _clear_entities(params):
