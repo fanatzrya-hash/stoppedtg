@@ -31,6 +31,24 @@ class PunctuationRendererTest {
     }
 
     @Test
+    fun punctuationPassDoesNotRewriteUrlsOrInlineCode() {
+        val urlText = "смотри https://example.com/a?b=1:2"
+        val urlSpans = listOf(WordSpan(0, 6, "смотри"))
+        val urlResult = PunctuationRenderer.render(urlText, urlSpans, listOf("LOWER_COMMA"))
+        assertEquals("смотри, https://example.com/a?b=1:2", urlResult)
+
+        val codeText = "смотри `a:b` дальше"
+        val codeSpans = listOf(
+            WordSpan(0, 6, "смотри"),
+            WordSpan(13, 19, "дальше"),
+        )
+        val codeResult = PunctuationRenderer.render(
+            codeText, codeSpans, listOf("LOWER_COMMA", "LOWER_PERIOD")
+        )
+        assertEquals("смотри, `a:b` дальше.", codeResult)
+    }
+
+    @Test
     fun modelKeepsQuotesAndPlacesPunctuationBeforeClosingQuote() {
         val text = "«слово другое»"
         val spans = listOf(
