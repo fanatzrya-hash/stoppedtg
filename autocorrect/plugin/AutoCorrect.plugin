@@ -510,10 +510,12 @@ class NeuralPunctuationBridge:
             self.warm_method.invoke(None, context)
             self.ready = True
             self.plugin._log("RUPunct neural punctuation is ready")
+            self.plugin._notify("AutoCorrect: нейросеть пунктуации готова.")
         except Exception as error:
             self.error = error
             self.failed = True
             self.plugin._log("RUPunct unavailable: " + str(error))
+            self.plugin._notify("AutoCorrect: нейросеть не загрузилась, включена упрощённая проверка.")
 
     def correct(self, text):
         if not self.ready or self.correct_method is None:
@@ -529,6 +531,7 @@ class AutoCorrectPlugin(BasePlugin):
         self._pending = {}  # чат -> {"ts", "reply", "top"}
         self._neural = NeuralPunctuationBridge(self)
         self._neural.start()
+        self._notify("AutoCorrect загружает нейросеть пунктуации при первом запуске.")
         self.add_on_send_message_hook()
         self._log("AutoCorrect 6.3 loaded; RUPunct model is warming up")
 
