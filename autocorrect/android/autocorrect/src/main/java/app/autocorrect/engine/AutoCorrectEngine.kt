@@ -141,6 +141,7 @@ class AutoCorrectEngine private constructor(
         fun load(context: Context): AutoCorrectEngine {
             val files = ModelFiles.inAppFiles(context)
             files.ensureAvailable()
+            OnnxNativeLibraries.load(context)
             val tokenizerJson = files.tokenizer.readText(Charsets.UTF_8)
             val configJson = files.config.readText(Charsets.UTF_8)
             val tokenizer = WordPieceTokenizer(tokenizerJson)
