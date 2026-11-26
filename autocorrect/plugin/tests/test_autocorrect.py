@@ -54,16 +54,39 @@ class AutoCorrectMaskTests(unittest.TestCase):
         for item in ("https://example.com", "@user", "#лол", "`x=1`", "пиздец", "Бро"):
             self.assertIn(item, protected)
 
-    def test_gemini_output_restores_protected_words(self):
-        original = namespace["_post_json"]
-        namespace["_post_json"] = lambda *args, **kwargs: {
-            "candidates": [{"content": {"parts": [{"text": "[[W0]], [[W1]]!"}]}}]
-        }
+    def test_local_punctuation_rules(self):
+        punctuate = namespace["punctuate"]
+        finalize = namespace["finalize"]
+        self.assertEqual(finalize(punctuate("если ты придешь то я буду дома")), "Если ты придешь, то я буду дома.")
+        self.assertEqual(finalize(punctuate("я думаю что ты прав но я не уверен")), "Я думаю, что ты прав, но я не уверен.")
+        self.assertEqual(finalize(punctuate("ты можешь мне помочь")), "Ты можешь мне помочь?")
+
+    def test_spellcheck_masks_protected_content(self):
+        import io
+        import urllib.request
+        captured = {}
+        original = urllib.request.urlopen
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return b"[]"
+        def fake_urlopen(request, timeout):
+            captured["body"] = request.data.decode("utf-8")
+            return Response()
+        urllib.request.urlopen = fake_urlopen
         try:
-            fixed = namespace["gemini_fix"]("бро пиздец", "test-key", "test-model", False)
+            source = "Бро, пиздец https://example.com @user #лол"
+            fixed = namespace["speller_fix"](source)
         finally:
-            namespace["_post_json"] = original
-        self.assertEqual(fixed, "бро, пиздец!")
+            urllib.request.urlopen = original
+        self.assertEqual(fixed, source)
+        self.assertNotIn("пиздец", captured["body"])
+        self.assertNotIn("example.com", captured["body"])
+        self.assertNotIn("@user", captured["body"])
+        self.assertNotIn("#лол", captured["body"])
 
     def test_missing_protected_token_is_rejected(self):
         masked, protected = namespace["protect"]("пиздец")
