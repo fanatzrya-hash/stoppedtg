@@ -20,6 +20,8 @@ on:
       - "autocorrect/android/**"
       - "autocorrect/plugin/**"
       - "autocorrect/tools/**"
+      - "autocorrect/android/llama.kt/**"
+      - ".gitmodules"
       - ".github/workflows/autocorrect-android.yml"
   workflow_dispatch:
 
@@ -64,6 +66,7 @@ jobs:
           python autocorrect/tools/embed_dex.py \
             --plugin autocorrect/plugin/AutoCorrect.plugin \
             --dex autocorrect/android/autocorrect/build/outputs/dex/release/classes.dex \
+            --native-dir /tmp/llama-kt-aar/jni/arm64-v8a \
             --output autocorrect/dist/AutoCorrect.plugin
       - name: Publish installable plugin on branch
         if: github.event_name != 'pull_request'
@@ -72,6 +75,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add autocorrect/dist/AutoCorrect.plugin
           if ! git diff --cached --quiet; then
-            git commit -m "Build installable AutoCorrect plugin with RUPunct"
+            git commit -m "Build installable AutoCorrect plugin with local GEC runtime"
             git push origin autocorrect/rupunct-android-prototype
           fi
