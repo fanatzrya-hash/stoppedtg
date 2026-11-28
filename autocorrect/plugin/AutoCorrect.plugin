@@ -120,9 +120,11 @@ def protect(text: str):
 def restore(text: str, words) -> str:
     for i, w in enumerate(words):
         token = f"[[W{i}]]"
-        if token not in text:
-            raise ValueError("protected word lost")
-        text = text.replace(token, w)
+        if text.count(token) != 1:
+            raise ValueError("protected marker missing or duplicated")
+        text = text.replace(token, w, 1)
+    if re.search(r"\\[\\[W\\d+\\]\\]", text):
+        raise ValueError("unknown protected marker returned by GEC")
     return text
 
 
