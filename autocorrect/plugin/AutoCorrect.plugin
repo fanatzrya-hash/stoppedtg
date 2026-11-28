@@ -692,7 +692,7 @@ class NeuralGecBridge:
             stage = "чтение встроенного DEX"
             dex = self._read_embedded(self.DEX_BEGIN, self.DEX_END, "GEC DEX")
             stage = "создание InMemoryDexClassLoader"
-            self.loader = InMemoryDexClassLoader([ByteBuffer.wrap(dex)], String(native_dir), context.getClassLoader())
+            self.loader = InMemoryDexClassLoader(ByteBuffer.wrap(dex), String(native_dir), context.getClassLoader())
             stage = "поиск класса GecRuntime"
             self.klass = self.loader.loadClass(String(self.CLASS_NAME))
 
