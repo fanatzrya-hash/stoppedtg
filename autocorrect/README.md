@@ -2,18 +2,27 @@
 
 AutoCorrect is an ExteraGram plugin for automatic Russian spelling and punctuation correction. It needs no API keys or account setup.
 
-## Correction pipeline (current 6.3.x prototype)
+## Correction pipeline (7.0.0 GEC integration in progress)
 
-- **Punctuation and capitalization:** local RUPunct INT8 ONNX model. It predicts punctuation from sentence context rather than relying on the old hand-written comma rules.
-- **Spelling:** free Yandex Speller service, no API key. Spelling correction needs an internet connection.
-- **Fallback:** conservative local rules are used only if the neural engine cannot initialize. The fallback is explicitly identified in the plugin log; it is not neural inference.
-- **Protected content:** links, mentions, hashtags, code, profanity and listed slang are preserved during spelling correction.
+- **Primary target:** local generative Russian GEC using `Qwen3.5-0.8B-GEC-KAZ-RUS-ENG` in GGUF Q4_0 format, executed by the pinned `llama.kt` / llama.cpp Android JNI runtime.
+- **Model settings:** the model card's exact Russian system prompt, thinking disabled, greedy decoding (`temperature=0`), and a 2048-token context.
+- **First activation:** downloads the 563,035,616-byte GGUF into app-private storage. The downloader supports resuming partial downloads and verifies the pinned SHA-256 before accepting the model.
+- **Fallback:** if the GEC runtime cannot load, the legacy Yandex Speller + local punctuation rules remain a clearly identified fallback. This fallback is not the final offline correction engine.
+- **Protected content:** the Telegram hook keeps links, mentions, hashtags, code and other entities protected; a length-changing correction is skipped when offsets cannot be safely preserved.
 
-## First activation
+## GEC model and Android runtime
 
-The installable plugin contains a Kotlin DEX bridge and ONNX Runtime Java classes. On first activation it downloads the RUPunct model files and the ABI-matched ONNX Runtime native libraries into app-private storage. Downloads are checked before being accepted. After this one-time setup, neural punctuation inference runs locally without a network connection.
+- Model: [loqira/Qwen3.5-0.8B-GEC-KAZ-RUS-ENG](https://huggingface.co/loqira/Qwen3.5-0.8B-GEC-KAZ-RUS-ENG)
+- Pinned model revision: `f84cd432b7bf9e9ead5496416cb1eeac8273b314`
+- File: `Qwen3.5-0.8B-GEC-KAZ-RUS-ENG.Q4_0.gguf`
+- Expected size: `563035616` bytes
+- SHA-256: `893f573db88f587e823b66847e06049cdb3029eff6177d92f6577179f7178871`
+- Native runtime: [tensai-app/llama.kt](https://github.com/tensai-app/llama.kt), pinned to `d3c306d60007a714d820cb50c76086bc07aec055`
+- Target ABI: `arm64-v8a`; Android API 29+.
+- The native runtime is built in CI and embedded with the DEX in the installable plugin. The GGUF weights are downloaded separately and are not bundled into the plugin.
 
-The first download can take time and use tens of megabytes. Keep ExteraGram open until the plugin reports that RUPunct is ready. If the model cannot be loaded, the plugin logs the reason and uses the less accurate local fallback rules.
+The GEC Kotlin entry point and verified model downloader are now in the repository. The native runtime integration is being built in CI. A successful CI build still does not prove that inference works inside ExteraGram on the target phone; real-device verification remains mandatory.
+
 
 ## Files
 
