@@ -654,6 +654,7 @@ class NeuralGecBridge:
             target = os.path.join(native_dir, name)
             if not os.path.isfile(target) or os.path.getsize(target) < 1024:
                 raise RuntimeError("Missing embedded native library: " + name)
+        return native_dir
 
     @staticmethod
     def _error_details(error):
