@@ -21,7 +21,7 @@ from ui.settings import Divider, Header, Selector, Switch
 
 try:
     from dalvik.system import InMemoryDexClassLoader
-    from java.lang import String, System
+    from java.lang import String
     from java.nio import ByteBuffer
     from org.telegram.messenger import ApplicationLoader
 except Exception:
@@ -646,13 +646,14 @@ class NeuralGecBridge:
                 with archive.open(item, "r") as source, open(target, "wb") as output:
                     shutil.copyfileobj(source, output)
 
-        # Load dependencies before libllamakt.so. The JNI library is arm64-v8a only.
+        # InMemoryDexClassLoader receives this directory as its native library
+        # search path. This lets LlamaEngine's System.loadLibrary("llamakt")
+        # resolve the JNI library and its sibling dependencies in the same classloader.
         required = ("libc++_shared.so", "libOpenCL.so", "libllamakt.so")
         for name in required:
             target = os.path.join(native_dir, name)
             if not os.path.isfile(target) or os.path.getsize(target) < 1024:
                 raise RuntimeError("Missing embedded native library: " + name)
-            System.load(String(os.path.abspath(target)))
 
     @staticmethod
     def _error_details(error):
@@ -678,19 +679,19 @@ class NeuralGecBridge:
     def _load_and_warm(self):
         stage = "проверка Android DEX-загрузчика"
         try:
-            if InMemoryDexClassLoader is None or System is None:
+            if InMemoryDexClassLoader is None:
                 raise RuntimeError("Android DEX/native loader is unavailable")
             context = ApplicationLoader.applicationContext
             if context is None:
                 raise RuntimeError("Telegram ApplicationLoader.applicationContext is null")
 
             stage = "загрузка встроенных llama.cpp библиотек"
-            self._load_native_runtime(context)
+            native_dir = self._load_native_runtime(context)
 
             stage = "чтение встроенного DEX"
             dex = self._read_embedded(self.DEX_BEGIN, self.DEX_END, "GEC DEX")
             stage = "создание InMemoryDexClassLoader"
-            self.loader = InMemoryDexClassLoader(ByteBuffer.wrap(dex), context.getClassLoader())
+            self.loader = InMemoryDexClassLoader(ByteBuffer.wrap(dex), String(native_dir), context.getClassLoader())
             stage = "поиск класса GecRuntime"
             self.klass = self.loader.loadClass(String(self.CLASS_NAME))
 
