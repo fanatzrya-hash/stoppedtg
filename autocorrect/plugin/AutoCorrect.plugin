@@ -916,3 +916,5 @@ class AutoCorrectPlugin(BasePlugin):
         run_on_ui_thread(go, 150)
 # === EMBEDDED DEX BEGIN ===
 # === EMBEDDED DEX END ===
+# === EMBEDDED NATIVE BEGIN ===
+# === EMBEDDED NATIVE END ===
