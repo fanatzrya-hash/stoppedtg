@@ -43,9 +43,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
-      - uses: android-actions/setup-android@v3
       - name: Install Android NDK and CMake
-        run: sdkmanager --install "ndk;27.2.12479018" "cmake;3.22.1"
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Prepare pinned llama.cpp sources
         run: |
           bash autocorrect/android/llama.kt/scripts/bootstrap.sh
