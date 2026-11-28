@@ -12,6 +12,8 @@ on:
       - "autocorrect/android/**"
       - "autocorrect/plugin/**"
       - "autocorrect/tools/**"
+      - "autocorrect/android/llama.kt/**"
+      - ".gitmodules"
       - ".github/workflows/autocorrect-android.yml"
   pull_request:
     paths:
@@ -31,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: autocorrect/rupunct-android-prototype
+          submodules: recursive
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -38,9 +41,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
-      - name: Run Android engine tests and build DEX
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK and CMake
+        run: sdkmanager --install "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Prepare pinned llama.cpp sources
+        run: |
+          bash autocorrect/android/llama.kt/scripts/bootstrap.sh
+          bash autocorrect/android/llama.kt/scripts/build-opencl.sh
+          # Redmi 10C uses Cortex-A73/A53: do not require optional dot-product instructions.
+          sed -i 's/-march=armv8.2-a+dotprod/-march=armv8-a/g' autocorrect/android/llama.kt/llama-kt/src/main/cpp/CMakeLists.txt
+      - name: Build native GEC runtime, run tests, and build DEX
         working-directory: autocorrect/android
-        run: gradle :autocorrect:testDebugUnitTest :autocorrect:buildDexRelease
+        run: gradle :llama-kt:assembleRelease :autocorrect:testDebugUnitTest :autocorrect:buildDexRelease
+      - name: Extract arm64 JNI runtime from AAR
+        run: |
+          mkdir -p /tmp/llama-kt-aar
+          unzip -q autocorrect/android/llama.kt/llama-kt/build/outputs/aar/llama-kt-release.aar -d /tmp/llama-kt-aar
+          test -d /tmp/llama-kt-aar/jni/arm64-v8a
+          find /tmp/llama-kt-aar/jni/arm64-v8a -maxdepth 1 -type f -name '*.so' -printf '%f %s bytes\\n'
       - name: Embed DEX into installable plugin
         run: |
           python autocorrect/tools/embed_dex.py \
