@@ -10,7 +10,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        minSdk = 26
+        minSdk = 29
+        ndk { abiFilters += "arm64-v8a" }
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -26,6 +27,7 @@ android {
 
 dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    implementation(project(":llama-kt"))
     // ONNX Runtime references these annotation types from its Android telemetry classes.
     implementation("androidx.annotation:annotation:1.9.1")
     testImplementation("junit:junit:4.13.2")
