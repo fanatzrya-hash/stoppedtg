@@ -134,20 +134,11 @@ class AutoCorrectMaskTests(unittest.TestCase):
             urllib.request.urlopen = original
         self.assertEqual(fixed, "привет")
 
-    def test_speller_timeout_keeps_local_punctuation_working(self):
-        import urllib.request
-        original = urllib.request.urlopen
-        def timeout(*args, **kwargs):
-            raise TimeoutError("simulated network timeout")
-        urllib.request.urlopen = timeout
+    def test_missing_gec_does_not_silently_claim_legacy_correction(self):
         plugin = namespace["AutoCorrectPlugin"]()
-        plugin._log = lambda message: None
-        try:
-            fixed, engine = plugin._fix("я думаю что ты прав")
-        finally:
-            urllib.request.urlopen = original
-        self.assertEqual(fixed, "Я думаю, что ты прав.")
-        self.assertEqual(engine, "резервные правила")
+        plugin._neural = None
+        with self.assertRaises(RuntimeError):
+            plugin._fix("я думаю что ты прав")
 
     def test_local_gec_is_primary_and_bypasses_legacy_speller(self):
         plugin = namespace["AutoCorrectPlugin"]()
@@ -164,6 +155,24 @@ class AutoCorrectMaskTests(unittest.TestCase):
         finally:
             namespace["speller_fix"] = original
         self.assertEqual(fixed, "Привет, как дела?")
+        self.assertEqual(engine, "локальная GEC-модель")
+
+    def test_local_gec_preserves_protected_fragments(self):
+        plugin = namespace["AutoCorrectPlugin"]()
+        class FakeGec:
+            ready = True
+            def correct(self, text):
+                self.seen = text
+                return text.replace("превет", "Привет")
+        fake = FakeGec()
+        plugin._neural = fake
+        plugin._log = lambda message: None
+        source = "превет https://example.com @user #лол"
+        fixed, engine = plugin._fix(source)
+        self.assertEqual(fixed, "Привет https://example.com @user #лол")
+        self.assertNotIn("example.com", fake.seen)
+        self.assertNotIn("@user", fake.seen)
+        self.assertNotIn("#лол", fake.seen)
         self.assertEqual(engine, "локальная GEC-модель")
 
     def test_missing_protected_token_is_rejected(self):
