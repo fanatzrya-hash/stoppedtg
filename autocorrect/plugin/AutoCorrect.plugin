@@ -494,16 +494,44 @@ class NeuralPunctuationBridge:
             raise RuntimeError("Embedded RUPunct DEX is missing")
         return lzma.decompress(base64.b64decode("".join(chunks)))
 
+    @staticmethod
+    def _error_details(error):
+        parts = []
+        current = error
+        seen = set()
+        for _ in range(4):
+            if current is None or id(current) in seen:
+                break
+            seen.add(id(current))
+            try:
+                message = str(current)
+            except Exception:
+                message = repr(current)
+            if message and message not in parts:
+                parts.append(message[:240])
+            try:
+                current = current.getCause()
+            except Exception:
+                current = None
+        return " <- ".join(parts) or type(error).__name__
+
     def _load_and_warm(self):
+        stage = "проверка Android DEX-загрузчика"
         try:
             if InMemoryDexClassLoader is None:
                 raise RuntimeError("Android DEX loader is unavailable")
+            stage = "чтение встроенного DEX"
             dex = self._read_dex()
+            stage = "создание InMemoryDexClassLoader"
             context = ApplicationLoader.applicationContext
+            if context is None:
+                raise RuntimeError("Telegram ApplicationLoader.applicationContext is null")
             self.loader = InMemoryDexClassLoader(
                 ByteBuffer.wrap(dex), context.getClassLoader()
             )
+            stage = "поиск класса AutoCorrectRuntime"
             self.klass = self.loader.loadClass(String(self.CLASS_NAME))
+            stage = "поиск методов движка"
             for method in self.klass.getDeclaredMethods():
                 name = str(method.getName())
                 if name == "warmUp":
@@ -518,15 +546,17 @@ class NeuralPunctuationBridge:
             self.correct_method.setAccessible(True)
             if self.diagnostics_method is not None:
                 self.diagnostics_method.setAccessible(True)
+            stage = "загрузка ONNX Runtime, модели и токенизатора"
             self.warm_method.invoke(None, context)
             self.ready = True
             self.plugin._log("RUPunct neural punctuation is ready")
-            self.plugin._notify("AutoCorrect: нейросеть пунктуации готова.")
+            self.plugin._notify("AutoCorrect: модель пунктуации загружена.")
         except Exception as error:
             self.error = error
             self.failed = True
-            self.plugin._log("RUPunct unavailable: " + str(error))
-            self.plugin._notify("AutoCorrect: нейросеть не загрузилась, включена упрощённая проверка.")
+            details = self._error_details(error)
+            self.plugin._log("RUPunct unavailable at stage '" + stage + "': " + details)
+            self.plugin._notify("AutoCorrect: ошибка загрузки (" + stage + "): " + details[:180])
 
     def correct(self, text):
         if not self.ready or self.correct_method is None:
@@ -549,9 +579,9 @@ class AutoCorrectPlugin(BasePlugin):
         self._pending = {}  # чат -> {"ts", "reply", "top"}
         self._neural = NeuralPunctuationBridge(self)
         self._neural.start()
-        self._notify("AutoCorrect загружает нейросеть пунктуации при первом запуске.")
+        self._notify("AutoCorrect: запускается загрузка локальной модели пунктуации.")
         self.add_on_send_message_hook()
-        self._log("AutoCorrect 6.3 loaded; RUPunct model is warming up")
+        self._log("AutoCorrect 6.3.2 loaded; RUPunct model initialization started")
 
     # -- логи и уведомления, которые не роняют плагин --
     def _log(self, msg):
