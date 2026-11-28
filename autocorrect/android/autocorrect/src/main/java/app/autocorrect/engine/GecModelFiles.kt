@@ -48,7 +48,7 @@ internal object GecModelFiles {
         if (target.exists()) target.delete()
 
         val partial = File(target.parentFile, target.name + ".part")
-        if (partial.length() > MODEL_BYTES) partial.delete()
+        if (partial.length() >= MODEL_BYTES) partial.delete()
         var offset = partial.length()
 
         val connection = (URL(MODEL_URL).openConnection() as HttpURLConnection).apply {
