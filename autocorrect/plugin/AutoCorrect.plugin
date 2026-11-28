@@ -785,22 +785,24 @@ class AutoCorrectPlugin(BasePlugin):
 
     # -- исправление --
     def _fix(self, text: str):
-        # Primary path: one-shot local GEC inference over the complete draft.
+        # The local generative model is the only default correction engine.
         neural = getattr(self, "_neural", None)
-        if neural is not None and neural.ready:
-            try:
-                return neural.correct(text), "локальная GEC-модель"
-            except Exception as e:
-                self._log(f"GEC inference failed: {type(e).__name__}: {e}")
+        if neural is None or not neural.ready:
+            raise RuntimeError("Локальная GEC-модель ещё не загружена")
 
-        # Explicit legacy fallback only when the generative model is unavailable.
-        # It is not represented as neural correction.
+        # Keep URLs, mentions, hashtags, inline/fenced code, profanity and known
+        # casual slang out of the model's rewrite span. Missing/altered markers
+        # invalidate the result rather than silently corrupting protected text.
+        masked, protected = protect(text)
         try:
-            corrected = speller_fix(text)
+            generated = neural.correct(masked)
+            corrected = restore(generated, protected) if protected else generated
+            if not corrected.strip():
+                raise RuntimeError("GEC вернула пустой текст")
+            return corrected, "локальная GEC-модель"
         except Exception as e:
-            self._log(f"legacy speller unavailable: {type(e).__name__}: {e}")
-            corrected = text
-        return finalize(punctuate(corrected)), "резервные правила"
+            self._log(f"GEC inference/protection failed: {type(e).__name__}: {e}")
+            raise
     # -- хук отправки --
     def on_send_message_hook(self, account: int, params: Any) -> HookResult:
         try:
@@ -831,7 +833,7 @@ class AutoCorrectPlugin(BasePlugin):
 
         neural = getattr(self, "_neural", None)
         if neural is not None and not neural.ready and not neural.failed:
-            self._notify("AutoCorrect загружает нейросеть пунктуации. Подожди немного и отправь снова.")
+            self._notify("AutoCorrect загружает локальную языковую модель. Подожди немного и отправь снова.")
             return HookResult(strategy=HookStrategy.CANCEL)
 
         if text.startswith((".", "/")):
