@@ -14,3 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "AutoCorrectAndroid"
 include(":autocorrect")
+include(":llama-kt")
+project(":llama-kt").projectDir = file("llama.kt/llama-kt")
