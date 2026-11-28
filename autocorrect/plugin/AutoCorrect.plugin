@@ -539,6 +539,10 @@ class NeuralPunctuationBridge:
             stage = "поиск методов движка"
             for method in self.klass.getDeclaredMethods():
                 name = str(method.getName())
+                # Kotlin @JvmStatic objects may expose both instance and static
+                # bridge methods. Reflection calls below pass a null receiver.
+                if (int(method.getModifiers()) & 0x0008) == 0:
+                    continue
                 if name == "warmUp":
                     self.warm_method = method
                 elif name == "correct":
