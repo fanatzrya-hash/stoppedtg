@@ -41,7 +41,7 @@ __id__ = "autocorrect"
 __name__ = "AutoCorrect"
 __description__ = "Автоматическое исправление орфографии и пунктуации без API-ключей"
 __author__ = "you"
-__version__ = "6.3.1"
+__version__ = "6.3.2"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.3.6"
@@ -424,13 +424,19 @@ def finalize(text: str) -> str:
     return text
 
 # ---------------------------------------------------------------- утилиты плагина
-def _clear_entities(params):
+def _has_entities(params) -> bool:
+    """Return whether Telegram attached formatting/link entities to this draft."""
     try:
-        ents = getattr(params, "entities", None)
-        if ents is not None and len(ents) > 0:
-            params.entities = None
+        entities = getattr(params, "entities", None)
+        return entities is not None and len(entities) > 0
     except Exception:
-        pass
+        return False
+
+
+def _safe_to_replace_with_entities(params, original: str, corrected: str) -> bool:
+    # Entity offsets are UTF-16 offsets owned by Telegram. Until an explicit
+    # offset mapper is in place, never destroy them or shift them silently.
+    return not _has_entities(params) or len(original.encode("utf-16-le")) == len(corrected.encode("utf-16-le"))
 
 
 class NeuralPunctuationBridge:
@@ -445,6 +451,7 @@ class NeuralPunctuationBridge:
         self.klass = None
         self.warm_method = None
         self.correct_method = None
+        self.diagnostics_method = None
         self.ready = False
         self.failed = False
         self.error = None
@@ -503,10 +510,14 @@ class NeuralPunctuationBridge:
                     self.warm_method = method
                 elif name == "correct":
                     self.correct_method = method
+                elif name == "diagnostics":
+                    self.diagnostics_method = method
             if self.warm_method is None or self.correct_method is None:
                 raise RuntimeError("RUPunct entry methods are missing")
             self.warm_method.setAccessible(True)
             self.correct_method.setAccessible(True)
+            if self.diagnostics_method is not None:
+                self.diagnostics_method.setAccessible(True)
             self.warm_method.invoke(None, context)
             self.ready = True
             self.plugin._log("RUPunct neural punctuation is ready")
@@ -523,7 +534,14 @@ class NeuralPunctuationBridge:
         result = self.correct_method.invoke(
             None, ApplicationLoader.applicationContext, String(text)
         )
-        return str(result)
+        corrected = str(result)
+        if self.diagnostics_method is not None:
+            try:
+                status = str(self.diagnostics_method.invoke(None))
+                self.plugin._log("RUPunct inference diagnostics: " + status)
+            except Exception as diagnostic_error:
+                self.plugin._log("RUPunct diagnostics unavailable: " + str(diagnostic_error))
+        return corrected
 
 
 class AutoCorrectPlugin(BasePlugin):
@@ -631,8 +649,10 @@ class AutoCorrectPlugin(BasePlugin):
             fixed, engine = self._fix(text)
             if fixed == text:
                 return HookResult()
+            if not _safe_to_replace_with_entities(params, text, fixed):
+                self._log("correction skipped: Telegram entities would require offset remapping")
+                return HookResult()
             params.message = fixed
-            _clear_entities(params)
             return HookResult(strategy=HookStrategy.MODIFY, params=params)
 
         # Режим вставки: отменяем исходную отправку и проверяем текст в фоне.
@@ -650,6 +670,9 @@ class AutoCorrectPlugin(BasePlugin):
             pending = self._pending.get(key)
             if pending is None or pending.get("ts") != stamp:
                 return
+            if not _safe_to_replace_with_entities(params, text, fixed):
+                self._log("correction skipped: Telegram entities would require offset remapping")
+                fixed, engine = text, "без изменений"
             pending["processing"] = False
             self._to_input(fixed if fixed else text, reply, engine if fixed != text else "без изменений")
 
