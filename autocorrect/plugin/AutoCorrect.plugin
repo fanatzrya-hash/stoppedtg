@@ -6,6 +6,9 @@ import difflib
 import re
 import time
 import threading
+import io
+import shutil
+import zipfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -18,7 +21,7 @@ from ui.settings import Divider, Header, Selector, Switch
 
 try:
     from dalvik.system import InMemoryDexClassLoader
-    from java.lang import String
+    from java.lang import String, System
     from java.nio import ByteBuffer
     from org.telegram.messenger import ApplicationLoader
 except Exception:
@@ -41,7 +44,7 @@ __id__ = "autocorrect"
 __name__ = "AutoCorrect"
 __description__ = "Автоматическое исправление орфографии и пунктуации без API-ключей"
 __author__ = "you"
-__version__ = "6.3.2"
+__version__ = "7.0.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=12.5.1"
 __sdk_version__ = ">=1.4.3.6"
@@ -574,14 +577,174 @@ class NeuralPunctuationBridge:
         return corrected
 
 
+class NeuralGecBridge:
+    """Loads the embedded llama.cpp runtime and the local Russian GEC model."""
+    DEX_BEGIN = "# === EMBEDDED DEX BEGIN ==="
+    DEX_END = "# === EMBEDDED DEX END ==="
+    NATIVE_BEGIN = "# === EMBEDDED NATIVE BEGIN ==="
+    NATIVE_END = "# === EMBEDDED NATIVE END ==="
+    CLASS_NAME = "app.autocorrect.engine.GecRuntime"
+
+    def __init__(self, plugin):
+        self.plugin = plugin
+        self.loader = None
+        self.klass = None
+        self.warm_method = None
+        self.correct_method = None
+        self.diagnostics_method = None
+        self.ready = False
+        self.failed = False
+        self.error = None
+
+    def start(self):
+        threading.Thread(target=self._load_and_warm, name="AutoCorrect-GEC-load", daemon=True).start()
+
+    def _read_embedded(self, begin, end, label):
+        own_path = globals().get("__file__")
+        candidates = [own_path] if isinstance(own_path, str) and own_path else []
+        getter = globals().get("get_plugins_dir")
+        if callable(getter):
+            try:
+                directory = getter()
+                candidates.extend([
+                    os.path.join(directory, __id__ + ".plugin"),
+                    os.path.join(directory, "AutoCorrect.plugin"),
+                ])
+            except Exception:
+                pass
+        path = next((p for p in candidates if p and os.path.isfile(p)), None)
+        if path is None:
+            raise RuntimeError("Plugin source path is unavailable")
+        chunks = []
+        collecting = False
+        with open(path, "r", encoding="utf-8") as source:
+            for line in source:
+                item = line.strip()
+                if not collecting:
+                    collecting = item == begin
+                    continue
+                if item == end:
+                    break
+                if item.startswith("#"):
+                    chunks.append(item[1:].strip())
+        if not chunks:
+            raise RuntimeError("Embedded " + label + " payload is missing")
+        return lzma.decompress(base64.b64decode("".join(chunks)))
+
+    def _load_native_runtime(self, context):
+        archive_data = self._read_embedded(self.NATIVE_BEGIN, self.NATIVE_END, "llama.cpp native")
+        native_dir = os.path.join(
+            str(context.getFilesDir().getAbsolutePath()), "autocorrect", "native", "arm64-v8a"
+        )
+        os.makedirs(native_dir, exist_ok=True)
+        with zipfile.ZipFile(io.BytesIO(archive_data), "r") as archive:
+            for item in archive.infolist():
+                name = os.path.basename(item.filename)
+                if not name.endswith(".so"):
+                    continue
+                target = os.path.join(native_dir, name)
+                with archive.open(item, "r") as source, open(target, "wb") as output:
+                    shutil.copyfileobj(source, output)
+
+        # Load dependencies before libllamakt.so. The JNI library is arm64-v8a only.
+        required = ("libc++_shared.so", "libOpenCL.so", "libllamakt.so")
+        for name in required:
+            target = os.path.join(native_dir, name)
+            if not os.path.isfile(target) or os.path.getsize(target) < 1024:
+                raise RuntimeError("Missing embedded native library: " + name)
+            System.load(String(os.path.abspath(target)))
+
+    @staticmethod
+    def _error_details(error):
+        parts = []
+        current = error
+        seen = set()
+        for _ in range(5):
+            if current is None or id(current) in seen:
+                break
+            seen.add(id(current))
+            try:
+                message = str(current)
+            except Exception:
+                message = repr(current)
+            if message and message not in parts:
+                parts.append(message[:240])
+            try:
+                current = current.getCause()
+            except Exception:
+                current = None
+        return " <- ".join(parts) or type(error).__name__
+
+    def _load_and_warm(self):
+        stage = "проверка Android DEX-загрузчика"
+        try:
+            if InMemoryDexClassLoader is None or System is None:
+                raise RuntimeError("Android DEX/native loader is unavailable")
+            context = ApplicationLoader.applicationContext
+            if context is None:
+                raise RuntimeError("Telegram ApplicationLoader.applicationContext is null")
+
+            stage = "загрузка встроенных llama.cpp библиотек"
+            self._load_native_runtime(context)
+
+            stage = "чтение встроенного DEX"
+            dex = self._read_embedded(self.DEX_BEGIN, self.DEX_END, "GEC DEX")
+            stage = "создание InMemoryDexClassLoader"
+            self.loader = InMemoryDexClassLoader(ByteBuffer.wrap(dex), context.getClassLoader())
+            stage = "поиск класса GecRuntime"
+            self.klass = self.loader.loadClass(String(self.CLASS_NAME))
+
+            stage = "поиск методов локальной GEC-модели"
+            for method in self.klass.getDeclaredMethods():
+                name = str(method.getName())
+                if name == "warmUp":
+                    self.warm_method = method
+                elif name == "correct":
+                    self.correct_method = method
+                elif name == "diagnostics":
+                    self.diagnostics_method = method
+            if self.warm_method is None or self.correct_method is None:
+                raise RuntimeError("GEC runtime entry methods are missing")
+            self.warm_method.setAccessible(True)
+            self.correct_method.setAccessible(True)
+            if self.diagnostics_method is not None:
+                self.diagnostics_method.setAccessible(True)
+
+            stage = "загрузка 563 МБ локальной GEC-модели"
+            self.warm_method.invoke(None, context)
+            self.ready = True
+            self.plugin._log("Local Qwen GEC model and llama.cpp runtime are ready")
+            self.plugin._notify("AutoCorrect: локальная языковая модель загружена.")
+        except Exception as error:
+            self.error = error
+            self.failed = True
+            details = self._error_details(error)
+            self.plugin._log("Local GEC unavailable at stage '" + stage + "': " + details)
+            self.plugin._notify("AutoCorrect: ошибка загрузки (" + stage + "): " + details[:180])
+
+    def correct(self, text):
+        if not self.ready or self.correct_method is None:
+            raise RuntimeError("Local GEC model is not ready")
+        result = self.correct_method.invoke(
+            None, ApplicationLoader.applicationContext, String(text)
+        )
+        corrected = str(result)
+        if self.diagnostics_method is not None:
+            try:
+                self.plugin._log("GEC inference diagnostics: " + str(self.diagnostics_method.invoke(None)))
+            except Exception as error:
+                self.plugin._log("GEC diagnostics unavailable: " + str(error))
+        return corrected
+
+
 class AutoCorrectPlugin(BasePlugin):
     def on_plugin_load(self):
         self._pending = {}  # чат -> {"ts", "reply", "top"}
-        self._neural = NeuralPunctuationBridge(self)
+        self._neural = NeuralGecBridge(self)
         self._neural.start()
-        self._notify("AutoCorrect: запускается загрузка локальной модели пунктуации.")
+        self._notify("AutoCorrect: загружается локальная языковая модель (первая загрузка около 563 МБ).")
         self.add_on_send_message_hook()
-        self._log("AutoCorrect 6.3.2 loaded; RUPunct model initialization started")
+        self._log("AutoCorrect 7.0.0 loaded; local Qwen GEC initialization started")
 
     # -- логи и уведомления, которые не роняют плагин --
     def _log(self, msg):
@@ -615,26 +778,26 @@ class AutoCorrectPlugin(BasePlugin):
                     "Сразу отправить исправленное",
                 ],
             ),
-            Divider(text="Автоматический режим без API-ключей. Орфография проверяется через бесплатный Яндекс Спеллер, пунктуация — на устройстве. Ссылки, упоминания, теги, код, мат и известный сленг защищены."),
+            Divider(text="Локальная языковая модель исправляет орфографию, грамматику и пунктуацию без API-ключей. Первая загрузка модели — около 563 МБ; затем коррекция работает на устройстве. Ссылки, упоминания, теги и код защищаются."),
         ]
 
     # -- исправление --
     def _fix(self, text: str):
-        # Spelling remains keyless; punctuation is predicted by the local RUPunct model.
-        try:
-            corrected = speller_fix(text)
-        except Exception as e:
-            self._log(f"speller unavailable: {type(e).__name__}: {e}")
-            corrected = text
-
+        # Primary path: one-shot local GEC inference over the complete draft.
         neural = getattr(self, "_neural", None)
         if neural is not None and neural.ready:
             try:
-                return neural.correct(corrected), "нейросеть RUPunct"
+                return neural.correct(text), "локальная GEC-модель"
             except Exception as e:
-                self._log(f"RUPunct inference failed: {type(e).__name__}: {e}")
+                self._log(f"GEC inference failed: {type(e).__name__}: {e}")
 
-        # Safe fallback only if the model could not initialize.
+        # Explicit legacy fallback only when the generative model is unavailable.
+        # It is not represented as neural correction.
+        try:
+            corrected = speller_fix(text)
+        except Exception as e:
+            self._log(f"legacy speller unavailable: {type(e).__name__}: {e}")
+            corrected = text
         return finalize(punctuate(corrected)), "резервные правила"
     # -- хук отправки --
     def on_send_message_hook(self, account: int, params: Any) -> HookResult:
