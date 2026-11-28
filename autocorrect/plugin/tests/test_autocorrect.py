@@ -180,6 +180,11 @@ class AutoCorrectMaskTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             namespace["restore"]("слово", protected)
 
+    def test_duplicated_protected_token_is_rejected(self):
+        masked, protected = namespace["protect"]("пиздец")
+        with self.assertRaises(ValueError):
+            namespace["restore"](masked + masked, protected)
+
 
 if __name__ == "__main__":
     unittest.main()
