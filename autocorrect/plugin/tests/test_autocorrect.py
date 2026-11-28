@@ -149,6 +149,23 @@ class AutoCorrectMaskTests(unittest.TestCase):
         self.assertEqual(fixed, "Я думаю, что ты прав.")
         self.assertEqual(engine, "резервные правила")
 
+    def test_local_gec_is_primary_and_bypasses_legacy_speller(self):
+        plugin = namespace["AutoCorrectPlugin"]()
+        class FakeGec:
+            ready = True
+            def correct(self, text):
+                return "Привет, как дела?"
+        plugin._neural = FakeGec()
+        plugin._log = lambda message: None
+        original = namespace["speller_fix"]
+        namespace["speller_fix"] = lambda text: (_ for _ in ()).throw(AssertionError("legacy speller must not run"))
+        try:
+            fixed, engine = plugin._fix("превет как дела")
+        finally:
+            namespace["speller_fix"] = original
+        self.assertEqual(fixed, "Привет, как дела?")
+        self.assertEqual(engine, "локальная GEC-модель")
+
     def test_missing_protected_token_is_rejected(self):
         masked, protected = namespace["protect"]("пиздец")
         with self.assertRaises(ValueError):
