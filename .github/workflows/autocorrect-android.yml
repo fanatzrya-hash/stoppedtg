@@ -54,6 +54,11 @@ jobs:
           echo "$ANDROID_HOME/cmake/3.22.1/bin" >> "$GITHUB_PATH"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Install Vulkan shader compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslc
+          command -v glslc
       - name: Prepare pinned llama.cpp sources
         run: |
           bash autocorrect/android/llama.kt/scripts/bootstrap.sh
